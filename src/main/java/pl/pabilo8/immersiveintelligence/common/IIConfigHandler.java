@@ -746,7 +746,7 @@ public class IIConfigHandler
 			@Comment("Config for the Electrolyzer, allows for changes to the energy and fluid capacity")
 			public static Electrolyzer electrolyzer;
 			@SubConfig
-			@LangKey("tile.immersiveintelligence.metal_multiblock.small_chemical_reactor.name")
+			@LangKey("tile.immersiveintelligence.metal_multiblock1.small_chemical_reactor.name")
 			@Comment("Config for the Small Chemical Reactor, allows for changes to the energy and fluid capacity")
 			public static SmallChemicalReactor smallChemicalReactor;
 			@SubConfig

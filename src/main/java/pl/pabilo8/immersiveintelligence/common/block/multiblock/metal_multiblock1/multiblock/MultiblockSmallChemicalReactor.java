@@ -1,4 +1,4 @@
-package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.multiblock;
+package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.multiblock;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumFacing;
@@ -8,8 +8,8 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.BlockIIMetalMultiblock0.MetalMultiblocks0;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.TileEntitySmallChemicalReactor;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.BlockIIMetalMultiblock1.MetalMultiblocks1;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntitySmallChemicalReactor;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.BlockIIMultiblock;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.MultiblockStuctureBase;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
@@ -74,13 +74,13 @@ public class MultiblockSmallChemicalReactor extends MultiblockStuctureBase<TileE
 	@Override
 	protected BlockIIMultiblock<?> getBlock()
 	{
-		return IIContent.blockMetalMultiblock0;
+		return IIContent.blockMetalMultiblock1;
 	}
 
 	@Override
 	protected int getMeta()
 	{
-		return MetalMultiblocks0.SMALL_CHEMICAL_REACTOR.getMeta();
+		return MetalMultiblocks1.SMALL_CHEMICAL_REACTOR.getMeta();
 	}
 
 	@Override

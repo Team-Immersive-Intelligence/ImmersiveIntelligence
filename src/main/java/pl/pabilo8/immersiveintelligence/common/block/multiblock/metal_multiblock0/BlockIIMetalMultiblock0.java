@@ -90,10 +90,6 @@ public class BlockIIMetalMultiblock0 extends BlockIIMultiblock<MetalMultiblocks0
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
 		MISSILE_SILO, //not implemented
 
-		@EnumMultiblockProvider(tile = TileEntitySmallChemicalReactor.class, multiblock = MultiblockSmallChemicalReactor.class)
-		@IIBlockProperties(needsCustomState = true)
-		SMALL_CHEMICAL_REACTOR,
-
 		@EnumMultiblockProvider(tile = TileEntityAtmosphericCondenser.class, multiblock = MultiblockAtmosphericCondenser.class)
 		@IIBlockProperties(needsCustomState = true)
 		ATMOSPHERIC_CONDENSER
