@@ -30,25 +30,30 @@ public class GuiSmallChemicalReactor extends DecoTileGui<TileEntitySmallChemical
 	public void onInit()
 	{
 		startBackground()
-				.withBox(DecoTextures.BG_STEEL, 0, 0, 248, 80)
+				.withBox(DecoTextures.BG_STEEL, 0, 0, 200, 80)
 				.withTitleBar(tile)
-				.withInventorySlots(SlotStyle.IE_INPUT, container.slotsInput)
+				.withInventorySlots(SlotStyle.IE_CUSTOM1, container.bucketInputSlots[0])
+				.withInventorySlots(SlotStyle.IE_CUSTOM2, container.bucketInputSlots[1])
+				.withInventorySlots(SlotStyle.IE_INPUT, container.bucketInputSlots[2])
+				.withInventorySlots(SlotStyle.IE_CUSTOM8, container.itemInputSlot)
+				.withInventorySlots(SlotStyle.IE_CUSTOM3, container.catalystSlot)
 				.withInventorySlots(SlotStyle.IE_OUTPUT, container.slotsOutput)
-				.withBox(DecoTextures.BG_WOODEN, DecoTextures.TEMPLATE_ROUND_WOODEN, 0, 80, 248, 88)
+				.withNextLayer()
+				.withBox(DecoTextures.BG_WOODEN, DecoTextures.TEMPLATE_ROUND_WOODEN, 12, 80, 176, 88)
 				.withInventorySlots(SlotStyle.VANILLA, container.playerInventory)
 				.withInventoryTitleBar()
 				.build();
 
 		addComponents(
-				new DecoBar(240, 0)
+				new DecoBar(192, 0)
 						.withTemplate(DecoTemplates.BAR_ELECTRIC_ENERGY.apply(tile.energyStorage)),
-				new 				DecoFluidTank(26, 12)
+				new DecoFluidTank(26, 12)
 						.withSize(24, 58)
 						.withFluidTank(tile.tankInput1),
-								new DecoFluidTank(76, 12)
+				new DecoFluidTank(74, 12)
 						.withSize(24, 58)
 						.withFluidTank(tile.tankInput2),
-								new DecoFluidTank(196, 12)
+				new DecoFluidTank(142, 12)
 						.withSize(24, 58)
 						.withFluidTank(tile.tankOutput1)
 		);
