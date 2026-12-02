@@ -110,14 +110,14 @@ public abstract class IITileRenderer<T extends TileEntity> extends TileEntitySpe
 	 * Mirrors (scales by -1) the rendering on X axis<br>
 	 * Changes culled face to front (due to the flip)
 	 */
-	protected final void mirrorRender()
+	protected void mirrorRender()
 	{
 		GlStateManager.cullFace(CullFace.FRONT);
 		GlStateManager.scale(-1, 1, 1);
 		GlStateManager.translate(-1, 0, 0);
 	}
 
-	protected final void unMirrorRender()
+	protected void unMirrorRender()
 	{
 		GlStateManager.cullFace(CullFace.BACK);
 	}
