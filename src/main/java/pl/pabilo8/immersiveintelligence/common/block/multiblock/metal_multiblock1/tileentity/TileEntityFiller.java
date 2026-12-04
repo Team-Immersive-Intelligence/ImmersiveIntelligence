@@ -81,10 +81,12 @@ public class TileEntityFiller extends TileEntityMultiblockProductionMulti<TileEn
 			if(stack.isEmpty())
 				return;
 
+			TileEntityFiller master = master();
+			if(master==null) return;
 			if(isPOI("dust_input"))
-				((EntityItem)entity).setItem(master().insertionHandlerDust.insertItem(0, stack, false));
+				((EntityItem)entity).setItem(master.insertionHandlerDust.insertItem(0, stack, false));
 			else if(isPOI("conveyor_in"))
-				((EntityItem)entity).setItem(master().insertionHandlerStack.insertItem(0, stack, false));
+				((EntityItem)entity).setItem(master.insertionHandlerStack.insertItem(0, stack, false));
 		}
 	}
 
@@ -110,15 +112,18 @@ public class TileEntityFiller extends TileEntityMultiblockProductionMulti<TileEn
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getCapability(Capability<T> capability, EnumFacing facing)
 	{
 		if(capability!=CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 			return super.getCapability(capability, facing);
 
+		TileEntityFiller master = master();
+		if(master==null) return super.getCapability(capability, facing);
 		if(isPOI("dust_input")&&facing==EnumFacing.UP)
-			return (T)master().insertionHandlerDust;
+			return (T)master.insertionHandlerDust;
 		if(isPOI("conveyor_in")&&facing==getDirection("input"))
-			return (T)master().insertionHandlerStack;
+			return (T)master.insertionHandlerStack;
 		return null;
 	}
 

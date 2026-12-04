@@ -284,7 +284,8 @@ public class TileEntityPrecisionAssembler extends TileEntityMultiblockProduction
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 		{
 			TileEntityPrecisionAssembler master = master();
-			assert master!=null;
+			if(master==null)
+					return super.getCapability(capability, facing);
 			if(isPOI("item_in"))
 				return (T)(master.inputHandler);
 			else if(isPOI("tool1"))
