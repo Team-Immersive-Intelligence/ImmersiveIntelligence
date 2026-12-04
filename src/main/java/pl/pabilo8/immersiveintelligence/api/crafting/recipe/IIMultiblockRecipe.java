@@ -81,7 +81,7 @@ public abstract class IIMultiblockRecipe extends MultiblockRecipe implements III
 						return ((FluidStack)o).getUnlocalizedName();
 					return o;
 				})
-				.map(String::valueOf)
+				.map(Object::toString)
 				//Create this mess of a name and hope it is unique
 				.collect(Collectors.joining("_"));
 	}

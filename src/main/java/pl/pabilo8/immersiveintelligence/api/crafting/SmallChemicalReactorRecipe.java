@@ -34,7 +34,7 @@ public class SmallChemicalReactorRecipe extends IIMultiblockRecipe
 			@Nullable IngredientStack itemInput, @Nullable IngredientStack catalyst, @Nullable FluidStack fluidOutput,
 			ItemStack itemOutput, int energy, int time)
 	{
-		super(fluidInput1, fluidInput2, itemInput, catalyst, fluidOutput, itemOutput);
+		super(fluidInput1);
 		this.fluidInput1 = fluidInput1.copy();
 		this.fluidInput2 = fluidInput2==null?null: fluidInput2.copy();
 		this.itemInput = itemInput;

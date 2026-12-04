@@ -30,12 +30,12 @@ public class ContainerSmallChemicalReactor extends ContainerIITileBase<TileEntit
 		bucketInputSlots = new Slot[]{
 				addSlot(6, 14, MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_INPUT, getFluidContainerSlot(SideConfig.INPUT)),
 				addSlot(54, 14, MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_INPUT, getFluidContainerSlot(SideConfig.INPUT)),
-				addSlot(122, 14, MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_INPUT, getFluidContainerSlot(SideConfig.INPUT))
+				addSlot(122, 14, MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_INPUT, getFluidContainerSlot(SideConfig.OUTPUT))
 		};
 		bucketOutputSlots = new Slot[]{
 				addSlot(6, 52, MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_OUTPUT, getFluidContainerSlot(SideConfig.OUTPUT)),
 				addSlot(54, 52, MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_OUTPUT, getFluidContainerSlot(SideConfig.OUTPUT)),
-				addSlot(122, 52, MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_OUTPUT, getFluidContainerSlot(SideConfig.OUTPUT))
+				addSlot(122, 52, MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_OUTPUT, IESlot.Output::new)
 		};
 		slotsInput = new Slot[]{itemInputSlot, catalystSlot,
 				bucketInputSlots[0], bucketInputSlots[1], bucketInputSlots[2]};
