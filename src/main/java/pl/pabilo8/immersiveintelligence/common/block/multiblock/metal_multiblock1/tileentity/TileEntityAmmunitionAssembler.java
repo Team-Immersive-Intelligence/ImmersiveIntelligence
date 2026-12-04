@@ -74,10 +74,16 @@ public class TileEntityAmmunitionAssembler extends TileEntityMultiblockProductio
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			return (T)(isPOI("input_core")?master().coreInputHandler: master().casingInputHandler);
+		{
+			TileEntityAmmunitionAssembler master = master();
+			if(master==null)
+				return super.getCapability(capability, facing);
+			return (T)(isPOI("input_core")?master.coreInputHandler: master.casingInputHandler);
+		}
 		return super.getCapability(capability, facing);
 	}
 

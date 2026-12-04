@@ -121,6 +121,8 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 		{
 			TileEntitySawmill master = master();
+				if(master==null)
+					return super.getCapability(capability, facing);
 			if(isPOI("item_input")) //all directions are allowed
 				return (T)master.insertionHandler;
 			else if(isPOI("item_output")&&getDirection("output")==facing)
