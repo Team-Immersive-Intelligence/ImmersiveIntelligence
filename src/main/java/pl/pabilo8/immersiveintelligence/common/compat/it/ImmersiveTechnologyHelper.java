@@ -1,16 +1,20 @@
 package pl.pabilo8.immersiveintelligence.common.compat.it;
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalBarrel;
 import mctmods.immersivetechnology.common.blocks.wooden.types.BlockType_WoodenCrate;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.EnumHelper;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.common.registry.EntityRegistry;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
@@ -23,6 +27,8 @@ import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
@@ -32,6 +38,65 @@ import java.util.function.Supplier;
  */
 public class ImmersiveTechnologyHelper extends IICompatModule
 {
+
+	public static final int BARREL_CREATIVE_META = 0;
+	public static final int BARREL_OPEN_META = 1;
+	public static final int BARREL_STEEL_META = 2;
+	private static final ResourceLocation[] BARREL_NAMES = {
+			new ResourceLocation("immersiveconvergence", "metal_barrel"),
+			new ResourceLocation("immersivetech", "metal_barrel")
+	};
+	private static final Map<Integer, Integer> BARREL_CAPACITIES = new ConcurrentHashMap<>();
+
+	public static Block getBarrelBlock()
+	{
+		for(ResourceLocation name : BARREL_NAMES)
+		{
+			Block block = Block.REGISTRY.getObject(name);
+			if(block!=Blocks.AIR)
+				return block;
+		}
+		return Blocks.AIR;
+	}
+
+	private static IBlockState getBarrelState(Block block, int meta)
+	{
+		if(block==Blocks.AIR)
+			return null;
+		for(IBlockState state : block.getBlockState().getValidStates())
+			if(block.getMetaFromState(state)==meta)
+				return state;
+		return null;
+	}
+
+	public static boolean hasBarrelMeta(Block block, int meta)
+	{
+		return getBarrelState(block, meta)!=null;
+	}
+
+	public static ItemStack getBarrelStack(int meta)
+	{
+		Block block = getBarrelBlock();
+		return hasBarrelMeta(block, meta)?new ItemStack(block, 1, meta): ItemStack.EMPTY;
+	}
+
+	public static int getBarrelCapacity(World world, int meta, int fallback)
+	{
+		return BARREL_CAPACITIES.computeIfAbsent(meta, m -> {
+			Block block = getBarrelBlock();
+			IBlockState state = getBarrelState(block, m);
+			if(state==null||!block.hasTileEntity(state))
+				return fallback;
+			TileEntity tile = block.createTileEntity(world, state);
+			if(tile==null)
+				return fallback;
+			IFluidHandler handler = tile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null);
+			if(handler==null)
+				return fallback;
+			IFluidTankProperties[] properties = handler.getTankProperties();
+			return properties.length > 0&&properties[0].getCapacity() > 0?properties[0].getCapacity(): fallback;
+		});
+	}
 
 	public static void addMinecartToItem(String name, BiFunction<World, Vec3d, EntityMinecart> minecart, Supplier<ItemStack> stack)
 	{
@@ -51,15 +116,6 @@ public class ImmersiveTechnologyHelper extends IICompatModule
 	public void preInit()
 	{
 		addMinecarts();
-
-		/*
-		addMinecartToItem("trashcan_item", EntityMinecartTrashcanItem::new,
-				() -> new ItemStack(ITContent.blockMetalTrash, 1, BlockType_MetalTrash.TRASH_ITEM.getMeta()));
-		addMinecartToItem("trashcan_fluid", EntityMinecartTrashcanFluid::new,
-				() -> new ItemStack(ITContent.blockMetalTrash, 1, BlockType_MetalTrash.TRASH_FLUID.getMeta()));
-		addMinecartToItem("trashcan_energy", EntityMinecartTrashcanEnergy::new,
-				() -> new ItemStack(ITContent.blockMetalTrash, 1, BlockType_MetalTrash.TRASH_ENERGY.getMeta()));
-		 */
 	}
 
 	private void addBlock(ArrayList<Block> blocks, ResourceLocation res)
@@ -87,6 +143,7 @@ public class ImmersiveTechnologyHelper extends IICompatModule
 		ArrayList<Block> blocks = new ArrayList<>();
 		addBlock(blocks, new ResourceLocation("immersivetech", "metal_multiblock"));
 		addBlock(blocks, new ResourceLocation("immersivetech", "metal_multiblock1"));
+		addBlock(blocks, new ResourceLocation("immersiveconvergence", "metal_barrel"));
 		addBlock(blocks, new ResourceLocation("immersivetech", "metal_barrel"));
 		addBlock(blocks, new ResourceLocation("immersivetech", "metal_device"));
 		addBlock(blocks, new ResourceLocation("immersivetech", "metal_trash"));
@@ -120,11 +177,11 @@ public class ImmersiveTechnologyHelper extends IICompatModule
 		addMinecartToItem("crate_creative", EntityMinecartCrateCreative::new,
 				() -> new ItemStack(ITContent.blockWoodenCrate, 1, BlockType_WoodenCrate.CRATE.getMeta()));
 		addMinecartToItem("barrel_creative", EntityMinecartBarrelCreative::new,
-				() -> new ItemStack(ITContent.blockMetalBarrel, 1, BlockType_MetalBarrel.BARREL.getMeta()));
+				() -> getBarrelStack(BARREL_CREATIVE_META));
 		addMinecartToItem("steel_barrel", EntityMinecartBarrelSteelIT::new,
-				() -> new ItemStack(ITContent.blockMetalBarrel, 1, BlockType_MetalBarrel.BARREL_STEEL.getMeta()));
+				() -> getBarrelStack(BARREL_STEEL_META));
 		addMinecartToItem("open_barrel", EntityMinecartBarrelOpen::new,
-				() -> new ItemStack(ITContent.blockMetalBarrel, 1, BlockType_MetalBarrel.BARREL_OPEN.getMeta()));
+				() -> getBarrelStack(BARREL_OPEN_META));
 		IIContent.itemMinecart.updateValues(Minecarts.values());
 	}
 

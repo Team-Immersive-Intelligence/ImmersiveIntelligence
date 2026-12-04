@@ -75,7 +75,7 @@ public class ItemIIMinecart extends ItemIISubItemsBase<Minecarts>
 					blockStack = cart.stack.get();
 				}
 
-				if(ent!=null)
+				if(ent!=null&&!blockStack.isEmpty())
 				{
 					blockStack.setTagCompound(stack.getTagCompound());
 					((IMinecartBlockPickable)ent).setMinecartBlock(blockStack);
