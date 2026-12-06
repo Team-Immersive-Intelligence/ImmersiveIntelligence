@@ -288,7 +288,8 @@ public abstract class BlockIITileProvider<E extends Enum<E> & IITileProviderEnum
 			IDamageResistantMultiblock mb = (IDamageResistantMultiblock)te;
 			if(te instanceof TileEntityMultiblockPart)
 				mb = (IDamageResistantMultiblock)((TileEntityMultiblockPart<?>)te).master();
-			assert mb!=null;
+			if(mb==null)
+					return super.getExplosionResistance(world, pos, exploder, explosion);
 			//float damageDealt = explosion instanceof IIExplosion?(float)(((IIExplosion)explosion).getPower()/3f): explosion.size;
 			boolean dead = mb.damageHealth(Math.max(explosion.size-mb.getExplosionResistance(), 0));
 			if(!dead&&mb instanceof TileEntityMultiblockIIBase)

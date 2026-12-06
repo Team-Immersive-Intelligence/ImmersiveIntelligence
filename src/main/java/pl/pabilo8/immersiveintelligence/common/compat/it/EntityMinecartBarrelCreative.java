@@ -1,8 +1,5 @@
 package pl.pabilo8.immersiveintelligence.common.compat.it;
 
-import mctmods.immersivetechnology.common.Config.ITConfig.Blocks;
-import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalBarrel;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -28,13 +25,13 @@ public class EntityMinecartBarrelCreative extends EntityMinecartFluidContainer i
 	@Override
 	protected Block getCarriedBlock()
 	{
-		return ITContent.blockMetalBarrel;
+		return ImmersiveTechnologyHelper.getBarrelBlock();
 	}
 
 	@Override
 	protected int getBlockMetaID()
 	{
-		return BlockType_MetalBarrel.BARREL.getMeta();
+		return ImmersiveTechnologyHelper.BARREL_CREATIVE_META;
 	}
 
 	@Override
@@ -52,7 +49,7 @@ public class EntityMinecartBarrelCreative extends EntityMinecartFluidContainer i
 	@Override
 	public int getTankCapacity()
 	{
-		return Blocks.barrels.barrel_steel_tankSize;
+		return ImmersiveTechnologyHelper.getBarrelCapacity(world, ImmersiveTechnologyHelper.BARREL_STEEL_META, 24000);
 	}
 
 
