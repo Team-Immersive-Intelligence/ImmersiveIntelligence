@@ -84,10 +84,6 @@ public class BlockIIMetalMultiblock1 extends BlockIIMultiblock<MetalMultiblocks1
 		VULCANIZER,
 
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
-		HEAVY_AMMUNITION_ASSEMBLER,
-
-		@IIBlockProperties(needsCustomState = true)
-		@EnumMultiblockProvider(multiblock = MultiblockSmallChemicalReactor.class, tile = TileEntitySmallChemicalReactor.class)
-		SMALL_CHEMICAL_REACTOR
+		HEAVY_AMMUNITION_ASSEMBLER
 	}
 }
