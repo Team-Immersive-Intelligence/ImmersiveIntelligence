@@ -235,6 +235,11 @@
         }
       }
     ],
+    "inventory,type=data_redstone_connector": [
+      {
+        "model": "immersiveintelligence:connector/data_redstone_connector.obj.ie"
+      }
+    ],
     "type": {
       "data_connector": {
         "model": "immersiveengineering:smartmodel/connector",
@@ -262,6 +267,15 @@
         "custom": {
           "base": "immersiveintelligence:block/connector/inventory_interface.obj.ie",
           "layers": ["CUTOUT_MIPPED"]
+        }
+      },
+      "data_redstone_connector": {
+        "model": "immersiveengineering:smartmodel/connector",
+        "custom": {
+          "base": "immersiveintelligence:block/connector/data_redstone_connector.obj.ie",
+          "layers": [
+            "SOLID"
+          ]
         }
       }
     },

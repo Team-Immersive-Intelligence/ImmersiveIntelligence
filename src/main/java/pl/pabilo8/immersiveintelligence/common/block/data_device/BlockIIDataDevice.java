@@ -61,7 +61,7 @@ public class BlockIIDataDevice extends BlockIITileProvider<IIBlockTypes_Connecto
 	{
 		return switch(enumValues[meta])
 		{
-			case DATA_CONNECTOR, DATA_RELAY, DATA_DUPLEX_CONNECTOR, INVENTORY_INTERFACE -> "plug";
+			case DATA_CONNECTOR, DATA_RELAY, DATA_DUPLEX_CONNECTOR, INVENTORY_INTERFACE, DATA_REDSTONE_CONNECTOR -> "plug";
 			default -> super.getMappingsExtension(meta, itemBlock);
 		};
 	}
@@ -225,6 +225,14 @@ public class BlockIIDataDevice extends BlockIITileProvider<IIBlockTypes_Connecto
 
 		@IIBlockProperties(category = IICategory.ELECTRONICS, renderLayer = BlockRenderLayer.CUTOUT_MIPPED)
 		@EnumTileProvider(tile = TileEntityInventoryInterface.class)
-		INVENTORY_INTERFACE
+		INVENTORY_INTERFACE,
+
+		@IIBlockProperties(category = IICategory.ELECTRONICS, needsCustomState = true)
+		@EnumTileProvider(tile = TileEntityCircuitMount.class)
+		CIRCUIT_MOUNT,
+
+		@IIBlockProperties(category = IICategory.ELECTRONICS, needsCustomState = true)
+		@EnumTileProvider(tile = TileEntityDataRedstoneConnector.class)
+		DATA_REDSTONE_CONNECTOR
 	}
 }

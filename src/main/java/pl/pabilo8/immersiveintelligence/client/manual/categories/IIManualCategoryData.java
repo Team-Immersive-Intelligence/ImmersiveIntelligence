@@ -142,6 +142,8 @@ public class IIManualCategoryData extends IIManualCategory
 		addEntry("computers/data_pol");
 
 		addEntry("redstone_interface");
+		addEntry("small_data_devices/data_redstone_connector")
+				.addSource("device", getSourceForItem(IIContent.blockDataConnector.getStack(IIBlockTypes_Connector.DATA_REDSTONE_CONNECTOR)));
 
 		addEntry("small_data_devices/circuit_mount")
 				.addSource("device", getSourceForItem(IIContent.blockDataConnector.getStack(IIBlockTypes_Connector.CIRCUIT_MOUNT)));

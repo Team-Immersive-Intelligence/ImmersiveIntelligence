@@ -7,6 +7,7 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IBlockBou
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.Vec3d;
+import pl.pabilo8.immersiveintelligence.common.util.raytracer.AxisAlignedFacingBB;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingLimitation;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingSettings;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectionalConnectable;
@@ -25,6 +26,7 @@ public class TileEntityDataRelay extends TileEntityIIDirectionalConnectable impl
 {
 	private static final FacingSettings FACING_SETTINGS = new FacingSettings(FacingLimitation.SIDE_CLICKED)
 			.withMirroringOnPlacement(true);
+	private static final AxisAlignedFacingBB AABB = new AxisAlignedFacingBB(.25, .25, 0, .75, .75, 1);
 	boolean firstTick = true;
 
 	@Override
@@ -59,25 +61,7 @@ public class TileEntityDataRelay extends TileEntityIIDirectionalConnectable impl
 	@Override
 	public float[] getBlockBounds()
 	{
-		float length = 1f;
-		float wMin = .25f;
-		float wMax = .75f;
-		switch(facing.getOpposite())
-		{
-			case UP:
-				return new float[]{wMin, 0, wMin, wMax, length, wMax};
-			case DOWN:
-				return new float[]{wMin, 1-length, wMin, wMax, 1, wMax};
-			case SOUTH:
-				return new float[]{wMin, wMin, 0, wMax, wMax, length};
-			case NORTH:
-				return new float[]{wMin, wMin, 1-length, wMax, wMax, 1};
-			case EAST:
-				return new float[]{0, wMin, wMin, length, wMax, wMax};
-			case WEST:
-				return new float[]{1-length, wMin, wMin, 1, wMax, wMax};
-		}
-		return new float[]{0, 0, 0, 1, 1, 1};
+		return AABB.getFacingBounds(facing, false);
 	}
 
 	@Override

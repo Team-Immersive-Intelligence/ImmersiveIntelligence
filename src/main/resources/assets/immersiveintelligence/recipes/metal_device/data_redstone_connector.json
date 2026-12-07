@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "result": {
+    "item": "immersiveintelligence:data_connector",
+    "data": 13
+  },
+  "pattern": [
+    "dpr"
+  ],
+  "key": {
+    "d": {
+      "item": "immersiveintelligence:data_connector",
+      "data": 0
+    },
+    "r": {
+      "item": "immersiveengineering:connector",
+      "data": 12
+    },
+    "p": {
+      "item": "immersiveintelligence:small_wirecoil",
+      "data": 1
+    }
+  }
+}

@@ -6,11 +6,11 @@ import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
-import pl.pabilo8.immersiveintelligence.client.IIClientUtils;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.DecoTileGui;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.DecoComponent.MouseButton;
-import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoArrows;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoButton;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoDropdownDataLetters;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.component.collection.DecoDropdown;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.collection.DecoList;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.label.DecoLabel;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.panel.DecoEntryPanelBuilder;
@@ -19,17 +19,18 @@ import pl.pabilo8.immersiveintelligence.client.gui.deco.component.visual.DecoIma
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.*;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
-import pl.pabilo8.immersiveintelligence.common.IIUtils;
+import pl.pabilo8.immersiveintelligence.common.block.data_device.DataDeviceUtils;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityRedstoneDataInterface;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityRedstoneDataInterface.ConversionMode;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityRedstoneDataInterface.ConversionSetting;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityRedstoneDataInterface.OutputStyle;
 import pl.pabilo8.immersiveintelligence.common.gui.ContainerRedstoneDataInterface;
-import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.ResLoc;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyCollection;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -39,6 +40,8 @@ import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 @DecoTemplate(name = "data_redstone_interface", category = DecoGuiCategory.DATA_TILE)
 public class GuiDataRedstoneInterface extends DecoTileGui<TileEntityRedstoneDataInterface, ContainerRedstoneDataInterface>
 {
+	private static final String KEY = IIReference.GUI_LABEL_KEY+"redstone_data_interface.";
+
 	@DecoResource
 	public static ResourceLocation PROGRESS_IMAGE = ResLoc.of(IIReference.RES_II, "gui/data_input_machine");
 
@@ -48,8 +51,6 @@ public class GuiDataRedstoneInterface extends DecoTileGui<TileEntityRedstoneData
 	public EasyCollection<ConversionSetting, NBTTagCompound> dataSettings;
 	@SyncNBT(events = SyncEvents.TILE_CLIENT_MESSAGE)
 	public EasyCollection<ConversionSetting, NBTTagCompound> redstoneSettings;
-	@SyncNBT(events = SyncEvents.TILE_CLIENT_MESSAGE)
-	public boolean deactivateUnusedSignals;
 	private final boolean redstoneToData;
 
 	private GuiDataRedstoneInterface(EntityPlayer player, TileEntityRedstoneDataInterface tile, boolean redstoneToData)
@@ -74,7 +75,6 @@ public class GuiDataRedstoneInterface extends DecoTileGui<TileEntityRedstoneData
 		//Sync data
 		this.dataSettings = tile.dataSettings;
 		this.redstoneSettings = tile.redstoneSettings;
-		this.deactivateUnusedSignals = tile.deactivateUnusedSignals;
 
 		//Create background
 		startBackground()
@@ -96,8 +96,10 @@ public class GuiDataRedstoneInterface extends DecoTileGui<TileEntityRedstoneData
 		addLinkTab(IIGUI.DATA_REDSTONE_INTERFACE_REDSTONE, new ItemStack(IEContent.itemWireCoil, 1, 5), "redstone_to_data_module");
 		addLinkTab(IIGUI.DATA_REDSTONE_INTERFACE_DATA, IIContent.itemDataWireCoil.getStack(1), "data_to_redstone_module");
 
-		int colorY = redstoneToData?4: 17;
-		int variableY = redstoneToData?17: 4;
+		int colorY = redstoneToData?3: 22;
+		int variableY = redstoneToData?19: 4;
+		int dataLetterX = redstoneToData?20: 38;
+		int removeButtonY = redstoneToData?2: 4;
 
 		//Add components
 		addComponents(
@@ -111,97 +113,56 @@ public class GuiDataRedstoneInterface extends DecoTileGui<TileEntityRedstoneData
 						.withUV(64, 20, 0, 40, 52)
 						.withAnimation(ImageAnimationDirection.TOP_TO_BOTTOM, partialTicks ->
 								tile.punchtapeReadProgress/100f+(partialTicks*Math.signum(tile.punchtapeReadProgress))/100f
-						),
-
-				new DecoList<ConversionSetting>(32, 8)
-						.withSize(136+24+8+2, 120)
-						.withEntries(redstoneToData?dataSettings: redstoneSettings)
-						.withCreateAction(ConversionSetting::new)
-						.withScroll(scroll)
-						.withGuiSaveAction(gui -> this.scroll = gui.getScroll())
-						.withDisplayFunction(new DecoEntryPanelBuilder<ConversionSetting>()
-								.withHeight(32+16-6+2)
-								.withLabel("from", p -> new DecoLabel(this.fontRenderer, 4, 4)
-										.withText(IIReference.GUI_LABEL_KEY+"redstone_data_interface.from."+(redstoneToData?"redstone": "data"))
-										.withTranslatedTooltip(IIReference.GUI_LABEL_KEY+"redstone_data_interface.from."+(redstoneToData?"redstone": "data")+".tooltip")
-								)
-								.withLabel("to", p -> new DecoLabel(this.fontRenderer, 4, 16+2)
-										.withText(IIReference.GUI_LABEL_KEY+"redstone_data_interface.to."+(redstoneToData?"data": "redstone"))
-										.withTranslatedTooltip(IIReference.GUI_LABEL_KEY+"redstone_data_interface.to."+(redstoneToData?"data": "redstone")+".tooltip")
-								)
-								.withLabel("mode", p -> new DecoLabel(this.fontRenderer, 4, 16+14+2-1)
-										.withText(IIReference.GUI_LABEL_KEY+"redstone_data_interface.mode")
-										.withTranslatedTooltip(IIReference.GUI_LABEL_KEY+"redstone_data_interface.mode.tooltip")
-								)
-
-								//Color
-								.withComponent("color_icon", p -> new DecoImage(32+8+2+48-4+2+24+8, colorY)
-										.withSize(8, 8)
-										.withImageLocation(DecoTextures.COMPONENT_COLOR, true)
-										.withUV(16, 4, 4, 12, 12)
-								)
-								.withLabel("color_label", p ->
-										new DecoLabel(IIClientUtils.fontRegular, 4, colorY-1)
-												.withSize(136-48-8+2+24+8, 12)
-												.withAlign(DecoAlignment.RIGHT)
-												.withText("Dye")
-								)
-								.withComponent("color_arrows", builder -> new DecoArrows(32+48+16+2+24+8, colorY-2)
-										.withSize(12, 12)
-										.withOnArrow(arrow -> {
-											builder.getCurrentElement()
-													.setColor(IIUtils.cycleEnum(arrow, EnumDyeColor.class, builder.getCurrentElement().getColor()));
-											if(!redstoneToData) deactivateUnusedSignals = true;
-										})
-								)
-								//Variable
-								.withLabel("variable_label", p ->
-										new DecoLabel(IIClientUtils.fontRegular, 4, variableY)
-												.withSize(136-48+4+1+24+8, 12)
-												.withAlign(DecoAlignment.RIGHT)
-												.withText("a")
-								)
-								.withComponent("variable_arrows", builder -> new DecoArrows(32+32+16+24-8+2+24+8, variableY-2)
-										.withSize(12, 12)
-										.withOnArrow(arrow -> builder.getCurrentElement()
-												.setVariable(IIUtils.cycleDataPacketChars(builder.getCurrentElement().getVariable(), arrow, false)))
-								)
-								//Mode
-								.withLabel("mode_label", p ->
-										new DecoLabel(IIClientUtils.fontRegular, 4, 16+14+1-1)
-												.withSize(136-48+4+1+24+8, 12)
-												.withAlign(DecoAlignment.RIGHT)
-												.withText("Mode")
-								)
-								.withComponent("mode_arrows", builder -> new DecoArrows(32+32+16+24-8+2+24+8, 16+12+2-1)
-										.withSize(12, 12)
-										.withOnArrow(arrow -> builder.getCurrentElement()
-												.setMode(IIUtils.cycleEnum(arrow, ConversionMode.class, builder.getCurrentElement().getMode())))
-								)
-								//Edit / Remove Buttons
-								.withComponent(p -> new DecoButton(p.width-17, 8+6)
-										.withTemplate(DecoTemplates.ACTION_BUTTON_REMOVE)
-										.withOnPressed((gui, mouseButton, mouseX, mouseY) -> {
-											if(mouseButton==MouseButton.LEFT)
-											{
-												p.getCurrentList().removeEntry(p.getCurrentElement());
-												if(!redstoneToData) deactivateUnusedSignals = true;
-												return true;
-											}
-											return false;
-										})
-								)
-								.withElementApplyMethod((entry, panel) -> {
-									//Set dye
-									EnumDyeColor dye = entry.getColor();
-									panel.component("color_icon", DecoImage.class).withColor(IIColor.fromDye(dye));
-									panel.label("color_label").withText("item.fireworksCharge."+dye.getUnlocalizedName());
-									//Set mode
-									panel.label("mode_label").withText(entry.getMode().getFullLocaleKey());
-									//Set variable name
-									panel.label("variable_label").withRawText(String.valueOf(entry.getVariable()));
-								})
 						)
 		);
+
+		DecoEntryPanelBuilder<ConversionSetting> row = new DecoEntryPanelBuilder<ConversionSetting>()
+				.withHeight(redstoneToData?52: 68)
+				.withLabel("color_label", p -> new DecoLabel(fontRenderer, 4, colorY+3)
+						.withText(KEY+(redstoneToData?"from.redstone": "to.redstone"))
+						.withTranslatedTooltip(KEY+(redstoneToData?"from.redstone": "to.redstone")+".tooltip"))
+				.withLabel("variable_label", p -> new DecoLabel(fontRenderer, 4, variableY+3)
+						.withText(KEY+(redstoneToData?"to.data": "from.data"))
+						.withTranslatedTooltip(KEY+(redstoneToData?"to.data": "from.data")+".tooltip"))
+				.withLabel("mode_label", p -> new DecoLabel(fontRenderer, 4, 39)
+						.withText(KEY+"mode").withTranslatedTooltip(KEY+"mode.tooltip"))
+				.withComponent("color", p -> new DecoDropdown<EnumDyeColor>(68, colorY)
+						.withTemplate(DecoTemplates.DYE_COLOR_DROPDOWN)
+						.withSize(p.width-90+(redstoneToData?4: 20), 12)
+						.withDropdownWidth(92)
+						.withSelectedEntry(p.getCurrentElement().getColor())
+						.withOnSelectedEntry((oldColor, color) -> p.getCurrentElement().setColor(color)))
+				.withComponent("variable", p -> new DecoDropdownDataLetters(p.width-dataLetterX, variableY-2)
+						.withSelectedEntry((Character)p.getCurrentElement().getVariable())
+						.withOnSelectedEntry((oldVariable, variable) -> p.getCurrentElement().setVariable(variable)))
+				.withComponent("mode", p -> new DecoDropdown<ConversionMode>(68, 36)
+						.withSize(p.width-90+20, 14)
+						.withEntries(ConversionMode.values())
+						.withSelectedEntry(p.getCurrentElement().getMode())
+						.withOnSelectedEntry((oldValue, value) -> p.getCurrentElement().setMode(value)))
+				.withComponent(p -> new DecoButton(p.width-17, removeButtonY)
+						.withTemplate(DecoTemplates.ACTION_BUTTON_REMOVE)
+						.withOnPressed((gui, button, mouseX, mouseY) -> {
+							if(button!=MouseButton.LEFT)
+								return false;
+							p.getCurrentList().removeEntry(p.getCurrentElement());
+							return true;
+						}));
+		if(!redstoneToData)
+			row.withLabel("output_label", p -> new DecoLabel(fontRenderer, 4, 55).withText(KEY+"output.label"))
+					.withComponent("output", p -> new DecoDropdown<OutputStyle>(68, 52)
+							.withSize(p.width-90+20, 14)
+							.withEntries(OutputStyle.values())
+							.withSelectedEntry(p.getCurrentElement().getOutputStyle())
+							.withOnSelectedEntry((oldValue, value) -> p.getCurrentElement().setOutputStyle(value)));
+
+		EasyCollection<ConversionSetting, NBTTagCompound> settings = redstoneToData?redstoneSettings: dataSettings;
+		addComponent(new DecoList<ConversionSetting>(32, 8)
+				.withSize(170, 120)
+				.withEntries(settings)
+				.withCreateAction(() -> settings.size() < DataDeviceUtils.MAX_RULES?new ConversionSetting(): null)
+				.withScroll(scroll)
+				.withGuiSaveAction(gui -> this.scroll = gui.getScroll())
+				.withDisplayFunction(row));
 	}
 }

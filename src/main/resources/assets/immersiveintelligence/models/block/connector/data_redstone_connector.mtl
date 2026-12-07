@@ -1,0 +1,6 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl data_redstone_connector
+map_Kd immersiveintelligence:blocks/data_redstone_connector
+newmtl none
+Kd 1 1 1
