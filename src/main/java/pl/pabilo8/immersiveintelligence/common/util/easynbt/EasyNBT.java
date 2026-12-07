@@ -346,13 +346,37 @@ public class EasyNBT extends Constants.NBT
 	}
 
 	/**
-	 * Appends an integer
+	 * Appends an integer array
 	 *
 	 * @param key name of this tag
 	 */
 	public EasyNBT withIntArray(String key, int... value)
 	{
 		wrapped.setIntArray(key, value);
+		return this;
+	}
+
+	/**
+	 *
+	 * Appends a long array
+	 *
+	 * @param key name of this tag
+	 */
+	public EasyNBT withLongArray(String key, long... value)
+	{
+		wrapped.setTag(key, new NBTTagLongArray(value));
+		return this;
+	}
+
+	/**
+	 *
+	 * Appends a byte array
+	 *
+	 * @param key name of this tag
+	 */
+	public EasyNBT withByteArray(String key, byte... value)
+	{
+		wrapped.setByteArray(key, value);
 		return this;
 	}
 
