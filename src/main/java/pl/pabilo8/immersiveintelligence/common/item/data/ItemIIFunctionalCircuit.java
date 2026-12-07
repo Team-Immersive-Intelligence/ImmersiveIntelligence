@@ -13,10 +13,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.ArrayUtils;
 import org.lwjgl.input.Keyboard;
-import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
-import pl.pabilo8.immersiveintelligence.api.data.DataVariable;
-import pl.pabilo8.immersiveintelligence.api.data.IIDataOperationUtils;
-import pl.pabilo8.immersiveintelligence.api.data.IIDataTypeUtils;
+import pl.pabilo8.immersiveintelligence.api.data.*;
 import pl.pabilo8.immersiveintelligence.api.data.device.IDataStorageItem;
 import pl.pabilo8.immersiveintelligence.api.data.operations.DataOperation.DataOperationMeta;
 import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeExpression;
@@ -193,6 +190,23 @@ public class ItemIIFunctionalCircuit extends ItemIISubItemsBase<Circuits> implem
 	public void writeDataToItem(ItemStack stack, DataPacket packet)
 	{
 		ItemNBTHelper.setTagCompound(stack, "operations", packet.serializeNBT());
+	}
+
+
+	/**
+	 * Applies the stored expressions to the working packet in variable order.
+	 */
+	public static void applyOperations(DataPacket operations, DataPacket packet)
+	{
+		for(char variable : DataPacket.VARIABLE_NAMES)
+		{
+			if(!(operations.get(variable) instanceof DataTypeExpression expression))
+				continue;
+
+			char condition = expression.getRequiredVariable();
+			if(condition==' '||(packet.has(condition)&&IIDataHandlingUtils.optionalBoolean(condition, packet).orElse(true)))
+				packet.set(variable, expression.getValue(packet));
+		}
 	}
 
 	public List<String> getOperationsList(ItemStack stack)

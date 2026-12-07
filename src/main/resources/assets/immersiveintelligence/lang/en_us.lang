@@ -835,6 +835,8 @@ tile.immersiveintelligence.data_connector.fluid_inserter.name=Fluid Inserter
 tile.immersiveintelligence.data_connector.advanced_fluid_inserter.name=Advanced Fluid Inserter
 
 tile.immersiveintelligence.data_connector.data_debugger.name=Data Debugger
+tile.immersiveintelligence.data_connector.data_redstone_connector.name=Data-Redstone Connector
+tile.immersiveintelligence.data_connector.circuit_mount.name=Circuit Mount
 
 tile.immersiveintelligence.circuit_socket.basic.name=Basic Circuit Socket
 tile.immersiveintelligence.circuit_socket.advanced.name=Advanced Circuit Socket
@@ -1872,6 +1874,9 @@ info.immersiveintelligence.yaw=Yaw: %s
 info.immersiveintelligence.pitch=Pitch: %s
 info.immersiveintelligence.distance=Distance: %s
 info.immersiveintelligence.distance_unknown=Unknown
+
+info.immersiveintelligence.circuit_mount.input=Data input
+info.immersiveintelligence.circuit_mount.output=Data output
 
 info.immersiveintelligence.debugger_mode=Debugger Mode: %s
 info.immersiveintelligence.debugger_mode.transceiver=Transceiver
@@ -3983,6 +3988,14 @@ ii.gui.redstone_data_interface.to.data=To variable
 ii.gui.redstone_data_interface.to.data.tooltip=Specifies the output data variable
 ii.gui.redstone_data_interface.to.redstone=To signal
 ii.gui.redstone_data_interface.to.redstone.tooltip=Specifies the color of the redstone signal output by the interface
+ii.gui.redstone_data_interface.signal_color=Signal colour
+ii.gui.redstone_data_interface.variable=Variable
+ii.gui.redstone_data_interface.direction.redstone_to_data=Redstone to data
+ii.gui.redstone_data_interface.direction.data_to_redstone=Data to redstone
+ii.gui.redstone_data_interface.output.label=Output
+ii.gui.redstone_data_interface.output.constant=Constant
+ii.gui.redstone_data_interface.output.short_pulse=Pulse (1 tick)
+ii.gui.redstone_data_interface.output.long_pulse=Pulse (10 ticks)
 ii.gui.redstone_data_interface.mode=Mode
 ii.gui.redstone_data_interface.mode.tooltip=Specifies the conversion mode. This determines how the redstone signal strength is converted into a data variable and vice versa.
 ii.gui.redstone_data_interface.mode.boolean=Boolean

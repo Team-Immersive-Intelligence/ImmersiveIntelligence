@@ -73,6 +73,8 @@ public class BlockIIDataDevice extends BlockIITileProvider<IIBlockTypes_Connecto
 
 		switch(state.getValue(property))
 		{
+			case DATA_REDSTONE_CONNECTOR:
+			case CIRCUIT_MOUNT:
 			case DATA_CONNECTOR:
 			case DATA_DUPLEX_CONNECTOR:
 			case INVENTORY_INTERFACE:

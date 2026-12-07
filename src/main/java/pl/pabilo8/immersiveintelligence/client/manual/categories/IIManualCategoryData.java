@@ -143,6 +143,8 @@ public class IIManualCategoryData extends IIManualCategory
 
 		addEntry("redstone_interface");
 
+		addEntry("small_data_devices/circuit_mount")
+				.addSource("device", getSourceForItem(IIContent.blockDataConnector.getStack(IIBlockTypes_Connector.CIRCUIT_MOUNT)));
 		addEntry("small_data_devices/data_buffer")
 				.addSource("device", getSourceForItem(IIContent.blockMetalDevice.getStack(IIBlockTypes_MetalDevice.DATA_BUFFER)));
 		addEntry("small_data_devices/data_mapper")

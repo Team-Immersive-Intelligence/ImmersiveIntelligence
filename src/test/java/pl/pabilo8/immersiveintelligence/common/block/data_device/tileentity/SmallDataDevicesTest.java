@@ -1,24 +1,32 @@
 package pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity;
 
+import blusunrize.immersiveengineering.api.TargetingInfo;
+import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler;
+import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
+import blusunrize.immersiveengineering.api.energy.wires.WireType;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraftforge.registries.IForgeRegistryEntry;
+import net.minecraftforge.registries.IRegistryDelegate;
 import org.apache.logging.log4j.LogManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.api.data.IIDataTypeUtils;
+import pl.pabilo8.immersiveintelligence.api.data.device.DataWireNetwork;
 import pl.pabilo8.immersiveintelligence.api.data.device.IDataDevice;
-import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeBoolean;
-import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeFloat;
-import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeInteger;
-import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeString;
+import pl.pabilo8.immersiveintelligence.api.data.operations.arithmetic.DataOperationAdd;
+import pl.pabilo8.immersiveintelligence.api.data.types.*;
+import pl.pabilo8.immersiveintelligence.api.data.types.generic.DataType;
 import pl.pabilo8.immersiveintelligence.client.gui.block.data_device.GuiDataBuffer;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.DataDeviceUtils;
@@ -29,17 +37,19 @@ import pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity.Tile
 import pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity.TileEntityDataMapper.MappingRule;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity.TileEntityDataMapper.ValueMapping;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity.TileEntityRedstoneSequencer.SequenceTask;
+import pl.pabilo8.immersiveintelligence.common.item.data.ItemIIFunctionalCircuit;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+import pl.pabilo8.immersiveintelligence.common.wire.IIDataWireType;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Tests packet isolation, queue timing and redstone task execution for small data devices.
@@ -77,6 +87,84 @@ public class SmallDataDevicesTest extends GameTestBasic
 		sequencer = new TestSequencer();
 		sequencer.setWorld(world);
 		sequencer.setPos(position);
+	}
+
+	@Test
+	void circuitMountProcessesOnlyInputPackets() throws ReflectiveOperationException
+	{
+		int dimension = -205;
+		WorldProvider worldProvider = mock(WorldProvider.class);
+		when(worldProvider.getDimension()).thenReturn(dimension);
+		java.lang.reflect.Field provider = World.class.getField("provider");
+		provider.setAccessible(true);
+		provider.set(world, worldProvider);
+
+		TileEntityCircuitMount mount = new TileEntityCircuitMount();
+		TileEntityDataConnector input = new TileEntityDataConnector();
+		TileEntityDataConnector output = new TileEntityDataConnector();
+		BlockPos inputPos = position.west();
+		BlockPos outputPos = position.east();
+		mount.setWorld(world);
+		mount.setPos(position);
+		input.setWorld(world);
+		input.setPos(inputPos);
+		output.setWorld(world);
+		output.setPos(outputPos);
+		when(world.getBlockState(position)).thenReturn(Blocks.STONE.getDefaultState());
+		when(world.getTileEntity(position)).thenReturn(mount);
+		when(world.getTileEntity(inputPos)).thenReturn(input);
+		when(world.getTileEntity(outputPos)).thenReturn(output);
+
+		ItemIIFunctionalCircuit circuit = mock(ItemIIFunctionalCircuit.class);
+		IRegistryDelegate<?> delegate = mock(IRegistryDelegate.class);
+		doReturn(circuit).when(delegate).get();
+		java.lang.reflect.Field itemDelegate = IForgeRegistryEntry.Impl.class.getField("delegate");
+		itemDelegate.setAccessible(true);
+		itemDelegate.set(circuit, delegate);
+		ItemStack stack = new ItemStack(circuit);
+		DataTypeExpression expression = new DataTypeExpression(
+				new DataType[]{new DataTypeAccessor('a'), new DataTypeInteger(2)}, new DataOperationAdd(), 'c');
+		when(circuit.getStoredData(any(ItemStack.class))).thenReturn(new DataPacket().with('a', expression));
+		java.lang.reflect.Field installedCircuit = TileEntityCircuitMount.class.getDeclaredField("circuit");
+		installedCircuit.setAccessible(true);
+		installedCircuit.set(mount, stack);
+
+		WireType wire = mock(WireType.class);
+		when(wire.getCategory()).thenReturn(IIDataWireType.DATA_CATEGORY);
+		ImmersiveNetHandler wires = ImmersiveNetHandler.INSTANCE;
+		try
+		{
+			for(BlockPos other : new BlockPos[]{inputPos, outputPos})
+			{
+				wires.addConnection(dimension, position, new Connection(position, other, wire, 1));
+				wires.addConnection(dimension, other, new Connection(other, position, wire, 1));
+			}
+
+			mount.connectCable(wire, new TargetingInfo(EnumFacing.SOUTH, .1f, .625f, .25f), input);
+			mount.connectCable(wire, new TargetingInfo(EnumFacing.SOUTH, .9f, .625f, .25f), output);
+			DataWireNetwork.updateConnectors(outputPos, world, new DataWireNetwork());
+			assertSame(mount.getDataNetwork(), input.getDataNetwork());
+			assertNotSame(mount.getDataNetwork(), output.getDataNetwork());
+
+			DataPacket packet = new DataPacket().with('a', new DataTypeInteger(5)).with('c', new DataTypeBoolean(true));
+			output.getDataNetwork().sendPacket(packet, output);
+			assertNull(input.lastReceived);
+
+			input.getDataNetwork().sendPacket(packet, input);
+			assertNotNull(output.lastReceived);
+			assertEquals(new DataTypeInteger(7), output.lastReceived.get('a'));
+			assertEquals(new DataTypeInteger(5), packet.get('a'));
+			input.getDataNetwork().sendPacket(packet.with('c', new DataTypeBoolean(false)), input);
+			assertEquals(new DataTypeInteger(5), output.lastReceived.get('a'));
+		} finally
+		{
+			for(BlockPos node : new BlockPos[]{position, inputPos, outputPos})
+			{
+				Set<Connection> connections = wires.getConnections(dimension, node);
+				if(connections!=null)
+					connections.clear();
+			}
+		}
 	}
 
 	@Test

@@ -1,0 +1,18 @@
+{
+  "type": "forge:ore_shaped",
+  "result": {
+    "item": "immersiveintelligence:data_connector",
+    "data": 12
+  },
+  "pattern": ["dpd"],
+  "key": {
+    "d": {
+      "item": "immersiveintelligence:data_connector",
+      "data": 0
+    },
+    "p": {
+      "item": "immersiveintelligence:metal_decoration",
+      "data": 1
+    }
+  }
+}

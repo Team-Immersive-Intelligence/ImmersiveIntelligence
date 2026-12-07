@@ -1,6 +1,7 @@
 package pl.pabilo8.immersiveintelligence.api.data.device;
 
 import blusunrize.immersiveengineering.api.energy.wires.IImmersiveConnectable;
+import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
 import net.minecraft.world.World;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 
@@ -10,6 +11,14 @@ import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
  */
 public interface IDataConnector extends IImmersiveConnectable
 {
+	/**
+	 * Checks if a wire belongs to the network represented by this connector.
+	 */
+	default boolean usesDataConnection(Connection connection)
+	{
+		return true;
+	}
+
 	/**
 	 * @return the DataWireNetwork this connector is connected to.
 	 */
