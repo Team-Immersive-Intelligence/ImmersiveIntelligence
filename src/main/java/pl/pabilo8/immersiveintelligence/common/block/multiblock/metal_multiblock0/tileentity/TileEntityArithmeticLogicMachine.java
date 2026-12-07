@@ -9,8 +9,8 @@ import net.minecraft.util.SoundCategory;
 import net.minecraftforge.common.util.Constants.NBT;
 import net.minecraftforge.common.util.INBTSerializable;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
-import pl.pabilo8.immersiveintelligence.api.data.IIDataHandlingUtils;
-import pl.pabilo8.immersiveintelligence.api.data.types.DataTypeExpression;
+
+
 import pl.pabilo8.immersiveintelligence.api.data.types.generic.DataType;
 import pl.pabilo8.immersiveintelligence.api.upgrade.IManagedUpgradableDevice;
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
@@ -180,22 +180,7 @@ public class TileEntityArithmeticLogicMachine extends TileEntityMultiblockIIGene
 				if(energyStorage.extractEnergy(ArithmeticLogicMachine.energyUsage, false) < ArithmeticLogicMachine.energyUsage)
 					break;
 
-				//Perform operations
-				for(char c : DataPacket.VARIABLE_NAMES)
-				{
-					DataType var = cPacket[i].get(c);
-					if(!(var instanceof DataTypeExpression))
-						continue;
-
-					DataTypeExpression exp = ((DataTypeExpression)var);
-					char condition = exp.getRequiredVariable();
-
-					//Respect condition, if set: expressions with a required variable only run when that variable is present in the input packet.
-					if(condition==' '||(newPacket.has(condition)&&
-							//In case the variable is a boolean, it must be true
-							IIDataHandlingUtils.optionalBoolean(condition, newPacket).orElse(true)))
-						newPacket.set(c, exp.getValue(newPacket));
-				}
+				ItemIIFunctionalCircuit.applyOperations(cPacket[i], newPacket);
 			}
 
 		//Optional memory output stage: copy configured variables from the processed packet into internal memory.

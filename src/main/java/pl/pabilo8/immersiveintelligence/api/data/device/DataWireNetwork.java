@@ -37,7 +37,8 @@ public class DataWireNetwork
 			Iterator<BlockPos> it = open.iterator();
 			BlockPos next = it.next();
 			it.remove();
-			IImmersiveConnectable iic = ApiUtils.toIIC(next, world);
+			//An unloaded connector cannot identify which wires belong to its data network.
+			IImmersiveConnectable iic = ApiUtils.toIIC(next, world, false);
 			closed.add(next);
 			Set<Connection> connsAtBlock = INSTANCE.getConnections(dimension, next);
 
@@ -49,9 +50,15 @@ public class DataWireNetwork
 			if(connsAtBlock!=null&&iic!=null)
 				for(Connection c : connsAtBlock)
 					if(Objects.equals(c.cableType.getCategory(), IIDataWireType.DATA_CATEGORY)&&
-							!closed.contains(c.end))
+							!closed.contains(c.end)&&usesDataConnection(iic, c)&&
+							usesDataConnection(ApiUtils.toIIC(c.end, world, false), c))
 						open.add(c.end);
 		}
+	}
+
+	private static boolean usesDataConnection(IImmersiveConnectable connectable, Connection connection)
+	{
+		return !(connectable instanceof IDataConnector)||((IDataConnector)connectable).usesDataConnection(connection);
 	}
 
 	public DataWireNetwork add(IDataConnector connector)
