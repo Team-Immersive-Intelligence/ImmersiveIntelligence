@@ -1,0 +1,415 @@
+{
+  "comment": "Made by Pabilo8 with Blockbench",
+  "groups": {
+    "wheel": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, -360]
+        }
+      ]
+    },
+    "crankshaft1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, -41.5]
+        },
+        {
+          "time": 0.0417,
+          "transform": [0, 0, -23.75]
+        },
+        {
+          "time": 0.125,
+          "transform": [0, 0, 17.75]
+        },
+        {
+          "time": 0.25,
+          "transform": [0, 0, 90]
+        },
+        {
+          "time": 0.3333,
+          "transform": [0, 0, 139.17]
+        },
+        {
+          "time": 0.375,
+          "transform": [0, 0, 161.5]
+        },
+        {
+          "time": 0.4583,
+          "transform": [0, 0, 204.67]
+        },
+        {
+          "time": 0.5,
+          "transform": [0, 0, 221]
+        },
+        {
+          "time": 0.5833,
+          "transform": [0, 0, 244.33]
+        },
+        {
+          "time": 0.625,
+          "transform": [0, 0, 253]
+        },
+        {
+          "time": 0.75,
+          "transform": [0, 0, 270]
+        },
+        {
+          "time": 0.8333,
+          "transform": [0, 0, 280.17]
+        },
+        {
+          "time": 0.875,
+          "transform": [0, 0, 288.25]
+        },
+        {
+          "time": 0.9583,
+          "transform": [0, 0, 306.42]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 318.5]
+        }
+      ]
+    },
+    "pistol_level2": {
+      "position": [
+        {
+          "time": 0,
+          "transform": [0.7, 0, 0]
+        },
+        {
+          "time": 0.0417,
+          "transform": [1.1, 0, 0]
+        },
+        {
+          "time": 0.125,
+          "transform": [3.7, 0, 0]
+        },
+        {
+          "time": 0.25,
+          "transform": [9.7, 0, 0]
+        },
+        {
+          "time": 0.2917,
+          "transform": [11.3, 0, 0]
+        },
+        {
+          "time": 0.3333,
+          "transform": [12.65, 0, 0]
+        },
+        {
+          "time": 0.375,
+          "transform": [13.6, 0, 0]
+        },
+        {
+          "time": 0.4167,
+          "transform": [14.37, 0, 0]
+        },
+        {
+          "time": 0.5,
+          "transform": [14.7, 0, 0]
+        },
+        {
+          "time": 0.5833,
+          "transform": [14.2, 0, 0]
+        },
+        {
+          "time": 0.625,
+          "transform": [13.5, 0, 0]
+        },
+        {
+          "time": 0.6667,
+          "transform": [12.4, 0, 0]
+        },
+        {
+          "time": 0.75,
+          "transform": [9.4, 0, 0]
+        },
+        {
+          "time": 0.8333,
+          "transform": [5.43, 0, 0]
+        },
+        {
+          "time": 0.875,
+          "transform": [3.6, 0, 0]
+        },
+        {
+          "time": 0.9583,
+          "transform": [1.07, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [0.7, 0, 0]
+        }
+      ]
+    },
+    "pistol2": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 7.5]
+        },
+        {
+          "time": 0.0417,
+          "transform": [0, 0, 16.17]
+        },
+        {
+          "time": 0.125,
+          "transform": [0, 0, 27.5]
+        },
+        {
+          "time": 0.2083,
+          "transform": [0, 0, 36]
+        },
+        {
+          "time": 0.25,
+          "transform": [0, 0, 36.5]
+        },
+        {
+          "time": 0.2917,
+          "transform": [0, 0, 35.5]
+        },
+        {
+          "time": 0.375,
+          "transform": [0, 0, 29]
+        },
+        {
+          "time": 0.4167,
+          "transform": [0, 0, 23.17]
+        },
+        {
+          "time": 0.5,
+          "transform": [0, 0, 8.5]
+        },
+        {
+          "time": 0.625,
+          "transform": [0, 0, -10.5]
+        },
+        {
+          "time": 0.6667,
+          "transform": [0, 0, -15.5]
+        },
+        {
+          "time": 0.75,
+          "transform": [0, 0, -19]
+        },
+        {
+          "time": 0.8333,
+          "transform": [0, 0, -16.5]
+        },
+        {
+          "time": 0.875,
+          "transform": [0, 0, -11.5]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 7.5]
+        }
+      ]
+    },
+    "pistol_level1": {
+      "position": [
+        {
+          "time": 0,
+          "transform": [9.9, 0, 0]
+        },
+        {
+          "time": 0.0417,
+          "transform": [7.45, 0, 0]
+        },
+        {
+          "time": 0.125,
+          "transform": [2.85, 0, 0]
+        },
+        {
+          "time": 0.2083,
+          "transform": [-0.38, 0, 0]
+        },
+        {
+          "time": 0.25,
+          "transform": [-0.8, 0, 0]
+        },
+        {
+          "time": 0.3333,
+          "transform": [0.7, 0, 0]
+        },
+        {
+          "time": 0.375,
+          "transform": [2.5, 0, 0]
+        },
+        {
+          "time": 0.4583,
+          "transform": [7.33, 0, 0]
+        },
+        {
+          "time": 0.5,
+          "transform": [9.6, 0, 0]
+        },
+        {
+          "time": 0.5833,
+          "transform": [12.57, 0, 0]
+        },
+        {
+          "time": 0.625,
+          "transform": [13.45, 0, 0]
+        },
+        {
+          "time": 0.7083,
+          "transform": [14.22, 0, 0]
+        },
+        {
+          "time": 0.75,
+          "transform": [14.3, 0, 0]
+        },
+        {
+          "time": 0.8333,
+          "transform": [14, 0, 0]
+        },
+        {
+          "time": 0.875,
+          "transform": [13.4, 0, 0]
+        },
+        {
+          "time": 0.9583,
+          "transform": [11.37, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [9.9, 0, 0]
+        }
+      ]
+    },
+    "pistol1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, -41]
+        },
+        {
+          "time": 0.0417,
+          "transform": [0, 0, -38.5]
+        },
+        {
+          "time": 0.125,
+          "transform": [0, 0, -27.5]
+        },
+        {
+          "time": 0.25,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.375,
+          "transform": [0, 0, 28]
+        },
+        {
+          "time": 0.4583,
+          "transform": [0, 0, 38.67]
+        },
+        {
+          "time": 0.5,
+          "transform": [0, 0, 41]
+        },
+        {
+          "time": 0.5833,
+          "transform": [0, 0, 34.33]
+        },
+        {
+          "time": 0.625,
+          "transform": [0, 0, 28]
+        },
+        {
+          "time": 0.7083,
+          "transform": [0, 0, 10.33]
+        },
+        {
+          "time": 0.75,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.875,
+          "transform": [0, 0, -27.5]
+        },
+        {
+          "time": 0.9583,
+          "transform": [0, 0, -38.5]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, -41]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.375,
+          "transform": [0.38, 0, 0]
+        },
+        {
+          "time": 0.5,
+          "transform": [0.1, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "crankshaft2": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, -217.5]
+        },
+        {
+          "time": 0.125,
+          "transform": [0, 0, -152.51]
+        },
+        {
+          "time": 0.25,
+          "transform": [0, 0, -99.01]
+        },
+        {
+          "time": 0.2917,
+          "transform": [0, 0, -85.01]
+        },
+        {
+          "time": 0.375,
+          "transform": [0, 0, -64.51]
+        },
+        {
+          "time": 0.5,
+          "transform": [0, 0, -39.34]
+        },
+        {
+          "time": 0.625,
+          "transform": [0, 0, -13.67]
+        },
+        {
+          "time": 0.6667,
+          "transform": [0, 0, -2.1133]
+        },
+        {
+          "time": 0.75,
+          "transform": [0, 0, 22.5]
+        },
+        {
+          "time": 0.875,
+          "transform": [0, 0, 78.75]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 142.5]
+        }
+      ]
+    }
+  }
+}

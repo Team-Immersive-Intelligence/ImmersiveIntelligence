@@ -1032,6 +1032,30 @@ public class IIConfigHandler
 				public static float maxRatio = 4f;
 			}
 
+			public static class SteamEngine
+			{
+				@Comment({"Steam Engine fluid tank capacity (in mB)."})
+				@RangeInt(min = 1)
+				@RequiresMcRestart
+				public static int waterCapacity = 24000;
+
+				@Comment({"Fluid used per working tick (in mB)."})
+				@RangeInt(min = 1)
+				public static int waterPerTick = 10;
+
+				@Comment({"Minimum fluid temperature required to produce rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int minimumTemperature = 400;
+
+				@Comment({"Fluid temperature at which the engine produces full rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int maximumTemperature = 750;
+
+				@Comment({"Furnace fuel burn rate multiplier. 2 halves the burn time."})
+				@RangeDouble(min = 0.01)
+				public static float fuelBurnRate = 4;
+			}
+
 			public static class MechanicalPump
 			{
 				@Comment({"Degrees/tick required by the machine to start working."})

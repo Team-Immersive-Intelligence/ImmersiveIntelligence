@@ -110,8 +110,8 @@ public abstract class TileEntityMultiblockIIBase<T extends TileEntityMultiblockI
 	 */
 	public void onBeforeFirstTick()
 	{
-		if(!world.isRemote&&this instanceof IOwnableProperty)
-			DiplomacyHandler.getInstance(world.isRemote).validateProperty(((IOwnableProperty)this));
+		if(!world.isRemote&&this instanceof IOwnableProperty property)
+			DiplomacyHandler.getInstance(world.isRemote).validateProperty(property);
 	}
 
 	/**
@@ -124,6 +124,26 @@ public abstract class TileEntityMultiblockIIBase<T extends TileEntityMultiblockI
 	{
 		super.invalidate();
 		forceReCacheAABB();
+		//Clean up tactile entities
+		if(!world.isRemote&&this==master&&this instanceof ITactileListener tactile)
+		{
+			TactileManager handler = tactile.getTactileHandler();
+			if(handler!=null)
+				handler.resetEntities();
+		}
+	}
+
+	@Override
+	public void onChunkUnload()
+	{
+		//Clean up tactile entities
+		if(!world.isRemote&&this==master&&this instanceof ITactileListener tactile)
+		{
+			TactileManager handler = tactile.getTactileHandler();
+			if(handler!=null)
+				handler.resetEntities();
+		}
+		super.onChunkUnload();
 	}
 
 	/**

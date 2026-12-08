@@ -37,6 +37,9 @@ public class DecoColors
 	public final static IIColor SPEED1 = IIColor.fromPackedRGB(0x5e443d);
 	public final static IIColor SPEED2 = IIColor.fromPackedRGB(0x49211d);
 
+	public final static IIColor TEMPERATURE1 = IIColor.fromPackedRGB(0x64392a);
+	public final static IIColor TEMPERATURE2 = IIColor.fromPackedRGB(0xa7aab0);
+
 	public static final IIColor ACTION_CLEAR = IIColor.fromPackedRGB(0x8a7568);
 	public static final IIColor ACTION_DUPLICATE = IIColor.fromPackedRGB(0x7c8a6d);
 	public static final IIColor ACTION_ADD = IIColor.fromPackedRGB(0x778a78);

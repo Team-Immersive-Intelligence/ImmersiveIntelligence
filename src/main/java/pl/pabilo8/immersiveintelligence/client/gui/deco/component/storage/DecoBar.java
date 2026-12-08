@@ -36,6 +36,8 @@ public class DecoBar extends DecoComponent<DecoBar>
 	protected ResLoc iconLocation;
 	private IIColor colorTop, colorBottom;
 	private int minValue = 0, interpolatedValue = 0, maxValue = 2;
+	private Integer lowerRequirement, upperRequirement;
+	private IIColor requirementColor = IIColor.MC_DARK_GRAY;
 	private Supplier<Integer> valueSupplier = () -> 1;
 	private boolean smoothAnimation = false;
 	/**
@@ -142,6 +144,24 @@ public class DecoBar extends DecoComponent<DecoBar>
 		this.minValue = min;
 		this.maxValue = max;
 		return withValueSupplier(current);
+	}
+
+	public DecoBar withLowerRequirement(int value)
+	{
+		this.lowerRequirement = value;
+		return this;
+	}
+
+	public DecoBar withUpperRequirement(int value)
+	{
+		this.upperRequirement = value;
+		return this;
+	}
+
+	public DecoBar withRequirementColor(IIColor color)
+	{
+		this.requirementColor = color;
+		return this;
 	}
 
 	public DecoBar withValueSupplier(Supplier<Integer> currentValue)
@@ -268,8 +288,8 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 		if(!horizontalMode)
 		{
-			int totalHeight = (((height&1)==0)?height: height+1)-4-8;
-			float barHeight = totalHeight*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f);
+			int totalHeight = getVerticalFillLength();
+			float barHeight = MathHelper.floor(totalHeight*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f));
 			draw.drawColorGradient(
 					x+2, y+8+2+totalHeight-barHeight, width-4, (int)barHeight,
 					colorTop, colorTop, colorBottom, colorBottom
@@ -277,13 +297,47 @@ public class DecoBar extends DecoComponent<DecoBar>
 		}
 		else
 		{
-			int totalWidth = (((width&1)==0)?width: width+1)-4-8-9;
-			float barWidth = totalWidth*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f);
+			int totalWidth = getHorizontalFillLength();
+			float barWidth = MathHelper.floor(totalWidth*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f));
 			draw.drawColorGradient(
 					x+2, y+2, (int)barWidth, height-4,
 					colorBottom, colorTop, colorBottom, colorTop
 			);
 		}
+
+		//Draw lower and upper requirement line
+		drawRequirement(draw, lowerRequirement);
+		drawRequirement(draw, upperRequirement);
+	}
+
+	void drawRequirement(IIDrawUtils draw, @Nullable Integer requirement)
+	{
+		if(requirement==null||maxValue <= minValue||requirement < minValue||requirement > maxValue)
+			return;
+
+		double progress = (requirement-(double)minValue)/(maxValue-(double)minValue);
+		if(horizontalMode)
+		{
+			int fillWidth = getHorizontalFillLength();
+			if(fillWidth > 0&&height > 4)
+				draw.drawColorRect(x+2+(int)Math.round(progress*(fillWidth-1)), y+2, 1, height-4, requirementColor);
+		}
+		else
+		{
+			int fillHeight = getVerticalFillLength();
+			if(fillHeight > 0&&width > 4)
+				draw.drawColorRect(x+2, y+10+(int)Math.round((1-progress)*(fillHeight-1)), width-4, 1, requirementColor);
+		}
+	}
+
+	private int getHorizontalFillLength()
+	{
+		return ((width+1)&~1)-4-8-9;
+	}
+
+	private int getVerticalFillLength()
+	{
+		return ((height+1)&~1)-4-8;
 	}
 
 	void drawIcon(IIDrawUtils draw, boolean drawBackground)

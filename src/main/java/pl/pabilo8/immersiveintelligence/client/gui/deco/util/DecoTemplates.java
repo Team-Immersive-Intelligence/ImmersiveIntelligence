@@ -169,6 +169,20 @@ public class DecoTemplates
 			.withTemplate(BAR_ELECTRIC_ENERGY_BASE)
 			.withLimits(0, energyStorage.getMaxEnergyStored(), energyStorage::getEnergyStored);
 
+	//--- Temperature Bar ---//
+	public static final DecoComponentTemplate<DecoBar> BAR_TEMPERATURE_BASE = component -> component
+			.withColors(DecoColors.TEMPERATURE1, DecoColors.TEMPERATURE2)
+			.withIconLocation(DecoTextures.ICON_HEAT)
+			.withValueTooltip("temperature.stored", BarTooltipFormat.VALUE, TextFormatting.GOLD);
+	public static final DecoComponentTemplate<DecoBar> BAR_TEMPERATURE_INPUT = component -> component
+			.withTemplate(BAR_TEMPERATURE_BASE)
+			.withIconLocation(DecoTextures.ICON_HEAT_INPUT)
+			.withValueTooltip("heat.input", BarTooltipFormat.VALUE, TextFormatting.GOLD);
+	public static final DecoComponentTemplate<DecoBar> BAR_TEMPERATURE_OUTPUT = component -> component
+			.withTemplate(BAR_TEMPERATURE_BASE)
+			.withIconLocation(DecoTextures.ICON_HEAT_OUTPUT)
+			.withValueTooltip("heat.output", BarTooltipFormat.VALUE, TextFormatting.GOLD);
+
 	public static final DecoComponentTemplate<DecoDropdown<EnumDyeColor>> DYE_COLOR_DROPDOWN = component -> component
 			.withEntries(EnumDyeColor.values())
 			.withDisplayFunction(new DecoEntryPanelBuilder<EnumDyeColor>()

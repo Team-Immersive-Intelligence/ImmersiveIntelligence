@@ -65,10 +65,7 @@ import pl.pabilo8.immersiveintelligence.common.block.metal_device.tileentity.nix
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.emplacement.TileEntityEmplacement;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntityDieselEngine;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySawmill;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCartStation;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCrateStation;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityGearbox;
 import pl.pabilo8.immersiveintelligence.common.block.simple.tileentity.TileEntityClipboard;
 import pl.pabilo8.immersiveintelligence.common.block.simple.tileentity.TileEntitySmallCrate;
@@ -214,7 +211,8 @@ public enum IIGUI implements ISerializableEnum
 	INVENTORY_INTERFACE_VALUE(TileEntityInventoryInterface.class, ContainerInventoryInterface::getOutputGui),
 
 	BACKPACK((player, stack, hand) -> stack.getItem()==IIContent.itemBackpack?new ContainerBackpack(player, stack, hand): null),
-	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new);
+	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new),
+	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new);
 
 	public final Class<? extends TileEntity> teClass;
 	public final Class<? extends Entity> entityClass;
@@ -320,6 +318,7 @@ public enum IIGUI implements ISerializableEnum
 		IIGUI.PACKER_LABELER.setClientTileGui(GuiPackerLabeler::new);
 		IIGUI.GEARBOX.setClientTileGui(GuiGearbox::new);
 		IIGUI.DIESEL_ENGINE.setClientTileGui(GuiDieselEngine::new);
+		IIGUI.STEAM_ENGINE.setClientTileGui(GuiSteamEngine::new);
 
 		IIGUI.DATA_REDSTONE_INTERFACE_DATA
 				.setClientTileGui(GuiDataRedstoneInterface::getDataGUI);

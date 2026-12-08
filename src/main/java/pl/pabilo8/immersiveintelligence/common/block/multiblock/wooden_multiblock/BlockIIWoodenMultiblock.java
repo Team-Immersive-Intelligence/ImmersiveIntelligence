@@ -51,6 +51,9 @@ public class BlockIIWoodenMultiblock extends BlockIIMultiblock<WoodenMultiblocks
 		SKYCART_STATION,
 		@IIBlockProperties(needsCustomState = true)
 		@EnumMultiblockProvider(tile = TileEntityDieselEngine.class, multiblock = MultiblockDieselEngine.class)
-		DIESEL_ENGINE
+		DIESEL_ENGINE,
+		@IIBlockProperties(needsCustomState = true)
+		@EnumMultiblockProvider(tile = TileEntitySteamEngine.class, multiblock = MultiblockSteamEngine.class)
+		STEAM_ENGINE
 	}
 }

@@ -847,6 +847,7 @@ tile.immersiveintelligence.wooden_multiblock.skycart_station.name=SkyCart Statio
 tile.immersiveintelligence.wooden_multiblock.skycrate_post.name=SkyCrate Post
 tile.immersiveintelligence.wooden_multiblock.sawmill.name=Sawmill
 tile.immersiveintelligence.wooden_multiblock.diesel_engine.name=Diesel Engine
+tile.immersiveintelligence.wooden_multiblock.steam_engine.name=Steam Engine
 ii.gui.diesel_engine.ratio.tooltip=Trade speed for torque. Changes apply when you close the controls.
 tile.immersiveintelligence.metal_multiblock.data_input_machine.name=Data Input Machine
 tile.immersiveintelligence.metal_multiblock.arithmetic_logic_machine.name=Arithmetic-Logic Machine
@@ -4237,10 +4238,11 @@ ii.gui_tooltip.energy.input=Energy Consumed: %s IF/t
 ii.gui_tooltip.energy.required=Energy Required: %s IH/t
 ii.gui_tooltip.energy.output=Energy Output: %s IF/t
 
-ii.gui_tooltip.heat.stored=Heat %s/%s IH
-ii.gui_tooltip.heat.input=Heat Consumed: %s IH/t
-ii.gui_tooltip.heat.required=Heat Required: %s IH /t
-ii.gui_tooltip.heat.output=Heat Output: %s IH/t
+ii.gui_tooltip.heat.stored=Heat %s/%s K
+ii.gui_tooltip.temperature.stored=Temperature: %s K
+ii.gui_tooltip.heat.input=Heat Consumed: %s K
+ii.gui_tooltip.heat.required=Heat Required: %s K
+ii.gui_tooltip.heat.output=Heat Output: %s K
 
 ii.gui_tooltip.pressure.stored=Pressure: %s/%s IP
 ii.gui_tooltip.pressure.input=Pressure Intake: %s IP
