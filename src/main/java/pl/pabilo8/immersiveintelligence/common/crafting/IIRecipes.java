@@ -922,8 +922,12 @@ public class IIRecipes
 	public static void addMinecartRecipes(IForgeRegistry<IRecipe> registry)
 	{
 		for(Minecarts value : Minecarts.values())
-			registry.register(new RecipeMinecart(IIContent.itemMinecart.getStack(value), value.stack.get())
-					.setRegistryName(ImmersiveIntelligence.MODID, "minecart_"+value.getName()));
+		{
+			ItemStack block = value.stack.get();
+			if(!block.isEmpty())
+				registry.register(new RecipeMinecart(IIContent.itemMinecart.getStack(value), block)
+						.setRegistryName(ImmersiveIntelligence.MODID, "minecart_"+value.getName()));
+		}
 	}
 
 	public static void addSmallCrateRecipes(IForgeRegistry<IRecipe> registry)

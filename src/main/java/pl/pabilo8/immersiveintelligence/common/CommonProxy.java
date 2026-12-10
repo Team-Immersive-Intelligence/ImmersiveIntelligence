@@ -930,7 +930,8 @@ public class CommonProxy implements IGuiHandler
 		HansUtils.init();
 
 		for(Minecarts value : Minecarts.values())
-			MinecartBlockHelper.blocks.put(stack -> OreDictionary.itemMatches(stack, value.stack.get(), false), world -> value.minecart.apply(world, Vec3d.ZERO));
+			if(!value.stack.get().isEmpty())
+				MinecartBlockHelper.blocks.put(stack -> OreDictionary.itemMatches(stack, value.stack.get(), false), world -> value.minecart.apply(world, Vec3d.ZERO));
 
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityWindmill,
 				aFloat -> aFloat*MechanicalDevices.dynamoWindmillTorque
