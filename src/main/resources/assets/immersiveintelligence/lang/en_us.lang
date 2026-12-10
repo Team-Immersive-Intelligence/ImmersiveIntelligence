@@ -4250,16 +4250,28 @@ ii.gui_tooltip.pressure.required=Pressure Required: %s IP /t
 ii.gui_tooltip.pressure.output=Pressure Output: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=Input: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=Input: Speed %s D/t | Torque %s IT. Output: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.stored=Torque: %s/%s IT
-ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
-ii.gui_tooltip.mech_torque.required=Torque Required: %s IT/t
-ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=Input: %s D/t | %s IT. Output: %s D/t | %s IT.
 
-ii.gui_tooltip.mech_speed.stored=Speed: %s/%s D/t
-ii.gui_tooltip.mech_speed.input=Speed Input: %s D/t
+ii.gui_tooltip.mech_torque.stored=Torque: %s IT
+ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
+ii.gui_tooltip.mech_torque.required=Torque Required: %s IT
+ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.effective_range=Effective Torque: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=Speed: %s D/t
+ii.gui_tooltip.mech_speed.input=Speed Input %s D/t
 ii.gui_tooltip.mech_speed.required=Speed Required: %s D/t
 ii.gui_tooltip.mech_speed.output=Speed Output: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=Effective Speed: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=Output: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=Input below the working minimum
+ii.gui_tooltip.rotary.overloaded=Overload. Reduce the input to prevent damage.
+ii.gui_tooltip.rotary.range=Effective range: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=Efficiency: %s%%
+ii.gui_tooltip.rotary.belt.overload=Belt overload. Reduce torque to prevent the belt from snapping.
+ii.gui_tooltip.rotary.belt.conflict=Belt stopped. Both ends are connected to outputs, or the drive loops back into itself.
+ii.gui_tooltip.rotary.belt.incompatible=This belt and wheel combination is incompatible. Replace the belt or wheels.
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s Intake: %s mB

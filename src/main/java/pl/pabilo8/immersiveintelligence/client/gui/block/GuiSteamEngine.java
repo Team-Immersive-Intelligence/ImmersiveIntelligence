@@ -58,8 +58,8 @@ public class GuiSteamEngine extends DecoTileGui<TileEntitySteamEngine, Container
 						.withBar(bar -> bar
 								.withTemplate(DecoTemplates.BAR_TEMPERATURE_BASE)
 								.withLimits(0, Math.max(1000, TileEntitySteamEngine.getFullOutputTemperature()), tile::getTemperature)
-								.withLowerRequirement(SteamEngine.minimumTemperature)
-								.withUpperRequirement(TileEntitySteamEngine.getFullOutputTemperature())
+								.withMarkedLevel(SteamEngine.minimumTemperature)
+								.withMarkedLevel(TileEntitySteamEngine.getFullOutputTemperature())
 						)
 						.withBar(bar -> bar.withTemplate(DecoTemplates.BAR_MECH_TORQUE_OUTPUT.apply(tile.rotation)))
 						.withBar(bar -> bar.withTemplate(DecoTemplates.BAR_MECH_SPEED_OUTPUT.apply(tile.rotation))),
@@ -67,7 +67,7 @@ public class GuiSteamEngine extends DecoTileGui<TileEntitySteamEngine, Container
 						.withStack(ItemStack.EMPTY)
 						.withBackgroundTexture(DecoSprite.atlasSprite(DecoTextures.SLOT_IE, 32, true))
 						.withProgressBar(partialTicks -> tile.maxBurnTicks==0?0: AMTUtils.getAnimationProgress(tile.burnTicks, tile.maxBurnTicks, false, partialTicks),
-								IIReference.COLOR_GUI_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE
+								DecoColors.TEXT_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE
 						)
 
 		);

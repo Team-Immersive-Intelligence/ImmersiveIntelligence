@@ -258,7 +258,7 @@ public class IIModelRegistry extends ImmersiveModelRegistry
 	/**
 	 * Gets or creates a motor belt connection model for the given connection.
 	 *
-	 * @param te         the tile entity of the mechanical connector (wheel)
+	 * @param te         the rotary connector at the start of the belt
 	 * @param connection the connection to get the model for
 	 * @return the motor belt connection model for the given connection, or a new one if it doesn't exist yet
 	 */

@@ -1,6 +1,7 @@
 package pl.pabilo8.immersiveintelligence.client.gui.block;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.math.MathHelper;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.DecoTileGui;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoSlider;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoBarGroup;
@@ -31,6 +32,8 @@ public class GuiDieselEngine extends DecoTileGui<TileEntityDieselEngine, Contain
 	{
 		super(player, tile, IIGUI.DIESEL_ENGINE);
 	}
+
+	//--- Setup ---//
 
 	@Override
 	public void onInit()
@@ -65,15 +68,19 @@ public class GuiDieselEngine extends DecoTileGui<TileEntityDieselEngine, Contain
 				new DecoSlider(32, 30)
 						.withSize(112, 12)
 						.withRange(0, 1)
-						.withValue((float)(Math.log(torqueSpeedRatio)/Math.log(4)+1)*0.5f)
+						.withValue(getSliderValue())
 						.withTranslatedTooltip(IIReference.GUI_LABEL_KEY+"diesel_engine.ratio.tooltip")
-						.withOnValueChanged(value -> torqueSpeedRatio = (float)Math.pow(4, value*2-1))
+						.withOnValueChanged(value -> {
+							double minimum = Math.log(tile.getMinimumRatio());
+							double maximum = Math.log(tile.getMaximumRatio());
+							torqueSpeedRatio = (float)Math.exp(minimum+value*(maximum-minimum));
+						})
 		);
 		//Gear ratio label
 		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 48)
 				.withTranslatedTooltipListener(IIReference.INFO_KEY+"gear_ratio", this::getRatio)
 				.withSize(128, 11)
-				.withTextColor(IIReference.COLOR_GUI_BRASS)
+				.withTextColor(DecoColors.TEXT_BRASS)
 				.withAlign(DecoAlignment.CENTER);
 	}
 
@@ -82,6 +89,13 @@ public class GuiDieselEngine extends DecoTileGui<TileEntityDieselEngine, Contain
 	{
 		super.onGuiClosed();
 		syncAnimatedParts(tile.maintenanceHatch, false);
+	}
+
+	private float getSliderValue()
+	{
+		double minimum = Math.log(tile.getMinimumRatio());
+		double range = Math.log(tile.getMaximumRatio())-minimum;
+		return range==0?0: MathHelper.clamp((float)((Math.log(torqueSpeedRatio)-minimum)/range), 0, 1);
 	}
 
 	private String[] getRatio()

@@ -7,6 +7,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextFormatting;
+import org.apache.commons.lang3.tuple.Pair;
 import org.lwjgl.opengl.GL11;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.DecoComponent;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoTextures;
@@ -17,7 +18,10 @@ import pl.pabilo8.immersiveintelligence.common.util.ResLoc;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -25,7 +29,7 @@ import java.util.function.Supplier;
  * Some methods are package-protected, so they can be used by DecoBarGroup.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 19.06.2025
+ * @updated 08.12.2026
  * @since 16.07.2021
  */
 @ParametersAreNonnullByDefault
@@ -36,8 +40,8 @@ public class DecoBar extends DecoComponent<DecoBar>
 	protected ResLoc iconLocation;
 	private IIColor colorTop, colorBottom;
 	private int minValue = 0, interpolatedValue = 0, maxValue = 2;
-	private Integer lowerRequirement, upperRequirement;
-	private IIColor requirementColor = IIColor.MC_DARK_GRAY;
+	private final List<Pair<IntSupplier, IIColor>> markedLevels = new ArrayList<>();
+	private IntSupplier scaleMaximum;
 	private Supplier<Integer> valueSupplier = () -> 1;
 	private boolean smoothAnimation = false;
 	/**
@@ -143,24 +147,34 @@ public class DecoBar extends DecoComponent<DecoBar>
 	{
 		this.minValue = min;
 		this.maxValue = max;
+		this.scaleMaximum = null;
 		return withValueSupplier(current);
 	}
 
-	public DecoBar withLowerRequirement(int value)
+	public DecoBar withMarkedLevel(int value)
 	{
-		this.lowerRequirement = value;
+		return withMarkedLevel(() -> value);
+	}
+
+	public DecoBar withMarkedLevel(int value, IIColor color)
+	{
+		return withMarkedLevel(() -> value, color);
+	}
+
+	public DecoBar withMarkedLevel(IntSupplier value)
+	{
+		return withMarkedLevel(value, IIColor.MC_DARK_GRAY);
+	}
+
+	public DecoBar withMarkedLevel(IntSupplier value, IIColor color)
+	{
+		markedLevels.add(Pair.of(value, color));
 		return this;
 	}
 
-	public DecoBar withUpperRequirement(int value)
+	public DecoBar withScaleMaximum(IntSupplier value)
 	{
-		this.upperRequirement = value;
-		return this;
-	}
-
-	public DecoBar withRequirementColor(IIColor color)
-	{
-		this.requirementColor = color;
+		scaleMaximum = value;
 		return this;
 	}
 
@@ -172,29 +186,25 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 	public DecoBar withValueTooltip(String text, BarTooltipFormat format, TextFormatting color)
 	{
-		switch(format)
+		return switch(format)
 		{
-			case VALUE:
-				return this.withOnTooltip(
-						decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text, color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET))
-				);
-			case VALUE_TO_MAX:
-				return this.withOnTooltip(
-						decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text,
-								color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET,
-								color.toString()+decoBar.getMaxValue()+TextFormatting.RESET
-						))
-				);
-			case VALUE_WITH_LIMITS:
-				return this.withOnTooltip(
-						decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text,
-								color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET,
-								color.toString()+decoBar.getMinValue()+TextFormatting.RESET,
-								color.toString()+decoBar.getMaxValue()+TextFormatting.RESET
-						))
-				);
-		}
-		return this;
+			case VALUE -> this.withOnTooltip(
+					decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text, color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET))
+			);
+			case VALUE_TO_MAX -> this.withOnTooltip(
+					decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text,
+							color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET,
+							color.toString()+decoBar.getMaxValue()+TextFormatting.RESET
+					))
+			);
+			case VALUE_WITH_LIMITS -> this.withOnTooltip(
+					decoBar -> Collections.singleton(I18n.format(IIReference.GUI_TOOLTIP_KEY+text,
+							color.toString()+decoBar.getCurrentValue()+TextFormatting.RESET,
+							color.toString()+decoBar.getMinValue()+TextFormatting.RESET,
+							color.toString()+decoBar.getMaxValue()+TextFormatting.RESET
+					))
+			);
+		};
 	}
 
 	//--- Getters ---//
@@ -206,13 +216,25 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 	public int getMaxValue()
 	{
-		return maxValue;
+		return scaleMaximum==null?maxValue: scaleMaximum.getAsInt();
 	}
 
 	public int getCurrentValue()
 	{
 		return valueSupplier.get();
 	}
+
+	/**
+	 * Used by {@link DecoBarGroup}
+	 *
+	 * @return The background texture location for the bar
+	 */
+	ResourceLocation getIconBackgroundLocation()
+	{
+		return iconBackgroundLocation;
+	}
+
+	//--- Rendering ---//
 
 	@Override
 	protected boolean initialize()
@@ -259,23 +281,19 @@ public class DecoBar extends DecoComponent<DecoBar>
 		TextureAtlasSprite bgSprite = ClientUtils.getSprite(backgroundLocation);
 
 		if(!horizontalMode)
-		{
 			draw.drawConnectedTexColorRect(
 					x, y+8, width, (((height&1)==0)?height: height+1)-8,
 					IIColor.WHITE, 64, 64, 8, 8,
 					bgSprite.getMinU(), bgSprite.getMaxU(),
 					bgSprite.getMinV(), bgSprite.getMaxV()
 			);
-		}
 		else
-		{
 			draw.drawConnectedTexColorRect(
 					x, y, (((width&1)==0)?width: width+1)-8-9, height,
 					IIColor.WHITE, 64, 64, 8, 8,
 					bgSprite.getMinU(), bgSprite.getMaxU(),
 					bgSprite.getMinV(), bgSprite.getMaxV()
 			);
-		}
 	}
 
 	void drawBarGradient(IIDrawUtils draw)
@@ -286,10 +304,13 @@ public class DecoBar extends DecoComponent<DecoBar>
 		else
 			interpolatedValue = getCurrentValue();
 
+		int maximum = getMaxValue();
+		double range = Math.max(1, maximum-(double)minValue);
+		float fill = (float)MathHelper.clamp((interpolatedValue-(double)minValue)/range, 0, 1);
 		if(!horizontalMode)
 		{
 			int totalHeight = getVerticalFillLength();
-			float barHeight = MathHelper.floor(totalHeight*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f));
+			float barHeight = MathHelper.floor(totalHeight*fill);
 			draw.drawColorGradient(
 					x+2, y+8+2+totalHeight-barHeight, width-4, (int)barHeight,
 					colorTop, colorTop, colorBottom, colorBottom
@@ -298,46 +319,38 @@ public class DecoBar extends DecoComponent<DecoBar>
 		else
 		{
 			int totalWidth = getHorizontalFillLength();
-			float barWidth = MathHelper.floor(totalWidth*MathHelper.clamp((interpolatedValue-minValue)/(float)(maxValue-minValue), 0f, 1f));
+			float barWidth = MathHelper.floor(totalWidth*fill);
 			draw.drawColorGradient(
 					x+2, y+2, (int)barWidth, height-4,
 					colorBottom, colorTop, colorBottom, colorTop
 			);
 		}
 
-		//Draw lower and upper requirement line
-		drawRequirement(draw, lowerRequirement);
-		drawRequirement(draw, upperRequirement);
+		for(int i = 0; i < markedLevels.size(); i++)
+		{
+			Pair<IntSupplier, IIColor> level = markedLevels.get(i);
+			drawMarkedLevel(draw, level.getLeft().getAsInt(), maximum, level.getRight());
+		}
 	}
 
-	void drawRequirement(IIDrawUtils draw, @Nullable Integer requirement)
+	private void drawMarkedLevel(IIDrawUtils draw, int value, int maximum, IIColor color)
 	{
-		if(requirement==null||maxValue <= minValue||requirement < minValue||requirement > maxValue)
+		if(maximum <= minValue||value < minValue||value > maximum)
 			return;
 
-		double progress = (requirement-(double)minValue)/(maxValue-(double)minValue);
+		double progress = (value-(double)minValue)/(maximum-(double)minValue);
 		if(horizontalMode)
 		{
 			int fillWidth = getHorizontalFillLength();
 			if(fillWidth > 0&&height > 4)
-				draw.drawColorRect(x+2+(int)Math.round(progress*(fillWidth-1)), y+2, 1, height-4, requirementColor);
+				draw.drawColorRect(x+2+(int)Math.round(progress*(fillWidth-1)), y+2, 1, height-4, color);
 		}
 		else
 		{
 			int fillHeight = getVerticalFillLength();
 			if(fillHeight > 0&&width > 4)
-				draw.drawColorRect(x+2, y+10+(int)Math.round((1-progress)*(fillHeight-1)), width-4, 1, requirementColor);
+				draw.drawColorRect(x+2, y+10+(int)Math.round((1-progress)*(fillHeight-1)), width-4, 1, color);
 		}
-	}
-
-	private int getHorizontalFillLength()
-	{
-		return ((width+1)&~1)-4-8-9;
-	}
-
-	private int getVerticalFillLength()
-	{
-		return ((height+1)&~1)-4-8;
 	}
 
 	void drawIcon(IIDrawUtils draw, boolean drawBackground)
@@ -391,20 +404,20 @@ public class DecoBar extends DecoComponent<DecoBar>
 		);
 	}
 
+	private int getHorizontalFillLength()
+	{
+		return ((width+1)&~1)-4-8-9;
+	}
+
+	private int getVerticalFillLength()
+	{
+		return ((height+1)&~1)-4-8;
+	}
+
 	@Override
 	public void cleanup()
 	{
 
-	}
-
-	/**
-	 * Used by {@link DecoBarGroup}
-	 *
-	 * @return The background texture location for the bar
-	 */
-	ResourceLocation getIconBackgroundLocation()
-	{
-		return iconBackgroundLocation;
 	}
 
 	public enum BarTooltipFormat

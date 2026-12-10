@@ -1,7 +1,6 @@
 package pl.pabilo8.immersiveintelligence.client.gui.block;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.text.TextFormatting;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.DecoTileGui;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoBarGroup;
@@ -40,28 +39,17 @@ public class GuiSkycartStation extends DecoTileGui<TileEntitySkyCartStation, Con
 
 		addComponents(
 				new DecoBarGroup(128+28, 0)
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE.apply(tile.rotation)))
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED.apply(tile.rotation)))
+						.withBar(b -> b.withTemplate(DecoTemplates.rotaryMachineInput(tile.rotary.getStorage(), tile.rotary::getLimits, false)))
+						.withBar(b -> b.withTemplate(DecoTemplates.rotaryMachineInput(tile.rotary.getStorage(), tile.rotary::getLimits, true)))
 		);
 
-		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 48)
-				.withTranslatedTooltipListener(IIReference.INFO_KEY+"gear_ratio", this::getRatio)
+		addLabel(IIReference.GUI_TOOLTIP_KEY+"rotary.efficiency",
+				() -> new String[]{Integer.toString(Math.round(IIRotaryUtils.getGearEfficiency(tile.getInventory(), 0, TileEntitySkyCartStation.GEAR_SLOTS)*100))},
+				24, 48)
 				.withSize(128, 11)
-				.withTextColor(IIReference.COLOR_GUI_BRASS)
+				.withTextColor(DecoColors.TEXT_BRASS)
 				.withAlign(DecoAlignment.CENTER);
 	}
 
-	private String[] getRatio()
-	{
-		float torqueRatio = IIRotaryUtils.getGearTorqueRatio(tile.getInventory(), 0, TileEntitySkyCartStation.GEAR_SLOTS);
 
-		//speed : torque
-		float speed = torqueRatio < 1&&torqueRatio!=0?1f/torqueRatio: 1;
-		float torque = torqueRatio >= 1?torqueRatio: 1;
-
-		return new String[]{
-				TextFormatting.GOLD+(speed%1==0?Integer.toString((int)speed): Float.toString(speed))+TextFormatting.RESET,
-				TextFormatting.GOLD+(torque%1==0?Integer.toString((int)torque): Float.toString(torque))+TextFormatting.RESET
-		};
-	}
 }

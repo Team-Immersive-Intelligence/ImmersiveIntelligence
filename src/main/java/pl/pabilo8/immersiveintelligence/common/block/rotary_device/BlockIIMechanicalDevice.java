@@ -1,6 +1,7 @@
 package pl.pabilo8.immersiveintelligence.common.block.rotary_device;
 
 import blusunrize.immersiveengineering.api.IEProperties;
+import blusunrize.immersiveengineering.client.models.IOBJModelCallback;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.BlockRenderLayer;
@@ -23,7 +24,7 @@ public class BlockIIMechanicalDevice extends BlockIITileProvider<IIBlockTypes_Me
 	public BlockIIMechanicalDevice()
 	{
 		super("mechanical_device", Material.WOOD, PropertyEnum.create("type", IIBlockTypes_MechanicalDevice.class), ItemBlockIIBase::new,
-				IEProperties.FACING_ALL);
+				IEProperties.FACING_ALL, IOBJModelCallback.PROPERTY);
 		setHardness(3.0F);
 		setResistance(15.0F);
 		setCategory(IICategory.ROTARY);

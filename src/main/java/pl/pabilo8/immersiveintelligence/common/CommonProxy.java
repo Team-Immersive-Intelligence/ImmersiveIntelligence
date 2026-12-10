@@ -84,8 +84,8 @@ import pl.pabilo8.immersiveintelligence.api.data.IIDataTypeUtils;
 import pl.pabilo8.immersiveintelligence.api.data.radio.RadioNetwork;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.CorrosionHandler;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.capability.ProtectionCapabilities;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.upgrade.IUpgradableDevice;
 import pl.pabilo8.immersiveintelligence.api.utils.MinecartBlockHelper;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
@@ -223,7 +223,6 @@ public class CommonProxy implements IGuiHandler
 
 		IIPotions.init();
 		for(Block block : IIContent.BLOCKS)
-		{
 			if(block instanceof BlockIIFluid)
 			{
 				BlockIIFluid b = (BlockIIFluid)block;
@@ -231,7 +230,6 @@ public class CommonProxy implements IGuiHandler
 					b.setPotionEffects(new PotionEffect(IIPotions.corrosion, 40, 1));
 				b.addToChemthrower();
 			}
-		}
 	}
 
 	@SubscribeEvent
@@ -281,7 +279,6 @@ public class CommonProxy implements IGuiHandler
 			}
 
 		for(Block block : IIContent.BLOCKS)
-		{
 			if(block instanceof BlockIIBase<?>)
 			{
 				String[] ores = getAnnotatedOreDict(block);
@@ -302,11 +299,9 @@ public class CommonProxy implements IGuiHandler
 							OreDictionary.registerOre(ore, new ItemStack(block, 1, meta));
 				}
 			}
-		}
 
 		//for fields only
 		for(Field field : IIContent.class.getFields())
-		{
 			if(field.isAnnotationPresent(IBatchOredictRegister.class))
 			{
 				IBatchOredictRegister annotation = field.getAnnotation(IBatchOredictRegister.class);
@@ -334,7 +329,6 @@ public class CommonProxy implements IGuiHandler
 
 				} catch(IllegalAccessException ignored) {}
 			}
-		}
 
 		OreDictionary.registerOre("paintedSheetmetalTin", new ItemStack(IIContent.blockPaintedTinSheetmetal, 1, OreDictionary.WILDCARD_VALUE));
 		OreDictionary.registerOre("slabPaintedSheetmetalTin", new ItemStack(IIContent.blockPaintedTinSheetmetalSlabs, 1, OreDictionary.WILDCARD_VALUE));
@@ -771,14 +765,12 @@ public class CommonProxy implements IGuiHandler
 		ForgeChunkManager.setForcedChunkLoadingCallback(ImmersiveIntelligence.INSTANCE, (tickets, world) -> {
 			List<ForgeChunkManager.Ticket> propertyTickets = new ArrayList<>();
 			for(ForgeChunkManager.Ticket ticket : tickets)
-			{
 				if(ticket.getEntity() instanceof EntityAmmoChunkLoadingProjectile)
 					((EntityAmmoChunkLoadingProjectile)ticket.getEntity()).restoreChunkLoadingTicket(ticket);
 				else if(ticket.getEntity() instanceof EntitySkyCrate)
 					((EntitySkyCrate)ticket.getEntity()).restoreChunkLoadingTicket(ticket);
 				else
 					propertyTickets.add(ticket);
-			}
 			if(Factions.enableFactions)
 				DiplomacyHandler.getInstance(world.isRemote).onTicketsLoaded(propertyTickets, world);
 			else
@@ -933,11 +925,11 @@ public class CommonProxy implements IGuiHandler
 				MinecartBlockHelper.blocks.put(stack -> OreDictionary.itemMatches(stack, value.stack.get(), false), world -> value.minecart.apply(world, Vec3d.ZERO));
 
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityWindmill,
-				aFloat -> aFloat*MechanicalDevices.dynamoWindmillTorque
+				rotation -> MechanicalDevices.dynamoWindmillTorque
 		);
 
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityWatermill,
-				aFloat -> aFloat*MechanicalDevices.dynamoWatermillTorque
+				rotation -> MechanicalDevices.dynamoWatermillTorque
 		);
 
 		CorrosionHandler.addItemToBlacklist(new ItemStack(Items.DIAMOND_HELMET));

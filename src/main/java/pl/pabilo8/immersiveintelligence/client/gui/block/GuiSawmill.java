@@ -33,6 +33,8 @@ public class GuiSawmill extends DecoTileGui<TileEntitySawmill, ContainerSawmill>
 		super(player, tile, IIGUI.SAWMILL);
 	}
 
+	//--- Setup ---//
+
 	@Override
 	public void onInit()
 	{
@@ -52,8 +54,8 @@ public class GuiSawmill extends DecoTileGui<TileEntitySawmill, ContainerSawmill>
 
 		addComponents(
 				new DecoBarGroup(128+28-16+8, 0)
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_INPUT.apply(tile.rotation)))
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_INPUT.apply(tile.rotation))),
+						.withBar(b -> b.withTemplate(DecoTemplates.rotaryMachineInput(tile.rotary.getStorage(), tile.rotary::getLimits, false)))
+						.withBar(b -> b.withTemplate(DecoTemplates.rotaryMachineInput(tile.rotary.getStorage(), tile.rotary::getLimits, true))),
 
 				new DecoImage(66-10-1-14, 42-4)
 						.withSize(49, 12)

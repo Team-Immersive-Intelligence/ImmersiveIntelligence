@@ -1,12 +1,14 @@
 package pl.pabilo8.immersiveintelligence.client.gui.deco.util;
 
 import blusunrize.immersiveengineering.api.energy.immersiveflux.IFluxStorage;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.api.data.types.generic.DataType.TypeMetaInfo;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
 import pl.pabilo8.immersiveintelligence.client.IIClientUtils;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.DecoComponent.DecoComponentTemplate;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoButton;
@@ -30,8 +32,11 @@ import pl.pabilo8.immersiveintelligence.common.util.multiblock.IIMultiblockInter
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.TileEntityMultiblockIIBase;
 
 import javax.annotation.Nonnull;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -97,7 +102,7 @@ public class DecoTemplates
 			rotaryEnergy -> component -> component
 					.withColors(DecoColors.TORQUE1, DecoColors.TORQUE2)
 					.withIconLocation(DecoTextures.ICON_MECH_TORQUE)
-					.withValueTooltip("mech_torque.stored", BarTooltipFormat.VALUE_TO_MAX, TextFormatting.GOLD)
+					.withValueTooltip("mech_torque.stored", BarTooltipFormat.VALUE, TextFormatting.GOLD)
 					.withLimits(0, 100, () -> (int)rotaryEnergy.getTorque())
 					.withSmoothAnimation();
 	public static final Function<IRotaryEnergy, DecoComponentTemplate<DecoBar>> BAR_MECH_TORQUE_OUTPUT =
@@ -117,7 +122,7 @@ public class DecoTemplates
 			rotaryEnergy -> component -> component
 					.withColors(DecoColors.SPEED1, DecoColors.SPEED2)
 					.withIconLocation(DecoTextures.ICON_MECH_SPEED)
-					.withValueTooltip("mech_speed.stored", BarTooltipFormat.VALUE_TO_MAX, TextFormatting.GOLD)
+					.withValueTooltip("mech_speed.stored", BarTooltipFormat.VALUE, TextFormatting.GOLD)
 					.withLimits(0, 720, () -> (int)rotaryEnergy.getRotationSpeed())
 					.withSmoothAnimation();
 	public static final Function<IRotaryEnergy, DecoComponentTemplate<DecoBar>> BAR_MECH_SPEED_OUTPUT =
@@ -131,6 +136,36 @@ public class DecoTemplates
 					.withTemplate(BAR_MECH_SPEED.apply(rotaryEnergy))
 					.withIconLocation(DecoTextures.ICON_MECH_SPEED_INPUT)
 					.withValueTooltip("mech_speed.input", BarTooltipFormat.VALUE, TextFormatting.GOLD);
+
+	//--- Rotary Machine Bars ---//
+
+	public static DecoComponentTemplate<DecoBar> rotaryMachineInput(IRotaryEnergy energy, Supplier<RotaryLimits> ratings, boolean speed)
+	{
+		IntSupplier minimum = () -> speed?ratings.get().speedMin: ratings.get().torqueMin;
+		IntSupplier efficient = () -> speed?ratings.get().speedEfficient: ratings.get().torqueEfficient;
+		IntSupplier critical = () -> Math.min(speed?ratings.get().speedMax: ratings.get().torqueMax, efficient.getAsInt()*2);
+		String key = IIReference.GUI_TOOLTIP_KEY+(speed?"mech_speed.": "mech_torque.");
+		return bar -> bar.withTemplate((speed?BAR_MECH_SPEED_INPUT: BAR_MECH_TORQUE_INPUT).apply(energy))
+				.withMarkedLevel(minimum, DecoColors.BAR_LEVEL)
+				.withMarkedLevel(efficient, DecoColors.BAR_LEVEL)
+				.withMarkedLevel(critical, DecoColors.BAR_LEVEL_CRITICAL)
+				.withScaleMaximum(() -> {
+					int limit = critical.getAsInt();
+					return (int)Math.min(Integer.MAX_VALUE, limit+Math.max(1, limit/5L));
+				})
+				.withOnTooltip(ignored -> {
+					float current = speed?energy.getRotationSpeed(): energy.getTorque();
+					return Arrays.asList(
+							I18n.format(key+"input", rotaryTooltipValue(String.format(Locale.ROOT, "%.2f", current))),
+							I18n.format(key+"effective_range", rotaryTooltipValue(minimum.getAsInt()), rotaryTooltipValue(efficient.getAsInt()))
+					);
+				});
+	}
+
+	private static String rotaryTooltipValue(Object value)
+	{
+		return TextFormatting.GOLD.toString()+value+TextFormatting.RESET;
+	}
 
 	//--- Armor ---//
 	public static final DecoComponentTemplate<DecoBar> BAR_ARMOR_INTEGRITY = component -> component
@@ -232,7 +267,7 @@ public class DecoTemplates
 
 	public static DecoElementSorter<TypeMetaInfo<?>> getDataTypeEntrySorter()
 	{
-		return new DecoElementSorter<TypeMetaInfo<?>>()
+		return new DecoElementSorter<>()
 		{
 			@Override
 			public List<TypeMetaInfo<?>> sort(List<TypeMetaInfo<?>> elements)

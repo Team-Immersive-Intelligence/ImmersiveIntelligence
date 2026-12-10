@@ -15,6 +15,7 @@ import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleDetail;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoVanillaGUIStyle;
 import pl.pabilo8.immersiveintelligence.client.util.amt.renderer.IIItemRendererAMT.HandDisplayMode;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.RadioStation;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
@@ -41,13 +42,12 @@ public class IIConfigHandler
 	@SubscribeEvent
 	public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent ev)
 	{
-		putConfigValues();
-
 		if(ev.getModID().equals(ImmersiveIntelligence.MODID))
 		{
 			ConfigManager.sync(ImmersiveIntelligence.MODID, Type.INSTANCE);
 			onConfigUpdate();
 		}
+		putConfigValues();
 	}
 
 	public static void onOtherConfigChanged(ConfigChangedEvent.PostConfigChangedEvent event)
@@ -78,6 +78,8 @@ public class IIConfigHandler
 		Config.manual_bool.put("petroleumHere", false);
 		Config.manual_bool.put("baublesHere", false);
 		Config.manual_int.put("radio_station_range", RadioStation.radioRange);
+		Config.manual_int.put("rotary_machine_overload_ticks", Machines.rotaryMachineOverloadTicks);
+		Config.manual_int.put("motor_belt_overload_ticks", Machines.motorBeltOverloadTicks);
 		Config.manual_double.put("sawmill_gearbox_efficiency", (double)Sawmill.gearboxUpgradeEfficiency);
 		Config.validateAndMapValues(IIConfig.class);
 	}
@@ -1603,6 +1605,14 @@ public class IIConfigHandler
 				@Comment({"How long does it take to fill a projectile with components (in ticks, multiplied by caliber)."})
 				public static int fillingTime = 35;
 			}
+
+			@Comment("Consecutive ticks of excessive speed or torque before a rotary machine fails.")
+			@RangeInt(min = 1)
+			public static int rotaryMachineOverloadTicks = 120;
+
+			@Comment("Consecutive ticks of excessive torque before a motor belt snaps.")
+			@RangeInt(min = 1)
+			public static int motorBeltOverloadTicks = 80;
 		}
 
 		public static class Weapons

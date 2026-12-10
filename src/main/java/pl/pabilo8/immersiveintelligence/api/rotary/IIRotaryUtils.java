@@ -23,13 +23,16 @@ import net.minecraft.util.EnumFacing.AxisDirection;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.MechanicalDevices;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityMechanicalConnectable;
@@ -52,9 +55,7 @@ import static pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.M
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @author GabrielV (gabriel@iiteam.net)
- * @updated 01.08.2024
- * @updated 10.10.2025
- * @updated 20.07.2026
+ * @updated 8.12.2026
  * @ii-approved 0.3.1
  * @since 26.12.2019
  */
@@ -65,7 +66,7 @@ public class IIRotaryUtils
 	 */
 	public static final String BELT_GENERAL_CATEGORY = "MOTOR_BELT";
 	/**
-	 * Motor belts are fragments of cloth or rubber that are used to connect wheels
+	 * Cloth or rubber belts link rotary connectors
 	 */
 	public static final String BELT_CATEGORY = "MOTOR_BELT";
 	/**
@@ -73,12 +74,31 @@ public class IIRotaryUtils
 	 */
 	public static final String TRACK_CATEGORY = "TRACK";
 	/**
-	 * Map of blocks providing a constant torque (by their existence) to a rotary system
+	 * Torque adapters for IE rotation sources
 	 */
-	public static final Map<Predicate<TileEntity>, Function<Float, Float>> TORQUE_BLOCKS = new HashMap<>();
-	public static final Map<Predicate<TileEntity>, BiConsumer<TileEntityTransmissionBox, TileEntity>> TORQUE_TILES = new HashMap<>();
+	public static final Map<Predicate<TileEntity>, Function<Float, Float>> TORQUE_BLOCKS = new LinkedHashMap<>();
+	public static final Map<Predicate<TileEntity>, BiConsumer<TileEntityTransmissionBox, TileEntity>> TORQUE_TILES = new LinkedHashMap<>();
 	private static final String ADVANCEMENT_DUMB_BELT_TRYING = "main/secret_connect_wire";
 	private static final String NBT_LINKPOS = "linkingPos", NBT_TARGETTING_INFO = "targettingInfo", NBT_TRIES = "tries";
+
+	//--- Motor Belts ---//
+
+	/**
+	 * @param wire a wire coil
+	 * @return whether the wire coil is a motor belt
+	 */
+	public static boolean isMotorBelt(WireType wire)
+	{
+		return wire instanceof MotorBeltType;
+	}
+
+	public static Collection<MotorBeltType> getAllMotorBelts()
+	{
+		return WireType.getValues().stream()
+				.filter(wire -> wire instanceof MotorBeltType)
+				.map(wire -> (MotorBeltType)wire)
+				.collect(Collectors.toSet());
+	}
 
 	/**
 	 * @param start start of the connection
@@ -88,20 +108,25 @@ public class IIRotaryUtils
 	 */
 	public static boolean canConnect(TileEntity start, TileEntity end, WireType wire)
 	{
-		//Better be safe ^^
-		if(!(start instanceof IRotaryConnector)||!(end instanceof IRotaryConnector))
-			return false;
-		if(start.getWorld()!=end.getWorld())
-			return false;
-		if(!(wire instanceof MotorBeltType))
+		return start instanceof IRotaryConnector&&end instanceof IRotaryConnector
+				&&canConnectBelt((IRotaryConnector)start, (IRotaryConnector)end, wire);
+	}
+
+	public static boolean canConnectBelt(IRotaryConnector start, IRotaryConnector end, WireType wire)
+	{
+		if(start.getIIWorld()!=end.getIIWorld()||!(wire instanceof MotorBeltType))
 			return false;
 
-		return canConnectOnX(((TileEntity & IRotaryConnector)start), ((TileEntity & IRotaryConnector)end))||
-				canConnectOnZ(((TileEntity & IRotaryConnector)start), ((TileEntity & IRotaryConnector)end));
+		Axis axis = start.getConnectionAxis();
+		if(axis!=end.getConnectionAxis())
+			return false;
+		if(axis==Axis.X)
+			return start.getIIPos().getZ()==end.getIIPos().getZ();
+		return axis==Axis.Z&&start.getIIPos().getX()==end.getIIPos().getX();
 	}
 
 	/**
-	 * Called when a player tries to connect a belt to a rotary device
+	 * Handles belt connection with a coil.
 	 *
 	 * @param coil   the belt
 	 * @param player the player
@@ -117,8 +142,10 @@ public class IIRotaryUtils
 	public static EnumActionResult useCoil(IWireCoil coil, EntityPlayer player, World world, BlockPos pos,
 										   EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
 	{
+		if(!world.isBlockLoaded(pos))
+			return EnumActionResult.PASS;
 		TileEntity tileEntity = world.getTileEntity(pos);
-		//Tile entity is not a rotary device
+		//Check the connector
 		if(!(tileEntity instanceof IImmersiveConnectable)||!((IImmersiveConnectable)tileEntity).canConnect())
 			return EnumActionResult.PASS;
 
@@ -128,10 +155,12 @@ public class IIRotaryUtils
 		TargetingInfo target = new TargetingInfo(side, hitX, hitY, hitZ);
 		WireType wire = coil.getWireType(stack);
 		BlockPos masterPos = ((IImmersiveConnectable)tileEntity).getConnectionMaster(wire, target);
+		if(masterPos==null||!world.isBlockLoaded(masterPos))
+			return EnumActionResult.PASS;
 		Vec3i offset = pos.subtract(masterPos);
 		tileEntity = world.getTileEntity(masterPos);
 
-		//Tile entity is a rotary device, but the master position refuses connection
+		//Check the connection point
 		if(!(tileEntity instanceof IImmersiveConnectable)||!((IImmersiveConnectable)tileEntity).canConnect())
 			return EnumActionResult.PASS;
 
@@ -139,10 +168,11 @@ public class IIRotaryUtils
 		if(!((IImmersiveConnectable)tileEntity).canConnectCable(wire, target, offset)||!coil.canConnectCable(stack
 				, tileEntity))
 		{
+			if(world.isRemote)
+				return EnumActionResult.FAIL;
 			if(tileEntity instanceof TileEntityMechanicalConnectable)
 				IIUtils.sendToolbarMessage(player, IIReference.ROTARY_KEY+"belt_system.wrongBelt");
 			else if(nbt.hasKey(NBT_LINKPOS))
-			{
 				if(nbt.hasKey(NBT_TRIES)&&!IIUtils.hasUnlockedIIAdvancement(player, ADVANCEMENT_DUMB_BELT_TRYING))
 				{
 					int tries = nbt.getInt(NBT_TRIES);
@@ -162,11 +192,10 @@ public class IIRotaryUtils
 					IIUtils.sendToolbarMessage(player, IIReference.ROTARY_KEY+"belt_system.wrongCable");
 					nbt.without(NBT_TRIES);
 				}
-			}
 			return EnumActionResult.FAIL;
 		}
 
-		//Only apply on the server side
+		//Link endpoints on the server
 		if(world.isRemote)
 			return EnumActionResult.SUCCESS;
 
@@ -177,12 +206,18 @@ public class IIRotaryUtils
 		else
 		{
 			int[] array = nbt.getIntArray(NBT_LINKPOS);
+			if((array.length!=4&&array.length!=7)||!nbt.hasKey(NBT_TARGETTING_INFO))
+			{
+				nbt.without(NBT_LINKPOS, NBT_TARGETTING_INFO);
+				IIUtils.sendToolbarMessage(player, IIReference.ROTARY_KEY+"belt_system.invalidPoint");
+				return EnumActionResult.FAIL;
+			}
 			BlockPos linkPos = new BlockPos(array[1], array[2], array[3]);
 			Vec3i offsetLink = BlockPos.NULL_VECTOR;
 			if(array.length==7)
 				offsetLink = new Vec3i(array[4], array[5], array[6]);
 
-			TileEntity tileEntityLinkingPos = world.getTileEntity(linkPos);
+			TileEntity tileEntityLinkingPos = array[0]==world.provider.getDimension()&&world.isBlockLoaded(linkPos)?world.getTileEntity(linkPos): null;
 			int distanceSq = (int)Math.ceil(linkPos.distanceSq(masterPos));
 			int maxLengthSq = IIMath.pow2(coil.getMaxLength(stack));
 
@@ -198,7 +233,7 @@ public class IIRotaryUtils
 				if(!(tileEntityLinkingPos instanceof IImmersiveConnectable)||
 						!((IImmersiveConnectable)tileEntityLinkingPos).canConnectCable(wire, targetLink,
 								offsetLink)||
-						!((IImmersiveConnectable)tileEntityLinkingPos).getConnectionMaster(wire, targetLink).equals(linkPos)||
+						!linkPos.equals(((IImmersiveConnectable)tileEntityLinkingPos).getConnectionMaster(wire, targetLink))||
 						!coil.canConnectCable(stack, tileEntityLinkingPos))
 					IIUtils.sendToolbarMessage(player, IIReference.ROTARY_KEY+"belt_system.invalidPoint");
 				else
@@ -220,7 +255,7 @@ public class IIRotaryUtils
 						ignore.addAll(nodeHere.getIgnored(nodeLink));
 						ignore.addAll(nodeLink.getIgnored(nodeHere));
 
-						//IE Connection raytrace
+						//Check the belt path
 						Connection tmpConn = new Connection(Utils.toCC(nodeHere), Utils.toCC(nodeLink), wire, (int)Math.sqrt(distanceSq));
 						BlockPos.MutableBlockPos failedReason = new BlockPos.MutableBlockPos();
 						Vec3d start = nodeHere.getConnectionOffset(tmpConn, target, pos.subtract(masterPos));
@@ -244,7 +279,7 @@ public class IIRotaryUtils
 								(p) -> {
 								}, start, end);
 
-						//raytrace successful
+						//Connect the belt
 						if(canSee)
 						{
 							Connection conn = ImmersiveNetHandler.INSTANCE.addAndGetConnection(world,
@@ -256,11 +291,11 @@ public class IIRotaryUtils
 							IESaveData.setDirty(world.provider.getDimension());
 							IIUtils.unlockIIAdvancement(player, "main/connect_belt");
 
-							//consume belt stack
+							//Consume the belt
 							if(!player.capabilities.isCreativeMode)
 								coil.consumeWire(stack, (int)Math.sqrt(distanceSq));
 
-							//
+
 							((TileEntity)nodeHere).markDirty();
 							world.addBlockEvent(masterPos, ((TileEntity)nodeHere).getBlockType(), -1, 0);
 							IBlockState state = world.getBlockState(masterPos);
@@ -272,7 +307,7 @@ public class IIRotaryUtils
 						}
 						else
 						{
-							//send the "unable to connect" message and point out the obstruction
+							//Mark the obstruction
 							IIUtils.sendToolbarMessage(player, IIReference.ROTARY_KEY+"belt_system.cantSee");
 							ImmersiveEngineering.packetHandler.sendToAllAround(new MessageObstructedConnection(tmpConn, failedReason, player.world),
 									new NetworkRegistry.TargetPoint(player.world.provider.getDimension(),
@@ -290,63 +325,23 @@ public class IIRotaryUtils
 		return EnumActionResult.SUCCESS;
 	}
 
-	/**
-	 * @param start start of the connection
-	 * @param end   end of the connection
-	 * @param <T>   motor belt connector tile entity
-	 * @return true, when two rotary endpoints transmit power on X axis and their position doesn't differ on Z axis
-	 */
-	private static <T extends TileEntity & IRotaryConnector> boolean canConnectOnX(T start, T end)
-	{
-		return start.getPos().getZ()==end.getPos().getZ()
-				&&start.getConnectionAxis()==Axis.X&&end.getConnectionAxis()==Axis.X;
-	}
-
-	/**
-	 * @param start start of the connection
-	 * @param end   end of the connection
-	 * @param <T>   motor belt connector tile entity
-	 * @return true, when two rotary endpoints transmit power on Z axis and their position doesn't differ on X axis
-	 */
-	private static <T extends TileEntity & IRotaryConnector> boolean canConnectOnZ(T start, T end)
-	{
-		return start.getPos().getX()==end.getPos().getX()
-				&&start.getConnectionAxis()==Axis.Z&&end.getConnectionAxis()==Axis.Z;
-	}
-
-	/**
-	 * @param wire a wire coil
-	 * @return whether the wire coil is a motor belt
-	 */
-	public static boolean isMotorBelt(WireType wire)
-	{
-		return BELT_GENERAL_CATEGORY.equals(wire.getCategory());
-	}
-
-	//--- Ratios ---//
+	//--- Machine Efficiency ---//
 
 	public static float getEffectiveEnergy(RotaryStorage rotation, float speedMin, float speedEfficient, float torqueMin, float torqueEfficient)
 	{
-		float effSpeed = (rotation.getRotationSpeed() > speedMin?Math.min(rotation.getRotationSpeed(), speedEfficient): 0)/speedEfficient;
-		float effTorque = (rotation.getTorque() > torqueMin?Math.min(rotation.getTorque(), torqueEfficient): 0)/torqueEfficient;
-		return effSpeed*effTorque;
+		return getEffectiveEnergy((IRotaryEnergy)rotation, speedMin, speedEfficient, torqueMin, torqueEfficient);
 	}
 
-	public static boolean destroyIfOverloaded(TileEntity tile, RotaryStorage rotation, float speedMax, float torqueMax)
+	public static float getEffectiveEnergy(IRotaryEnergy rotation, float speedMin, float speedEfficient, float torqueMin, float torqueEfficient)
 	{
-		return destroyIfOverloaded(tile, 4, rotation, speedMax, torqueMax);
+		RotaryPower power = RotaryPower.input(rotation);
+		if(power==RotaryPower.STOPPED||power.speed < speedMin||power.torque < torqueMin
+				||!Float.isFinite(speedEfficient)||!Float.isFinite(torqueEfficient)||speedEfficient <= 0||torqueEfficient <= 0)
+			return 0;
+		return Math.min(power.speed/speedEfficient, 1)*Math.min(power.torque/torqueEfficient, 1);
 	}
 
-	public static boolean destroyIfOverloaded(TileEntity tile, float explosionStrength, RotaryStorage rotation, float speedMax, float torqueMax)
-	{
-		if(rotation.getRotationSpeed() > speedMax||rotation.getTorque() > torqueMax)
-		{
-			BlockPos pos = tile.getPos();
-			tile.getWorld().createExplosion(null, pos.getX(), pos.getY(), pos.getZ(), explosionStrength, true);
-			return true;
-		}
-		return false;
-	}
+	//--- Gear Ratios ---//
 
 	public static float getGearEfficiency(NonNullList<ItemStack> inventory)
 	{
@@ -367,9 +362,9 @@ public class IIRotaryUtils
 		float fraction = 1f/(to-from);
 		float efficiency = 0;
 		for(int slot = from; slot < to; slot++)
-			if(!inventory.get(slot).isEmpty())
+			if(inventory.get(slot).getItem() instanceof IMotorGear)
 				efficiency += fraction;
-		return MathHelper.clamp(efficiency+fraction, 0, 1);
+		return IIMath.clamp(efficiency+fraction, 0, 1);
 	}
 
 	/**
@@ -395,10 +390,14 @@ public class IIRotaryUtils
 		for(int slot = from; slot < to; slot++)
 		{
 			ItemStack stack = inventory.get(slot);
-			if(!stack.isEmpty()&&stack.getItem() instanceof IMotorGear)
-				torque += ((IMotorGear)stack.getItem()).getGearTorqueModifier(stack);
+			if(stack.getItem() instanceof IMotorGear)
+			{
+				float modifier = ((IMotorGear)stack.getItem()).getGearTorqueModifier(stack);
+				if(Float.isFinite(modifier)&&modifier > 0)
+					torque += modifier;
+			}
 		}
-		return MathHelper.clamp(torque/(to-from), 0, 8);
+		return IIMath.clamp(torque/(to-from), 0, 8);
 	}
 
 	private static void checkGearRange(NonNullList<ItemStack> inventory, int from, int to)
@@ -407,15 +406,7 @@ public class IIRotaryUtils
 			throw new IndexOutOfBoundsException("Invalid gear slot range: "+from+".."+to);
 	}
 
-	public static Collection<MotorBeltType> getAllMotorBelts()
-	{
-		return WireType.getValues().stream()
-				.filter(wire -> wire instanceof MotorBeltType)
-				.map(wire -> (MotorBeltType)wire)
-				.collect(Collectors.toSet());
-	}
-
-	//--- Conversion Methods ---//
+	//--- IE Conversion ---//
 
 	/**
 	 * Converts II rotary energy to the rotation value accepted by an IE dynamo.
@@ -426,44 +417,32 @@ public class IIRotaryUtils
 	public static double IIToIE(float energy)
 	{
 		double conversion = Machines.dynamo_output*rofConversionRatio;
-		return conversion > 0?energy/conversion: 0;
+		return Double.isFinite(conversion)&&conversion > 0&&Float.isFinite(energy)&&energy > 0?energy/conversion: 0;
+	}
+
+	public static RotaryPower readIERotation(double rotation, TileEntity device)
+	{
+		if(!Double.isFinite(rotation)||rotation <= 0||rofConversionRatio <= 0)
+			return RotaryPower.STOPPED;
+		float torque = getTorqueForIEDevice(device, rotation);
+		double power = Machines.dynamo_output*rotation*rofConversionRatio;
+		return RotaryPower.of(power/torque, torque);
 	}
 
 	/**
 	 * Calculates the torque for a rotary device based on its rotation speed.
 	 *
 	 * @param t        the tile entity of the rotary device
-	 * @param rotation the rotation speed of the rotary device in RPM
+	 * @param rotation the native rotation value of the IE device
 	 * @return the torque for the rotary device, based on its rotation speed and the torque modifiers defined in {@link MechanicalDevices#dynamoDefaultTorque}
 	 */
 	public static float getTorqueForIEDevice(TileEntity t, double rotation)
 	{
-		for(Entry<Predicate<TileEntity>, Function<Float, Float>> e : TORQUE_BLOCKS.entrySet())
-			if(e.getKey().test(t))
-				return e.getValue().apply((float)rotation);
+		if(t!=null)
+			for(Entry<Predicate<TileEntity>, Function<Float, Float>> entry : TORQUE_BLOCKS.entrySet())
+				if(entry.getKey().test(t))
+					return entry.getValue().apply((float)rotation);
 		return MechanicalDevices.dynamoDefaultTorque;
-	}
-
-	/**
-	 * Calculate from IE dynamo output to II's rotary units
-	 *
-	 * @param rotation the rotation value of the IE dynamo
-	 * @param device   the IE device to calculate the torque for
-	 * @return an array containing the speed and torque in II's rotary units
-	 */
-	public static float[] IEToII(double rotation, TileEntity device)
-	{
-		float torque = getTorqueForIEDevice(device, 1);
-		if(torque <= 0)
-			return new float[]{0, 0};
-
-		float energy = (float)(Machines.dynamo_output*rotation*rofConversionRatio);
-		return new float[]{energy/torque, torque};
-	}
-
-	public static int getMaxWorldRotationTicks()
-	{
-		return 1200;
 	}
 
 	//--- Client Methods ---//
@@ -474,13 +453,13 @@ public class IIRotaryUtils
 	 * @param partialTicks  partial ticks
 	 * @return an approximate rotation value from 0.0 to 1.0
 	 * @implNote it's based on the world time, but it's good enough for most rendering purposes
-	 * @implNote do not use on mechanical belts and wheels
+	 * @implNote rotary connectors use their belt network for animation
 	 */
 	@SideOnly(Side.CLIENT)
 	public static float getDisplayRotation(TileEntity te, RotaryStorage rotaryStorage, float partialTicks)
 	{
-		double worldTime = (te.getWorld().getTotalWorldTime()%getMaxWorldRotationTicks()+partialTicks)/getMaxWorldRotationTicks();
-		return (float)((worldTime*rotaryStorage.getRotationSpeed())%1f);
+		double worldTime = te.getWorld().getTotalWorldTime()+partialTicks;
+		return (float)((worldTime*rotaryStorage.getRotationSpeed()/360d)%1d);
 	}
 
 	/**

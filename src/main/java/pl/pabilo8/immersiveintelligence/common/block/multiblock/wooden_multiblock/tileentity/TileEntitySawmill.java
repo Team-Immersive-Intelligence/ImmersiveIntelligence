@@ -2,7 +2,7 @@ package pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblo
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
@@ -14,10 +14,9 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import pl.pabilo8.immersiveintelligence.api.crafting.SawmillRecipe;
 import pl.pabilo8.immersiveintelligence.api.crafting.recipe.IIMultiblockRecipe;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryManager;
 import pl.pabilo8.immersiveintelligence.api.upgrade.IManagedUpgradableDevice;
 import pl.pabilo8.immersiveintelligence.api.upgrade.UpgradeManager;
 import pl.pabilo8.immersiveintelligence.api.utils.IBooleanAnimatedPartsBlock;
@@ -47,22 +46,19 @@ import static pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_mu
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 05.10.2026
+ * @updated 08.12.2026
  * @since 13.04.2020
  */
 public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<TileEntitySawmill, SawmillRecipe> implements IBooleanAnimatedPartsBlock, IManagedUpgradableDevice<TileEntitySawmill>
 {
 	@SyncNBT
 	public MultiblockInteractablePart vise;
-	@SyncNBT(events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_RECIPE_CHANGED, SyncEvents.TILE_ENERGY_CHANGED})
-	public RotaryStorage rotation = new RotaryStorage(0, 0)
-	{
-		@Override
-		public RotationSide getSide(@Nullable EnumFacing facing)
-		{
-			return facing==getFacing()?RotationSide.INPUT: RotationSide.NONE;
-		}
-	};
+	@SyncNBT(name = "rotation", events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_RECIPE_CHANGED, SyncEvents.TILE_ENERGY_CHANGED})
+	public RotaryManager rotary = new RotaryManager(this, () -> getPOIPos(MultiblockPOI.ROTARY_INPUT), () -> {
+		EnumFacing inward = getDirection("rotary_input");
+		return inward==null?null: inward.getOpposite();
+	}, this::getConfiguredRotaryLimits,
+			() -> updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED));
 	@SyncNBT(name = "upgrades", events = SyncEvents.TILE_UPGRADES_MODIFIED)
 	public UpgradeManager<TileEntitySawmill> upgradeManager;
 
@@ -82,6 +78,8 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		this.upgradeManager = new UpgradeManager<>(this);
 	}
 
+	//--- Handling ---//
+
 	@Override
 	public void onBeforeFirstTick()
 	{
@@ -97,43 +95,10 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		this.outputHandler = this.sawdustOutputHandler = null;
 		this.insertionHandler = null;
 		this.upgradeManager = null;
-		this.rotation = null;
+		this.rotary = null;
 		this.vise = null;
 
 	}
-
-	//--- Capabilities ---//
-
-	@Override
-	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
-	{
-		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-		{
-			return isPOI("item_input")||(isPOI("item_output")&&getDirection("output")==facing)
-					||(isPOI("sawdust")&&facing==EnumFacing.DOWN);
-		}
-		return super.hasCapability(capability, facing);
-	}
-
-	@Override
-	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
-	{
-		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-		{
-			TileEntitySawmill master = master();
-				if(master==null)
-					return super.getCapability(capability, facing);
-			if(isPOI("item_input")) //all directions are allowed
-				return (T)master.insertionHandler;
-			else if(isPOI("item_output")&&getDirection("output")==facing)
-				return (T)master.outputHandler;
-			else if(isPOI("sawdust")&&facing==EnumFacing.DOWN)
-				return (T)master.sawdustOutputHandler;
-		}
-		return super.getCapability(capability, facing);
-	}
-
-	//--- Handling ---//
 
 	@Override
 	protected void onUpdate()
@@ -141,44 +106,16 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		this.vise.update();
 		this.upgradeManager.update();
 
-		//Self destruct
-		if(IIRotaryUtils.destroyIfOverloaded(this, rotation, Sawmill.speedBreaking, Sawmill.torqueBreaking))
+		if(!world.isRemote&&rotary.update())
 			return;
 
-		boolean receivesPower = false;
-		//Wheel or mechanical device connected to multiblock
-		EnumFacing rotaryFacing = getDirection("rotary_input");
-		assert rotaryFacing!=null;
-		TileEntity te = world.getTileEntity(getPOIPos(MultiblockPOI.ROTARY_INPUT).offset(rotaryFacing.getOpposite()));
-		if(te!=null&&te.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, rotaryFacing))
+		if(!world.isRemote&&rotary.hasInput()&&rotary.getStorage().getRotationSpeed() > 0)
 		{
-			//Increase internal rotation if powered
-			IRotaryEnergy cap = te.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, rotaryFacing);
-			assert cap!=null;
-			if(rotation.handleRotation(cap, rotaryFacing))
-			{
-				if(!world.isRemote)
-					updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED);
-				receivesPower = true;
-			}
-		}
-
-		if(rotation.getTorque() > 0||rotation.getRotationSpeed() > 0)
-		{
-			//Decrease internal rotation if not powered
-			if(!receivesPower)
-			{
-				rotation.grow(0, 0, 0.98f);
-				if(!world.isRemote)
-					updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED);
-			}
-
 			//Hurt entities stepping on sawblade
 			ItemStack sawStack = inventory.get(SLOT_SAWBLADE);
 
 			if(sawStack.getItem() instanceof ISawblade)
-			{
-				if(world.getTotalWorldTime()%Math.ceil(3-MathHelper.clamp(rotation.getRotationSpeed()/360f, 0, 2))==0)
+				if(world.getTotalWorldTime()%Math.ceil(3-MathHelper.clamp(rotary.getStorage().getRotationSpeed()/360f, 0, 2))==0)
 				{
 					int hardness = ((ISawblade)sawStack.getItem()).getHardness(sawStack)*2;
 					Vec3i v = facing.getDirectionVec();
@@ -187,7 +124,6 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 					for(EntityLivingBase l : entities)
 						l.attackEntityFrom(IIDamageSources.SAWMILL_DAMAGE, hardness);
 				}
-			}
 		}
 		super.onUpdate();
 
@@ -203,13 +139,67 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		}
 	}
 
+	//--- Capabilities ---//
+
 	@Override
-	public boolean isStackValid(int slot, ItemStack stack)
+	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
 	{
-		if(slot==SLOT_INPUT)
-			return SawmillRecipe.streamRecipes(SawmillRecipe.class)
-					.anyMatch(recipe -> recipe.itemInput.matchesItemStackIgnoringSize(stack));
-		return true;
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+			return getCapability(capability, facing)!=null;
+		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+			return isPOI("item_input")||(isPOI("item_output")&&getDirection("output")==facing)
+					||(isPOI("sawdust")&&facing==EnumFacing.DOWN);
+		return super.hasCapability(capability, facing);
+	}
+
+	@Nonnull
+	@Override
+	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
+	{
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+		{
+			if(!formed||!isPOI(MultiblockPOI.ROTARY_INPUT)||(facing!=null&&facing.getOpposite()!=getDirection("rotary_input")))
+				return null;
+			TileEntitySawmill master = master();
+			return master!=null&&master.formed&&!master.isInvalid()?CapabilityRotaryEnergy.ROTARY_ENERGY.cast(master.rotary.getStorage()): null;
+		}
+		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+		{
+			TileEntitySawmill master = master();
+			if(master==null)
+				return super.getCapability(capability, facing);
+			if(isPOI("item_input")) //all directions are allowed
+				return (T)master.insertionHandler;
+			else if(isPOI("item_output")&&getDirection("output")==facing)
+				return (T)master.outputHandler;
+			else if(isPOI("sawdust")&&facing==EnumFacing.DOWN)
+				return (T)master.sawdustOutputHandler;
+		}
+		return super.getCapability(capability, facing);
+	}
+
+	//--- Rotary Limits ---//
+
+	private RotaryLimits getConfiguredRotaryLimits()
+	{
+		boolean upgraded = upgradeManager.has(IIContent.UPGRADE_IMPROVED_GEARBOX);
+		return new RotaryLimits(upgraded?Sawmill.speedEfficient: Sawmill.speedMin,
+				upgraded?Sawmill.speedGearboxUpgrade: Sawmill.speedEfficient, Sawmill.speedBreaking,
+				Sawmill.torqueMin, Sawmill.torqueEfficient, Sawmill.torqueBreaking);
+	}
+
+	//--- NBT ---//
+
+	@Override
+	public void receiveMessageFromClient(NBTTagCompound message)
+	{
+		//Keep rotary readings server-side
+		if(message.hasKey("rotation"))
+		{
+			message = message.copy();
+			message.removeTag("rotation");
+		}
+		super.receiveMessageFromClient(message);
 	}
 
 	//--- IGuiTile ---//
@@ -221,6 +211,15 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 	}
 
 	//--- TileEntityMultiblockProduction ---//
+
+	@Override
+	public boolean isStackValid(int slot, ItemStack stack)
+	{
+		if(slot==SLOT_INPUT)
+			return SawmillRecipe.streamRecipes(SawmillRecipe.class)
+					.anyMatch(recipe -> recipe.itemInput.matchesItemStackIgnoringSize(stack));
+		return true;
+	}
 
 	@Override
 	protected IIMultiblockProcess<SawmillRecipe> findNewProductionProcess()
@@ -267,11 +266,9 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 	@Override
 	public float getProductionStep(IIMultiblockProcess<SawmillRecipe> process, boolean simulate)
 	{
-		float efficiency;
+		float efficiency = rotary.getWorkRate();
 		if(upgradeManager.has(IIContent.UPGRADE_IMPROVED_GEARBOX))
-			efficiency = Sawmill.gearboxUpgradeEfficiency*IIRotaryUtils.getEffectiveEnergy(rotation, Sawmill.speedEfficient, Sawmill.speedGearboxUpgrade, Sawmill.torqueMin, Sawmill.torqueEfficient);
-		else
-			efficiency = IIRotaryUtils.getEffectiveEnergy(rotation, Sawmill.torqueMin, Sawmill.speedEfficient, Sawmill.torqueMin, Sawmill.torqueEfficient);
+			efficiency *= Sawmill.gearboxUpgradeEfficiency;
 
 		if(inventory.get(SLOT_SAWBLADE).getItem() instanceof ISawblade&&efficiency > 0&&
 				inventory.get(SLOT_OUTPUT).getCount()+process.recipe.itemOutput.getCount() <= getSlotLimit(SLOT_OUTPUT))
@@ -324,6 +321,8 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		IIPacketHandler.sendToClient(new MessageBooleanAnimatedPartsSync(part, state, this));
 	}
 
+	//--- IManagedUpgradableDevice ---//
+
 	@Nonnull
 	@Override
 	public UpgradeManager<TileEntitySawmill> getUpgradeManager()
@@ -331,6 +330,3 @@ public class TileEntitySawmill extends TileEntityMultiblockProductionSingle<Tile
 		return upgradeManager;
 	}
 }
-
-
-

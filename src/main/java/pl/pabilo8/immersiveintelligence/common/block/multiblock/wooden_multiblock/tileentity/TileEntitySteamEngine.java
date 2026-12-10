@@ -20,8 +20,9 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
 import pl.pabilo8.immersiveintelligence.api.SteamEngineFuelHandler;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.DieselEngine;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.SteamEngine;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
@@ -65,7 +66,6 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 				if(getFluidAmount()==0)
 					heat = 0;
 				tankChanged = true;
-				updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
 			}
 		}
 	}.withInputFilter(SteamEngineFuelHandler::isValidFluid);
@@ -83,6 +83,9 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 	@SyncNBT(events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_CUSTOM1})
 	public float phase;
 	private boolean tankChanged;
+	private RotaryPower generated = RotaryPower.STOPPED, lastSyncedOutput;
+	@SyncNBT(name = "shaft_output", time = 0, events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_CUSTOM1})
+	public RotaryStorage rotaryOutput = new RotaryStorage();
 
 	private TactileManager tactileManager;
 	public RotaryStorage rotation = new RotaryStorage()
@@ -100,9 +103,40 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		}
 
 		@Override
+		public float getOutputTorque()
+		{
+			return rotaryOutput.getTorque();
+		}
+
+		@Override
+		public float getOutputRotationSpeed()
+		{
+			return rotaryOutput.getRotationSpeed();
+		}
+
+		@Override
 		public RotationSide getSide(@Nullable EnumFacing side)
 		{
 			return side==null||side==getDirection(ROTARY_OUTPUT)?RotationSide.OUTPUT: RotationSide.NONE;
+		}
+
+		@Override
+		public RotaryPower transmitRotaryPower(RotaryPower input)
+		{
+			return generated;
+		}
+
+		@Override
+		public void receiveRotaryPower(@Nullable RotaryPower input, RotaryPower output)
+		{
+			output.applyTo(rotaryOutput);
+			boolean runningChanged = lastSyncedOutput==null||(output==RotaryPower.STOPPED)!=(lastSyncedOutput==RotaryPower.STOPPED);
+			if(runningChanged||world.getTotalWorldTime()%10==0&&(working||heat > 0||burnTicks > 0||tankChanged))
+			{
+				lastSyncedOutput = output;
+				tankChanged = false;
+				updateTileForEvent(SyncEvents.TILE_CUSTOM1);
+			}
 		}
 	};
 
@@ -111,6 +145,8 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		super(MultiblockSteamEngine.INSTANCE);
 		this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
 	}
+
+	//--- Handling ---//
 
 	@Override
 	public void onBeforeFirstTick()
@@ -126,14 +162,7 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		super.dummyCleanup();
 		this.fluidTank = null;
 		this.fuelInput = null;
-		this.rotation = null;
-	}
-
-	@Nullable
-	@Override
-	public TactileManager getTactileHandler()
-	{
-		return tactileManager;
+		this.rotation = this.rotaryOutput = null;
 	}
 
 	@Override
@@ -150,7 +179,7 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		boolean bucketChanged = IIUtils.handleBucketTankInteraction(fluidTank, inventory, SLOT_BUCKET_IN, SLOT_BUCKET_OUT, false,
 				SteamEngineFuelHandler::isValidFluid);
 
-		int previousHeat = heat;
+		int previousHeat = heat, previousBurnTicks = burnTicks;
 		boolean wasWorking = working;
 		int fluidUse = Math.min(SteamEngine.waterPerTick, fluidTank.getCapacity());
 		FluidStack fluid = fluidTank.getFluid();
@@ -163,6 +192,8 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 			updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
 		heat = (int)MathHelper.clamp(heat+(burning?1d: -2d), 0, maximumAddedHeat);
 		working = hasFluid&&getTemperature() >= SteamEngine.minimumTemperature;
+		//Sample output before draining fluid
+		generated = RotaryPower.input(rotation);
 
 		phase = getAnimationProgress(1);
 		tactileManager.update(WORK_ANIMATION, phase);
@@ -177,8 +208,13 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 
 		if(working)
 			fluidTank.drain(fluidUse, true);
-		if(wasWorking!=working||(heat==0&&previousHeat > 0)||((working||heat!=previousHeat||tankChanged)&&world.getTotalWorldTime()%10==0))
-			tankChanged = false;
+		if(bucketChanged||tankChanged||heat!=previousHeat||burnTicks!=previousBurnTicks)
+			updateTileForEvent(SyncEvents.TILE_CUSTOM1);
+		if(wasWorking!=working||previousHeat!=heat&&heat==0||previousBurnTicks!=burnTicks&&burnTicks==0)
+			tankChanged = true;
+
+		RotaryPower share = rotation.publishOutput(world, getPOIPos(MultiblockPOI.ROTARY_OUTPUT), generated);
+		rotation.receiveRotaryPower(null, share);
 	}
 
 	private boolean burnFuel()
@@ -212,32 +248,17 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		return true;
 	}
 
-	private void emitSteam(String partName)
-	{
-		EntityAMTTactile piston = tactileManager.getPart(partName);
-		EnumFacing smokeFacing = getDirection("smoke_exhaust_dir");
-		if(piston!=null&&smokeFacing!=null)
-		{
-			Vec3d origin = piston.getPositionVector();
-			IIPacketHandler.sendToClient(new MessageParticleEffect("smoke/exhaust/steam_engine",
-					world, origin, new Vec3d(smokeFacing.getFrontOffsetX()*-0.25, 0.045, smokeFacing.getFrontOffsetZ()*-0.25), 0, 0, null));
-		}
-	}
+	//--- Temperature ---//
 
-	public float getAnimationProgress(float partialTicks)
+	public int getTemperature()
 	{
-		return (phase+partialTicks*getOutputFraction()/16)%1;
+		return fluidTank.getFluidAmount()==0?0: (int)Math.min(Integer.MAX_VALUE, (long)getBaseTemperature()+heat);
 	}
 
 	private int getBaseTemperature()
 	{
 		FluidStack fluid = fluidTank.getFluid();
 		return fluid==null?0: Math.max(0, fluid.getFluid().getTemperature());
-	}
-
-	public int getTemperature()
-	{
-		return fluidTank.getFluidAmount()==0?0: (int)Math.min(Integer.MAX_VALUE, (long)getBaseTemperature()+heat);
 	}
 
 	public static int getFullOutputTemperature()
@@ -254,17 +275,33 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 				/(getFullOutputTemperature()-(float)minimumTemperature+1), 0, 1);
 	}
 
-	@Override
-	public boolean isStackValid(int slot, ItemStack stack)
+	//--- Animation ---//
+
+	public float getAnimationProgress(float partialTicks)
 	{
-		if(slot==SLOT_FUEL)
-			return TileEntityFurnace.isItemFuel(stack);
-		if(slot==SLOT_BUCKET_IN)
-		{
-			return SteamEngineFuelHandler.isValidFluid(FluidUtil.getFluidContained(stack));
-		}
-		return false;
+		return (phase+partialTicks*getOutputFraction()/16)%1;
 	}
+
+	private void emitSteam(String partName)
+	{
+		EntityAMTTactile piston = tactileManager.getPart(partName);
+		EnumFacing smokeFacing = getDirection("smoke_exhaust_dir");
+		if(piston!=null&&smokeFacing!=null)
+		{
+			Vec3d origin = piston.getPositionVector();
+			IIPacketHandler.sendToClient(new MessageParticleEffect("smoke/exhaust/steam_engine",
+					world, origin, new Vec3d(smokeFacing.getFrontOffsetX()*-0.25, 0.045, smokeFacing.getFrontOffsetZ()*-0.25), 0, 0, null));
+		}
+	}
+
+	@Nullable
+	@Override
+	public TactileManager getTactileHandler()
+	{
+		return tactileManager;
+	}
+
+	//--- Capabilities ---//
 
 	@Override
 	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing side)
@@ -306,6 +343,20 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		return super.getFluidTanks(pos, side);
 	}
 
+	//--- Inventory ---//
+
+	@Override
+	public boolean isStackValid(int slot, ItemStack stack)
+	{
+		if(slot==SLOT_FUEL)
+			return TileEntityFurnace.isItemFuel(stack);
+		if(slot==SLOT_BUCKET_IN)
+			return SteamEngineFuelHandler.isValidFluid(FluidUtil.getFluidContained(stack));
+		return false;
+	}
+
+	//--- IPlayerInteraction ---//
+
 	@Override
 	public boolean interact(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, @Nonnull EnumHand hand,
 							@Nonnull ItemStack heldItem, float hitX, float hitY, float hitZ)
@@ -315,6 +366,8 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		IFluidHandler handler = getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, side);
 		return handler!=null&&FluidUtil.interactWithFluidHandler(player, hand, handler);
 	}
+
+	//--- IGuiTile ---//
 
 	@Override
 	public boolean canOpenGui()
