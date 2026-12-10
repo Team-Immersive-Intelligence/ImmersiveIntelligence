@@ -551,7 +551,8 @@ public class TileEntityProjectileWorkshop extends TileEntityMultiblockProduction
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 		{
 			TileEntityProjectileWorkshop master = master();
-			assert master!=null;
+			if(master==null)
+					return super.getCapability(capability, facing);
 			if(isPOI("item_in"))
 				return (T)master.inputHandler;
 			else if(isPOI("component_in"))

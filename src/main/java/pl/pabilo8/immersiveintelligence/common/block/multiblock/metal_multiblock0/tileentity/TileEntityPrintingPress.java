@@ -327,10 +327,16 @@ public class TileEntityPrintingPress extends TileEntityMultiblockProductionMulti
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			return (T)master().inputHandler;
+		{
+			TileEntityPrintingPress master = master();
+			if(master==null)
+				return super.getCapability(capability, facing);
+			return (T)master.inputHandler;
+		}
 
 		return super.getCapability(capability, facing);
 	}
