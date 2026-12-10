@@ -1,6 +1,5 @@
 package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity;
 
-import blusunrize.immersiveengineering.api.energy.immersiveflux.FluxStorageAdvanced;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IPlayerInteraction;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.inventory.IEInventoryHandler;
@@ -24,6 +23,7 @@ import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.multiblock.MultiblockChemicalReactor;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
+import pl.pabilo8.immersiveintelligence.common.util.IIEnergyStorage;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.production.TileEntityMultiblockProductionMulti;
@@ -98,7 +98,7 @@ public class TileEntityChemicalReactor extends TileEntityMultiblockProductionMul
 		this.outputHandlerSet2 = getSingleInventoryHandler(MultiblockChemicalReactor.SLOT_SET2_ITEM_OUTPUT, true, true);
 		this.outputHandlerSet3 = getSingleInventoryHandler(MultiblockChemicalReactor.SLOT_SET3_ITEM_OUTPUT, true, true);
 
-		this.energyStorage = new FluxStorageAdvanced(ChemicalReactor.energyCapacity);
+		this.energyStorage = new IIEnergyStorage(ChemicalReactor.energyCapacity);
 	}
 
 	@Override
