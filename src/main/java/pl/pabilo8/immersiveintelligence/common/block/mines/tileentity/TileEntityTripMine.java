@@ -104,9 +104,11 @@ public class TileEntityTripMine extends TileEntityMineBase implements IAdvancedB
 				continue;
 			Vec3d[] vertices = connection.getSubVertices(world);
 			double radius = connection.cableType.getRenderDiameter()/2;
-			AxisAlignedBB wireBounds = new AxisAlignedBB(vertices[0], vertices[0]);
+			AxisAlignedBB wireBounds = new AxisAlignedBB(vertices[0].x, vertices[0].y, vertices[0].z, vertices[0].x,
+					vertices[0].y, vertices[0].z);
 			for(int i = 1; i < vertices.length; i++)
-				wireBounds = wireBounds.union(new AxisAlignedBB(vertices[i-1], vertices[i]));
+				wireBounds = wireBounds.union(new AxisAlignedBB(vertices[i-1].x, vertices[i-1].y, vertices[i-1].z,
+						vertices[i].x, vertices[i].y, vertices[i].z));
 			wireBounds = wireBounds.grow(radius).offset(connection.start);
 
 			for(Entity entity : world.getEntitiesWithinAABBExcludingEntity(null, wireBounds))
