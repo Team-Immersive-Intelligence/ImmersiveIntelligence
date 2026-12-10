@@ -197,6 +197,7 @@ public enum IIGUI implements ISerializableEnum
 	CLIPBOARD_ITEM(ContainerClipboardItem::new),
 	CLIPBOARD_BLOCK(TileEntityClipboard.class, ContainerClipboardTile::new),
 	DIESEL_ENGINE(TileEntityDieselEngine.class, ContainerDieselEngine::new),
+	SMALL_CHEMICAL_REACTOR(TileEntitySmallChemicalReactor.class, ContainerSmallChemicalReactor::new),
 
 	DATA_BUFFER(TileEntityDataBuffer.class, (player, tile) -> new ContainerSmallDataDevice<>(player, tile, true)),
 	DATA_BUFFER_EDIT(TileEntityDataBuffer.class, (player, tile) -> new ContainerSmallDataDevice<>(player, tile, true)),
@@ -328,6 +329,7 @@ public enum IIGUI implements ISerializableEnum
 
 		IIGUI.PRINTING_PRESS.setClientTileGui(GuiPrintingPress::new);
 		IIGUI.CHEMICAL_BATH.setClientTileGui(GuiChemicalBath::new);
+		IIGUI.SMALL_CHEMICAL_REACTOR.setClientTileGui(GuiSmallChemicalReactor::new);
 		IIGUI.ELECTROLYZER.setClientTileGui(GuiElectrolyzer::new);
 		IIGUI.PRECISION_ASSEMBLER.setClientTileGui(GuiPrecisionAssembler::new);
 		IIGUI.FUEL_STATION.setClientTileGui(GuiFuelStation::new);

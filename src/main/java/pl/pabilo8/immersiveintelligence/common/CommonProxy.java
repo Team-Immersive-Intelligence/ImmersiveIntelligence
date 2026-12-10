@@ -531,11 +531,12 @@ public class CommonProxy implements IGuiHandler
 	protected static Tuple<ItemStack, EntityEquipmentSlot> getItemGuiHand(int guiID, EntityPlayer player, @Nullable EntityPlayer otherPlayer, int inventorySlot)
 	{
 		//Not an item GUI
-		if(guiID < 0||guiID >= IIGUI.values().length)
+		if(guiID < 0||guiID >= IIGUI.values().length||!IIGUI.values()[guiID].item)
 			return new Tuple<>(ItemStack.EMPTY, EntityEquipmentSlot.MAINHAND);
 
 		//Get the item from the slot
-		EntityEquipmentSlot slot = EntityEquipmentSlot.values()[inventorySlot%EntityEquipmentSlot.values().length];
+		EntityEquipmentSlot slot = EntityEquipmentSlot.values
+				()[inventorySlot%EntityEquipmentSlot.values().length];
 		EntityPlayer source = otherPlayer==null?player: otherPlayer;
 		return new Tuple<>(source.getItemStackFromSlot(slot), slot);
 	}
