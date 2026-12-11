@@ -18,10 +18,13 @@ import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 @DecoTemplate(name = "wooden_gearbox", category = DecoGuiCategory.PRODUCTION_TILE)
 public class GuiGearbox extends DecoTileGui<TileEntityGearbox, ContainerGearbox>
 {
+
 	public GuiGearbox(EntityPlayer player, TileEntityGearbox tile)
 	{
 		super(player, tile, IIGUI.GEARBOX);
 	}
+
+	//--- Setup ---//
 
 	@Override
 	public void onInit()
@@ -37,29 +40,31 @@ public class GuiGearbox extends DecoTileGui<TileEntityGearbox, ContainerGearbox>
 
 		addComponents(
 				new DecoBarGroup(-4, 0)
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_INPUT.apply(tile.rotation)))
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_INPUT.apply(tile.rotation))),
+						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_INPUT.apply(tile.rotary.getStorage())))
+						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_INPUT.apply(tile.rotary.getStorage()))),
 
 				new DecoBarGroup(128+28, 0)
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_OUTPUT.apply(tile.rotation)))
-						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_OUTPUT.apply(tile.rotation)))
+						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_OUTPUT.apply(tile.rotary.getStorage())))
+						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_OUTPUT.apply(tile.rotary.getStorage())))
 		);
 
-		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 48)
+		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 48-4)
 				.withTranslatedTooltipListener(IIReference.INFO_KEY+"gear_ratio", this::getRatio)
 				.withSize(128, 11)
-				.withTextColor(IIReference.COLOR_GUI_BRASS)
+				.withTextColor(DecoColors.TEXT_BRASS)
 				.withAlign(DecoAlignment.CENTER);
+		addLabel(IIReference.GUI_TOOLTIP_KEY+"rotary.efficiency",
+				() -> new String[]{Integer.toString(IIRotaryUtils.getGearTorqueRatio(tile.getInventory()) > 0?
+						Math.round(IIRotaryUtils.getGearEfficiency(tile.getInventory())*100): 0)}, 24, 58-4)
+				.withSize(128, 9)
+				.withAlign(DecoAlignment.CENTER)
+				.withTextColor(DecoColors.TEXT_BRASS);
 	}
 
 	private String[] getRatio()
 	{
-		float torqueRatio = IIRotaryUtils.getGearTorqueRatio(tile.getInventory());
-
-		//speed : torque
-		float speed = torqueRatio < 1&&torqueRatio!=0?1f/torqueRatio: 1;
-		float torque = torqueRatio >= 1?torqueRatio: 1;
-
+		float torque = IIRotaryUtils.getGearTorqueRatio(tile.getInventory());
+		float speed = torque > 0?IIRotaryUtils.getGearEfficiency(tile.getInventory())/torque: 0;
 		return new String[]{
 				TextFormatting.GOLD+(speed%1==0?Integer.toString((int)speed): Float.toString(speed))+TextFormatting.RESET,
 				TextFormatting.GOLD+(torque%1==0?Integer.toString((int)torque): Float.toString(torque))+TextFormatting.RESET

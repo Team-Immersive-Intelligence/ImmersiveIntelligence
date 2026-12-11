@@ -1,0 +1,13 @@
+{
+  "type": "ParticleModel",
+  "models": ["hit_spark.obj"],
+  "aabb": 0.25,
+  "size": 1.0,
+  "color": "db843f",
+  "max_lifetime": 8,
+  "draw_stage": "custom_additive",
+  "programs": [
+    "lifetime_retexture",
+    "dust_transition"
+  ]
+}

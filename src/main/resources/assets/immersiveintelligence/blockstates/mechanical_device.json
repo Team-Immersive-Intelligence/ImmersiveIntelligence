@@ -37,6 +37,14 @@
         }
       }
     ],
+    "inventory,type=electric_engine": [
+      {
+        "model": "immersiveintelligence:electric_engine.obj",
+        "custom": {
+          "flip-v": true
+        }
+      }
+    ],
     "type": {
       "wooden_transmission_box": {
         "model": "immersiveintelligence:ii_six_sides_all_overlay",
@@ -60,6 +68,15 @@
           "block_west": "immersiveintelligence:blocks/mechanical_device/transmission_box/wooden_creative",
           "block_up": "immersiveintelligence:blocks/mechanical_device/transmission_box/wooden_creative",
           "block_down": "immersiveintelligence:blocks/mechanical_device/transmission_box/wooden_creative"
+        }
+      },
+      "electric_engine": {
+        "model": "immersiveintelligence:electric_engine.obj",
+        "custom": {
+          "flip-v": true
+        },
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_steel"
         }
       }
     },

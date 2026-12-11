@@ -68,6 +68,10 @@ public class IIManualCategoryIEDefaults extends IIManualCategory
 
 		//--- Power, Wires, Generators ---//
 		addEntry("rotary_power", ManualHelper.CAT_ENERGY)
+				.addSource("rotary_belt", getSourceForScenario("rotary_belt", 100, 1.4f, 12f)
+						.withBoolean("display_base", false)
+				)
+				.addSource("tachometer", getSourceForItem(new ItemStack(IIContent.itemTachometer)))
 				.addSource("gearbox", getSourceForItem(
 						IIContent.blockGearbox.getStack(IIBlockTypes_Gearbox.WOODEN_GEARBOX)
 				))
@@ -78,8 +82,11 @@ public class IIManualCategoryIEDefaults extends IIManualCategory
 						IIContent.blockMechanicalConnector.getStack(IIBlockTypes_MechanicalConnector.IRON_WHEEL),
 						IIContent.blockMechanicalConnector.getStack(IIBlockTypes_MechanicalConnector.STEEL_WHEEL)
 				))
-				.addSource("belt", getSourceForItem(
-						new ItemStack(IIContent.itemMotorBelt)))
+				.addSource("belt", getSourceForItems(
+						IIContent.itemMotorBelt.getStack(MotorBelt.CLOTH),
+						IIContent.itemMotorBelt.getStack(MotorBelt.STEEL),
+						IIContent.itemMotorBelt.getStack(MotorBelt.RUBBER)
+				))
 				.addSource("belt_cloth", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.CLOTH)))
 				.addSource("belt_steel", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.STEEL)))
 				.addSource("belt_rubber", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.RUBBER)))

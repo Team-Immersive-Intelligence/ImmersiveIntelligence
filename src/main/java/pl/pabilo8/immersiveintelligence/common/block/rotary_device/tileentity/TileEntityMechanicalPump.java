@@ -5,11 +5,9 @@ import blusunrize.immersiveengineering.api.IEEnums.SideConfig;
 import blusunrize.immersiveengineering.api.Lib;
 import blusunrize.immersiveengineering.api.fluid.IFluidPipe;
 import blusunrize.immersiveengineering.common.Config.IEConfig;
-import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IBlockBounds;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IConfigurableSides;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IDirectionalTile;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHasDummyBlocks;
-import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
 import blusunrize.immersiveengineering.common.util.ChatUtils;
 import blusunrize.immersiveengineering.common.util.Utils;
@@ -23,6 +21,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -36,41 +35,47 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import pl.pabilo8.immersiveintelligence.api.rotary.*;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryManager;
 import pl.pabilo8.immersiveintelligence.api.utils.tools.IAdvancedTextOverlay;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.MechanicalPump;
-import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice1.IIBlockTypes_MechanicalDevice1;
-import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
-import pl.pabilo8.immersiveintelligence.common.network.messages.MessageRotaryPowerSync;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.ICustomBlockBounds;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+import pl.pabilo8.immersiveintelligence.common.util.raytracer.AxisAlignedFacingBB;
+import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIBase;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static net.minecraft.block.Block.FULL_BLOCK_AABB;
+
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 12.05.2026
+ * @updated 08.12.2026
  * @ii-approved 0.3.1
  * @since 03.10.2020
  */
-public class TileEntityMechanicalPump extends TileEntityIEBase implements ITickable, IBlockBounds, IHasDummyBlocks, IConfigurableSides,
-		IFluidPipe, IAdvancedTextOverlay, IRotationalEnergyBlock, IDirectionalTile
+public class TileEntityMechanicalPump extends TileEntityIIBase implements ITickable, ICustomBlockBounds, IHasDummyBlocks, IConfigurableSides,
+		IFluidPipe, IAdvancedTextOverlay, IDirectionalTile
 {
+	private static final AxisAlignedFacingBB DUMMY_BOUNDS = new AxisAlignedFacingBB(.1875, 0, .1875, .8125, 1, .8125);
+
 	public int[] sideConfig = new int[]{0, -1, -1, -1, -1, -1};
 	public boolean dummy = false;
 	public FluidTank tank = new FluidTank(1000);
 	public boolean placeCobble = true;
 	public EnumFacing facing = EnumFacing.NORTH;
-	public RotaryStorage rotation = new RotaryStorage(0, 0)
-	{
-		@Override
-		public RotationSide getSide(@Nullable EnumFacing facing)
-		{
-			return facing==getFacing()?RotationSide.INPUT: RotationSide.NONE;
-		}
-	};
+	@SyncNBT(name = "rotation", time = 0, events = SyncEvents.TILE_ENERGY_CHANGED)
+	public RotaryManager rotary = new RotaryManager(this, () -> pos.up(), () -> getFacing().getOpposite(), this::getConfiguredRotaryLimits,
+			() -> updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED));
 	boolean checkingArea = false;
 	Fluid searchFluid = null;
 	ArrayList<BlockPos> openList = new ArrayList<>();
@@ -78,26 +83,23 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 	ArrayList<BlockPos> checked = new ArrayList<>();
 	SidedFluidHandler[] sidedFluidHandler = new SidedFluidHandler[6];
 
-	/**
-	 * Like the old updateEntity(), except more generic.
-	 */
+	//--- Handling ---//
+
 	@Override
 	public void update()
 	{
 		ApiUtils.checkForNeedlessTicking(this);
 		if(dummy||world.isRemote)
 			return;
+
+		if(rotary.update())
+			return;
+
+		//Push stored fluid
 		if(tank.getFluidAmount() > 0)
 			tank.drain(outputFluid(tank.getFluid(), false), true);
-
-		//Self destruct
-		if(IIRotaryUtils.destroyIfOverloaded(this, rotation, Sawmill.speedBreaking, Sawmill.torqueBreaking))
-			return;
-		//Accept rotation
-		handleRotation();
-
-		int fluidThroughput = (int)(1000*IIRotaryUtils.getEffectiveEnergy(rotation, MechanicalPump.speedMin,
-				MechanicalPump.speedEfficient, MechanicalPump.torqueMin, MechanicalPump.torqueEfficient));
+		float workRate = rotary.getWorkRate();
+		int fluidThroughput = (int)(1000*workRate);
 		if(world.isBlockIndirectlyGettingPowered(getPos()) > 0||world.isBlockIndirectlyGettingPowered(getPos().add(0, 1, 0)) > 0)
 		{
 			for(EnumFacing f : EnumFacing.values())
@@ -130,6 +132,7 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 							this.tank.fill(new FluidStack(FluidRegistry.WATER, fluidThroughput), true);
 					}
 				}
+			//Drain fluid blocks
 			if(world.getTotalWorldTime()%40==(((getPos().getX()^getPos().getZ()))%40+40)%40)
 				if(closedList.isEmpty())
 					prepareAreaCheck();
@@ -140,9 +143,7 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 					FluidStack fs = Utils.drainFluidBlock(world, pos, false);
 					if(fs==null)
 						closedList.remove(target);
-					else if(tank.fill(fs, false)==fs.amount&&
-							IIRotaryUtils.getEffectiveEnergy(rotation, MechanicalPump.speedMin,
-									MechanicalPump.speedEfficient, MechanicalPump.torqueMin, MechanicalPump.torqueEfficient) > 0)
+					else if(tank.fill(fs, false)==fs.amount&&workRate > 0)
 					{
 						fs = Utils.drainFluidBlock(world, pos, true);
 						if(IEConfig.Machines.pump_placeCobble&&placeCobble)
@@ -157,27 +158,15 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 			checkAreaTick();
 	}
 
-	private boolean handleRotation()
-	{
-		boolean receivesPower = false;
-		TileEntity te = world.getTileEntity(getPos().up().offset(facing.getOpposite()));
-		if(te!=null&&te.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing))
-		{
-			IRotaryEnergy cap = te.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing);
-			if(rotation.handleRotation(cap, facing))
-				IIPacketHandler.sendToClient(new MessageRotaryPowerSync(world, getPos(), 0, rotation));
-		}
-		else
-			receivesPower = true;
+	//--- Rotary Limits ---//
 
-		if(receivesPower)
-			if((rotation.getTorque() > 0||rotation.getRotationSpeed() > 0))
-			{
-				rotation.grow(0, 0, 0.98f);
-				IIPacketHandler.sendToClient(new MessageRotaryPowerSync(world, getPos(), 0, rotation));
-			}
-		return receivesPower;
+	private RotaryLimits getConfiguredRotaryLimits()
+	{
+		return new RotaryLimits(MechanicalPump.speedMin, MechanicalPump.speedEfficient, MechanicalPump.speedBreaking,
+				MechanicalPump.torqueMin, MechanicalPump.torqueEfficient, MechanicalPump.torqueBreaking);
 	}
+
+	//--- Fluid Transfer ---//
 
 	public void prepareAreaCheck()
 	{
@@ -288,31 +277,64 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 	}
 
 	@Override
-	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	public boolean canOutputPressurized(boolean consumePower)
 	{
-		sideConfig = nbt.getIntArray("sideConfig");
-		if(sideConfig==null||sideConfig.length!=6)
-			sideConfig = new int[]{0, -1, -1, -1, -1, -1};
-		dummy = nbt.getBoolean("dummy");
-		if(nbt.hasKey("placeCobble"))
-			placeCobble = nbt.getBoolean("placeCobble");
-		tank.readFromNBT(nbt.getCompoundTag("tank"));
-		facing = EnumFacing.getFront(nbt.getInteger("facing"));
-
-		if(descPacket)
-			this.markContainingBlockForUpdate(null);
+		return rotary.getWorkRate() > 0;
 	}
 
 	@Override
-	public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	public boolean hasOutputConnection(EnumFacing side)
 	{
-		nbt.setIntArray("sideConfig", sideConfig);
-		nbt.setBoolean("dummy", dummy);
-		nbt.setBoolean("placeCobble", placeCobble);
-		nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
-		nbt.setInteger("facing", facing.ordinal());
+		return side!=null&&this.sideConfig[side.ordinal()]==1;
 	}
 
+	//--- Capabilities ---//
+
+	@Override
+	public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing)
+	{
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+			return getCapability(capability, facing)!=null;
+		if(capability==CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY&&facing!=null&&!dummy)
+			return true;
+		return super.hasCapability(capability, facing);
+	}
+
+	@Nullable
+	@Override
+	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
+	{
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+		{
+			if(!dummy||!hasWorld())
+				return null;
+			BlockPos basePos = pos.down();
+			if(!world.isBlockLoaded(basePos))
+				return null;
+
+			//The base determines the rotary input face
+			TileEntity base = world.getTileEntity(basePos);
+			if(base instanceof TileEntityMechanicalPump&&!base.isInvalid())
+			{
+				TileEntityMechanicalPump pump = (TileEntityMechanicalPump)base;
+				RotaryStorage storage = pump.rotary.getStorage();
+				if(!pump.isDummy()&&(facing==null||storage.getSide(facing).canInput()))
+					return CapabilityRotaryEnergy.ROTARY_ENERGY.cast(storage);
+			}
+			return null;
+		}
+		if(capability==CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY&&facing!=null&&!dummy)
+		{
+			if(sidedFluidHandler[facing.ordinal()]==null)
+				sidedFluidHandler[facing.ordinal()] = new SidedFluidHandler(this, facing);
+			return (T)sidedFluidHandler[facing.ordinal()];
+		}
+		return super.getCapability(capability, facing);
+	}
+
+	//--- IConfigurableSides ---//
+
+	@Nonnull
 	@Override
 	public SideConfig getSideConfig(int side)
 	{
@@ -320,7 +342,7 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 	}
 
 	@Override
-	public boolean toggleSide(int side, EntityPlayer p)
+	public boolean toggleSide(int side, @Nonnull EntityPlayer p)
 	{
 		if(side!=1&&!dummy)
 		{
@@ -348,25 +370,92 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 		return false;
 	}
 
+	//--- IDirectionalTile ---//
+
+	@Nonnull
 	@Override
-	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
+	public EnumFacing getFacing()
 	{
-		if(capability==CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY&&facing!=null&&!dummy)
-			return true;
-		return super.hasCapability(capability, facing);
+		return facing;
 	}
 
 	@Override
-	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
+	public void setFacing(EnumFacing facing)
 	{
-		if(capability==CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY&&facing!=null&&!dummy)
+		if(facing.getAxis().isHorizontal())
+			this.facing = facing;
+		else
+			this.facing = EnumFacing.NORTH;
+
+		if(hasWorld()&&!world.isRemote)
+			RotaryConnections.invalidate(world);
+		if(isDummy())
 		{
-			if(sidedFluidHandler[facing.ordinal()]==null)
-				sidedFluidHandler[facing.ordinal()] = new SidedFluidHandler(this, facing);
-			return (T)sidedFluidHandler[facing.ordinal()];
+			TileEntity tileEntity = world.getTileEntity(pos.down());
+			if(tileEntity instanceof TileEntityMechanicalPump)
+				((TileEntityMechanicalPump)tileEntity).setFacing(facing);
 		}
-		return super.getCapability(capability, facing);
 	}
+
+	@Override
+	public int getFacingLimitation()
+	{
+		return 2;
+	}
+
+	@Override
+	public boolean mirrorFacingOnPlacement(@Nonnull EntityLivingBase placer)
+	{
+		return false;
+	}
+
+	@Override
+	public boolean canHammerRotate(@Nonnull EnumFacing side, float hitX, float hitY, float hitZ, @Nonnull EntityLivingBase entity)
+	{
+		return isDummy();
+	}
+
+	@Override
+	public boolean canRotate(@Nonnull EnumFacing axis)
+	{
+		return isDummy();
+	}
+
+	//--- IHasDummyBlocks ---//
+
+	@Override
+	public boolean isDummy()
+	{
+		return dummy;
+	}
+
+	@Override
+	public void placeDummies(BlockPos pos, @Nonnull IBlockState state, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ)
+	{
+		world.setBlockState(pos.add(0, 1, 0), state);
+		TileEntity tile = world.getTileEntity(pos.add(0, 1, 0));
+		assert tile instanceof TileEntityMechanicalPump;
+		((TileEntityMechanicalPump)tile).dummy = true;
+	}
+
+	@Override
+	public void breakDummies(@Nonnull BlockPos pos, @Nonnull IBlockState state)
+	{
+		for(int i = 0; i <= 1; i++)
+			if(Utils.isBlockAt(world, getPos().add(0, dummy?-1: 0, 0).add(0, i, 0), IIContent.blockMechanicalDevice1, IIBlockTypes_MechanicalDevice1.MECHANICAL_PUMP.getMeta()))
+				world.setBlockToAir(getPos().add(0, dummy?-1: 0, 0).add(0, i, 0));
+	}
+
+	//--- ICustomBlockBounds ---//
+
+	@Nonnull
+	@Override
+	public AxisAlignedBB getBoundingBox()
+	{
+		return dummy?DUMMY_BOUNDS.getFacing(EnumFacing.NORTH, false): FULL_BLOCK_AABB;
+	}
+
+	//--- IAdvancedTextOverlay ---//
 
 	@SideOnly(Side.CLIENT)
 	@Override
@@ -386,106 +475,43 @@ public class TileEntityMechanicalPump extends TileEntityIEBase implements ITicka
 		return null;
 	}
 
+	//--- NBT ---//
 
 	@Override
-	public void updateRotationStorage(float speed, float torque, int partID)
+	public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
 	{
-		if(world.isRemote&&!isDummy())
-			if(partID==0)
-			{
-				rotation.setRotationSpeed(speed);
-				rotation.setTorque(torque);
-			}
+		super.readCustomNBT(nbt, descPacket);
+		sideConfig = nbt.getIntArray("sideConfig");
+		if(sideConfig==null||sideConfig.length!=6)
+			sideConfig = new int[]{0, -1, -1, -1, -1, -1};
+		dummy = nbt.getBoolean("dummy");
+		if(nbt.hasKey("placeCobble"))
+			placeCobble = nbt.getBoolean("placeCobble");
+		tank.readFromNBT(nbt.getCompoundTag("tank"));
+		facing = EnumFacing.getFront(nbt.getInteger("facing"));
+
+		if(descPacket)
+			this.markContainingBlockForUpdate(null);
 	}
 
 	@Override
-	public EnumFacing getFacing()
+	public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
 	{
-		return facing;
+		super.writeCustomNBT(nbt, descPacket);
+		nbt.setIntArray("sideConfig", sideConfig);
+		nbt.setBoolean("dummy", dummy);
+		nbt.setBoolean("placeCobble", placeCobble);
+		nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
+		nbt.setInteger("facing", facing.ordinal());
 	}
 
 	@Override
-	public void setFacing(EnumFacing facing)
+	public void receiveMessageFromClient(@Nonnull NBTTagCompound message)
 	{
-		if(facing.getAxis().isHorizontal())
-			this.facing = facing;
-		else
-			this.facing = EnumFacing.NORTH;
-
-		if(isDummy())
-		{
-			TileEntity tileEntity = world.getTileEntity(pos.down());
-			if(tileEntity instanceof TileEntityMechanicalPump)
-				((TileEntityMechanicalPump)tileEntity).setFacing(facing);
-		}
+		//Keep rotary readings server-side
 	}
 
-	@Override
-	public int getFacingLimitation()
-	{
-		return 2;
-	}
-
-	@Override
-	public boolean mirrorFacingOnPlacement(EntityLivingBase placer)
-	{
-		return false;
-	}
-
-	@Override
-	public boolean canHammerRotate(EnumFacing side, float hitX, float hitY, float hitZ, EntityLivingBase entity)
-	{
-		return isDummy();
-	}
-
-	@Override
-	public boolean canRotate(EnumFacing axis)
-	{
-		return isDummy();
-	}
-
-	@Override
-	public boolean isDummy()
-	{
-		return dummy;
-	}
-
-	@Override
-	public void placeDummies(BlockPos pos, IBlockState state, EnumFacing side, float hitX, float hitY, float hitZ)
-	{
-		world.setBlockState(pos.add(0, 1, 0), state);
-		TileEntity tile = world.getTileEntity(pos.add(0, 1, 0));
-		assert tile instanceof TileEntityMechanicalPump;
-		((TileEntityMechanicalPump)tile).dummy = true;
-	}
-
-	@Override
-	public void breakDummies(BlockPos pos, IBlockState state)
-	{
-		for(int i = 0; i <= 1; i++)
-			if(Utils.isBlockAt(world, getPos().add(0, dummy?-1: 0, 0).add(0, i, 0), IIContent.blockMechanicalDevice1, IIBlockTypes_MechanicalDevice1.MECHANICAL_PUMP.getMeta()))
-				world.setBlockToAir(getPos().add(0, dummy?-1: 0, 0).add(0, i, 0));
-	}
-
-	@Override
-	public float[] getBlockBounds()
-	{
-		//noinspection DataFlowIssue
-		return !dummy?null: new float[]{.1875f, 0, .1875f, .8125f, 1, .8125f};
-	}
-
-	@Override
-	public boolean canOutputPressurized(boolean consumePower)
-	{
-		return IIRotaryUtils.getEffectiveEnergy(rotation, MechanicalPump.speedMin, MechanicalPump.speedEfficient,
-				MechanicalPump.torqueMin, MechanicalPump.torqueEfficient) > 0;
-	}
-
-	@Override
-	public boolean hasOutputConnection(EnumFacing side)
-	{
-		return side!=null&&this.sideConfig[side.ordinal()]==1;
-	}
+	//--- Fluid Handlers ---//
 
 	static class SidedFluidHandler implements IFluidHandler
 	{

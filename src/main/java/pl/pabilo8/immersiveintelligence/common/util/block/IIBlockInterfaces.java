@@ -4,11 +4,13 @@ import blusunrize.immersiveengineering.api.MultiblockHandler.IMultiblock;
 import blusunrize.immersiveengineering.common.blocks.BlockIEBase.IBlockEnum;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.math.AxisAlignedBB;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.util.IBatchOredictRegister;
 import pl.pabilo8.immersiveintelligence.common.util.ISerializableEnum;
 import pl.pabilo8.immersiveintelligence.common.util.item.IICategory;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -23,6 +25,18 @@ import java.lang.annotation.Target;
  */
 public class IIBlockInterfaces
 {
+	/**
+	 * Provides a tile's collision and selection bounds.
+	 */
+	public interface ICustomBlockBounds
+	{
+		/**
+		 * @return the tile's bounds in block-local coordinates
+		 */
+		@Nonnull
+		AxisAlignedBB getBoundingBox();
+	}
+
 	public enum TernaryValue
 	{
 		//needs a default value

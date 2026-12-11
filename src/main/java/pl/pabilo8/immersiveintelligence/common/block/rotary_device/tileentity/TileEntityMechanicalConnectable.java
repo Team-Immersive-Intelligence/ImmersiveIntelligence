@@ -6,19 +6,23 @@ import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler;
 import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
 import blusunrize.immersiveengineering.api.energy.wires.WireType;
 import blusunrize.immersiveengineering.client.models.IOBJModelCallback;
-import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IBlockBounds;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.Vec3i;
 import net.minecraftforge.common.capabilities.Capability;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
-import pl.pabilo8.immersiveintelligence.api.rotary.*;
+import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryConnector;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltNetwork;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectionalConnectable;
@@ -29,12 +33,12 @@ import java.util.Set;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 20.07.2026
+ * @updated 08.12.2026
  * @ii-approved 0.3.1
  * @since 29.12.2019
  */
 public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirectionalConnectable implements IRotaryConnector, ITickable,
-		IHammerInteraction, IBlockBounds, IOBJModelCallback<IBlockState>
+		IHammerInteraction, IOBJModelCallback<IBlockState>
 {
 	@SyncNBT(events = SyncEvents.TILE_ENERGY_CHANGED)
 	public RotaryStorage energy = new RotaryStorage()
@@ -74,9 +78,10 @@ public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirect
 		}
 	};
 	@Nonnull
-	protected MotorBeltNetwork beltNetwork = new MotorBeltNetwork().add(this);
-	protected boolean refreshBeltNetwork = false;
+	protected MotorBeltNetwork beltNetwork = new MotorBeltNetwork();
 	protected double prevRotations, rotations;
+
+	//--- Handling ---//
 
 	@Override
 	public void update()
@@ -87,32 +92,48 @@ public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirect
 		if(world.isRemote)
 		{
 			prevRotations = rotations;
-			rotations += getOutputSpeed()/IIRotaryUtils.getMaxWorldRotationTicks();
+			rotations += getOutputSpeed()/360d;
 		}
 		else
-		{
-			if(world.getTotalWorldTime()%20==0)
-				getNetwork().updateValues();
+			beltNetwork.update(this);
+	}
 
-			if(world.getTileEntity(getPos().offset(getFacing()))!=null)
-			{
-				TileEntity te = world.getTileEntity(getPos().offset(getFacing()));
-				if(te.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, getFacing().getOpposite()))
-				{
-					IRotaryEnergy other = te.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, getFacing().getOpposite());
-					if(energy.handleRotation(other, getFacing().getOpposite()))
-						getNetwork().updateValues();
-				}
-			}
+	@Override
+	public void invalidate()
+	{
+		Set<Connection> connections = ImmersiveNetHandler.INSTANCE.getConnections(world, pos);
+		if(connections!=null)
+			connections.forEach(ImmersiveIntelligence.proxy::onMechanicalConnectorRemoved);
+		super.invalidate();
+	}
 
-			if(!refreshBeltNetwork&&world.getTotalWorldTime()%10==0)
-			{
-				refreshBeltNetwork = true;
-				beltNetwork.removeFromNetwork(null);
-			}
-		}
+	//--- Capabilities ---//
 
+	@Override
+	public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing)
+	{
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+			if(facing==null||facing==getFacing())
+				return true;
+		return super.hasCapability(capability, facing);
+	}
 
+	@Nonnull
+	@Override
+	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
+	{
+		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
+			if(facing==null||facing==getFacing())
+				return (T)energy;
+		return super.getCapability(capability, facing);
+	}
+
+	//--- IRotaryConnector ---//
+
+	@Override
+	public RotaryStorage getRotaryStorage()
+	{
+		return energy;
 	}
 
 	@Nonnull
@@ -134,28 +155,12 @@ public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirect
 		updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED);
 	}
 
+	//--- Belt Connections ---//
+
 	@Override
 	public boolean isRelay()
 	{
 		return false;
-	}
-
-	@Override
-	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
-	{
-		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
-			if(facing==null||facing==getFacing())
-				return true;
-		return super.hasCapability(capability, facing);
-	}
-
-	@Override
-	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
-	{
-		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
-			if(facing==null||facing==getFacing())
-				return (T)energy;
-		return super.getCapability(capability, facing);
 	}
 
 	@Override
@@ -167,19 +172,30 @@ public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirect
 	}
 
 	@Override
-	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)
-	{
-		onChange();
-		this.markContainingBlockForUpdate(null);
-		world.addBlockEvent(getPos(), this.getBlockType(), 254, 0);
-		return true;
-	}
-
-	@Override
 	public void connectCable(WireType cableType, TargetingInfo target, IImmersiveConnectable other)
 	{
 		super.connectCable(cableType, target, other);
-		MotorBeltNetwork.updateConnectors(pos, world, beltNetwork);
+		if(!world.isRemote)
+			RotaryConnections.invalidate(world);
+	}
+
+	@Override
+	public void removeCable(@Nullable ImmersiveNetHandler.Connection connection)
+	{
+		super.removeCable(connection);
+		if(!world.isRemote)
+			RotaryConnections.invalidate(world);
+		ImmersiveIntelligence.proxy.onMechanicalConnectorRemoved(connection);
+	}
+
+	//--- Belt Damage ---//
+
+	@Override
+	public float getDamageAmount(Entity e, Connection c)
+	{
+		if(c.cableType instanceof MotorBeltType)
+			return (float)beltNetwork.getNetworkTorque()/4f;
+		return super.getDamageAmount(e, c);
 	}
 
 	@Override
@@ -194,34 +210,14 @@ public abstract class TileEntityMechanicalConnectable extends TileEntityIIDirect
 		return 10;
 	}
 
-	@Override
-	public void removeCable(@Nullable ImmersiveNetHandler.Connection connection)
-	{
-		super.removeCable(connection);
-		beltNetwork.removeFromNetwork(this);
-		ImmersiveIntelligence.proxy.onMechanicalConnectorRemoved(connection);
-	}
+	//--- IHammerInteraction ---//
 
 	@Override
-	public float getDamageAmount(Entity e, Connection c)
+	public boolean hammerUseSide(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, float hitX, float hitY, float hitZ)
 	{
-		if(c.cableType instanceof MotorBeltType)
-			return (float)beltNetwork.getNetworkTorque()/4f;
-		return super.getDamageAmount(e, c);
-	}
-
-	@Override
-	public void invalidate()
-	{
-		Set<Connection> connections = ImmersiveNetHandler.INSTANCE.getConnections(world, pos);
-		if(connections!=null)
-			connections.forEach(ImmersiveIntelligence.proxy::onMechanicalConnectorRemoved);
-		super.invalidate();
-	}
-
-	@Override
-	public RotaryStorage getRotaryStorage()
-	{
-		return energy;
+		onChange();
+		this.markContainingBlockForUpdate(null);
+		world.addBlockEvent(getPos(), this.getBlockType(), 254, 0);
+		return true;
 	}
 }

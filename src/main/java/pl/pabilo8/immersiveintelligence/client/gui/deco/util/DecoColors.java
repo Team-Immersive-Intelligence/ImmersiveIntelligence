@@ -17,6 +17,8 @@ public class DecoColors
 	public static final IIColor TEXT_PRESSED = IIReference.COLOR_IMMERSIVE_ORANGE;
 	public static final IIColor TEXT_DISABLED = IIColor.BLACK;
 
+	public static final IIColor TEXT_BRASS = IIColor.fromPackedRGB(0xd99747);
+
 	public static final IIColor BACKGROUND = IIColor.fromHex("efefef");
 	public static final IIColor BACKGROUND_HOVERED = IIColor.WHITE;
 	public static final IIColor BACKGROUND_PRESSED = IIColor.MC_GRAY;
@@ -37,6 +39,9 @@ public class DecoColors
 	public final static IIColor SPEED1 = IIColor.fromPackedRGB(0x5e443d);
 	public final static IIColor SPEED2 = IIColor.fromPackedRGB(0x49211d);
 
+	public final static IIColor TEMPERATURE1 = IIColor.fromPackedRGB(0x64392a);
+	public final static IIColor TEMPERATURE2 = IIColor.fromPackedRGB(0xa7aab0);
+
 	public static final IIColor ACTION_CLEAR = IIColor.fromPackedRGB(0x8a7568);
 	public static final IIColor ACTION_DUPLICATE = IIColor.fromPackedRGB(0x7c8a6d);
 	public static final IIColor ACTION_ADD = IIColor.fromPackedRGB(0x778a78);
@@ -54,4 +59,7 @@ public class DecoColors
 
 	public static final IIColor GRADIENT1 = IIColor.fromPackedRGB(0xb51500);
 	public static final IIColor GRADIENT2 = IIColor.fromPackedRGB(0x600b00);
+
+	public static final IIColor BAR_LEVEL = IIColor.MC_DARK_GRAY;
+	public static final IIColor BAR_LEVEL_CRITICAL = IIColor.fromHex("724333");
 }

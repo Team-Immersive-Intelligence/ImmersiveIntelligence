@@ -89,7 +89,7 @@ public class GuiCoagulator extends DecoTileGui<TileEntityCoagulator, ContainerCo
 					.withBackgroundTexture(DecoSprite.atlasSprite(DecoTextures.SLOT_IE, 32, true))
 					.withStack(tile.bucketStacks.get(slotIndex))
 					.withProgressBar(partialTicks -> tile.getDryingProgressForSlot(slotIndex, partialTicks),
-							IIReference.COLOR_GUI_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE);
+							DecoColors.TEXT_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE);
 			addValueListener(() -> tile.bucketStacks.get(slotIndex))
 					.addObserver(stackDisplay::withStack);
 		}

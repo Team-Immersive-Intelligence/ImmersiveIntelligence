@@ -23,7 +23,11 @@ import net.minecraft.util.math.*;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
-import pl.pabilo8.immersiveintelligence.api.rotary.*;
+import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.IMotorGear;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryManager;
 import pl.pabilo8.immersiveintelligence.api.utils.ISkyCrateConnector;
 import pl.pabilo8.immersiveintelligence.api.utils.MinecartBlockHelper;
 import pl.pabilo8.immersiveintelligence.api.utils.minecart.IMinecartBlockPickable;
@@ -53,7 +57,7 @@ import static blusunrize.immersiveengineering.api.energy.wires.WireType.STRUCTUR
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @author Avalon (avalon@iiteam.net)
- * @updated 08.10.2026
+ * @updated 08.12.2026
  * @since 28.06.2019
  * @since 22.10.2024
  */
@@ -75,30 +79,25 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 	public ItemStack mount = ItemStack.EMPTY;
 	@SyncNBT(time = 0, events = {SyncEvents.TILE_CUSTOM2, SyncEvents.TILE_GUI_OPENED})
 	public NonNullList<ItemStack> inventory = NonNullList.withSize(GEAR_SLOTS, ItemStack.EMPTY);
-	@SyncNBT(time = 0, events = {SyncEvents.TILE_CUSTOM1, SyncEvents.TILE_CUSTOM2, SyncEvents.TILE_GUI_OPENED})
-	public RotaryStorage rotation = new RotaryStorage(0, 0)
-	{
-		@Override
-		public RotationSide getSide(@Nullable EnumFacing side)
-		{
-			return side==transportDirection("rotary")?RotationSide.INPUT: RotationSide.NONE;
-		}
-	};
+	@SyncNBT(name = "rotation", time = 0, events = {SyncEvents.TILE_CUSTOM1, SyncEvents.TILE_CUSTOM2, SyncEvents.TILE_GUI_OPENED})
+	public RotaryManager rotary = new RotaryManager(this, () -> getPOIPos(MultiblockPOI.ROTARY_INPUT), () -> getDirection("rotary"), this::getConfiguredRotaryLimits,
+			() -> syncTransportState(false));
 	public EntityMinecart cart;
 	public EntitySkycrateInternal internalEntity;
 	private int recoveryTicks;
-	private float lastSyncedSpeed, lastSyncedTorque;
 
 	public TileEntitySkyCartStation()
 	{
 		super(MultiblockSkyCartStation.INSTANCE);
 	}
 
+	//--- Handling ---//
+
 	@Override
 	protected void dummyCleanup()
 	{
 		inventory = null;
-		rotation = null;
+		rotary = null;
 		banner = crate = mount = ItemStack.EMPTY;
 		cart = null;
 		internalEntity = null;
@@ -115,7 +114,8 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 				progress = Math.min(getAnimationLength(), progress+getAnimationSpeed());
 			return;
 		}
-		if(!handleRotation()||!recoverInternalEntity())
+
+		if(rotary.update()||!recoverInternalEntity())
 			return;
 		if(cart!=null&&(!cart.isEntityAlive()||cart.getRidingEntity()!=internalEntity))
 		{
@@ -134,7 +134,6 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 		if(animation==0&&cart==null&&world.getTotalWorldTime()%4==0)
 			captureCart();
 		if(animation==1&&cart!=null)
-		{
 			if(shouldEject())
 				setAnimation(3);
 			else if(!crate.isEmpty()&&!mount.isEmpty()&&cart.getClass()==EntityMinecartEmpty.class)
@@ -159,20 +158,97 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 					}
 				}
 			}
-		}
 		if(animation > 1)
 		{
-			progress = Math.min(getAnimationLength(), progress+getAnimationSpeed());
-			markDirty();
+			float step = getAnimationSpeed();
+			if(step > 0)
+			{
+				progress = Math.min(getAnimationLength(), progress+step);
+				markDirty();
+			}
 			updateCartPosition();
 			if(progress >= getAnimationLength())
 				finishAnimation();
 		}
 		else
 			updateCartPosition();
-		if(world.getTotalWorldTime()%5==0&&(animation > 1||lastSyncedSpeed!=rotation.getRotationSpeed()||lastSyncedTorque!=rotation.getTorque()))
+		if(world.getTotalWorldTime()%5==0&&animation > 1)
 			syncTransportState(false);
 	}
+
+	private void finishAnimation()
+	{
+		switch(animation)
+		{
+			case 2:
+				setAnimation(1);
+				break;
+			case 3:
+				if(crate.isEmpty()&&!returnMount())
+					return;
+				dismountCart();
+				setAnimation(0);
+				break;
+			case 4:
+				if(loadCart())
+					setAnimation(3);
+				break;
+			case 5:
+				if(launchSkycrate())
+					setAnimation(3);
+				break;
+		}
+	}
+
+	@Override
+	public void disassemble()
+	{
+		TileEntitySkyCartStation master = master();
+		if(world!=null&&!world.isRemote&&master!=null)
+		{
+			if(master.internalEntity==null)
+			{
+				List<EntitySkycrateInternal> helpers = world.getEntitiesWithinAABB(EntitySkycrateInternal.class,
+						new AxisAlignedBB(master.getPos()).grow(1), helper -> master.getPos().equals(helper.origin_pos));
+				if(!helpers.isEmpty())
+					master.internalEntity = helpers.get(0);
+			}
+			if(master.internalEntity!=null)
+			{
+				for(net.minecraft.entity.Entity passenger : new ArrayList<>(master.internalEntity.getPassengers()))
+				{
+					passenger.dismountRidingEntity();
+					if(passenger instanceof EntityMinecart)
+						((EntityMinecart)passenger).setCanUseRail(true);
+				}
+				master.internalEntity.setDead();
+			}
+			if(master.cart!=null)
+				master.cart.setCanUseRail(true);
+		}
+		super.disassemble();
+	}
+
+	@Override
+	@Nonnull
+	public NonNullList<ItemStack> getDroppedItems()
+	{
+		TileEntitySkyCartStation master = master();
+		NonNullList<ItemStack> drops = NonNullList.create();
+		drops.addAll(getInventory());
+		if(master!=null)
+		{
+			if(!master.crate.isEmpty())
+				drops.add(master.crate);
+			if(!master.mount.isEmpty())
+				drops.add(master.mount);
+			if(!master.banner.isEmpty())
+				drops.add(master.banner);
+		}
+		return drops;
+	}
+
+	//--- Minecart Transfer ---//
 
 	private boolean recoverInternalEntity()
 	{
@@ -249,30 +325,6 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 			dismountCart();
 	}
 
-	private void finishAnimation()
-	{
-		switch(animation)
-		{
-			case 2:
-				setAnimation(1);
-				break;
-			case 3:
-				if(crate.isEmpty()&&!returnMount())
-					return;
-				dismountCart();
-				setAnimation(0);
-				break;
-			case 4:
-				if(loadCart())
-					setAnimation(3);
-				break;
-			case 5:
-				if(launchSkycrate())
-					setAnimation(3);
-				break;
-		}
-	}
-
 	private boolean loadCart()
 	{
 		if(cart==null||crate.isEmpty()||!MinecartBlockHelper.blocks.keySet().stream().anyMatch(predicate -> predicate.test(crate)))
@@ -302,17 +354,24 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 		return true;
 	}
 
-	private boolean returnMount()
+	private void dismountCart()
 	{
-		BlockPos mountPos = getPOIPos("mount").offset(transportDirection("mount"));
-		if(!world.isBlockLoaded(mountPos))
-			return false;
-		ItemStack remainder = Utils.insertStackIntoInventory(getMountInventory(), mount, transportDirection("mount").getOpposite());
-		if(!remainder.isEmpty())
-			Utils.dropStackAtPos(world, mountPos, remainder, transportDirection("mount"));
-		mount = ItemStack.EMPTY;
-		return true;
+		if(cart==null)
+			return;
+		EnumFacing side = transportDirection("cart_io");
+		BlockPos exit = getPOIPos("cart_io").offset(side, 2);
+		cart.dismountRidingEntity();
+		cart.setPosition(exit.getX()+.5, exit.getY(), exit.getZ()+.5);
+		cart.setCanUseRail(true);
+		Vec3i direction = side.getDirectionVec();
+		cart.motionX = direction.getX();
+		cart.motionZ = direction.getZ();
+		cart = null;
+		occupied = false;
+		syncTransportState(false);
 	}
+
+	//--- Skycrate Transfer ---//
 
 	private boolean launchSkycrate()
 	{
@@ -337,83 +396,114 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 		return false;
 	}
 
-	private void dismountCart()
-	{
-		if(cart==null)
-			return;
-		EnumFacing side = transportDirection("cart_io");
-		BlockPos exit = getPOIPos("cart_io").offset(side, 2);
-		cart.dismountRidingEntity();
-		cart.setPosition(exit.getX()+.5, exit.getY(), exit.getZ()+.5);
-		cart.setCanUseRail(true);
-		Vec3i direction = side.getDirectionVec();
-		cart.motionX = direction.getX();
-		cart.motionZ = direction.getZ();
-		cart = null;
-		occupied = false;
-		syncTransportState(false);
-	}
-
 	@Override
-	public void disassemble()
+	public boolean onSkycrateMeeting(EntitySkyCrate skycrate)
 	{
 		TileEntitySkyCartStation master = master();
-		if(world!=null&&!world.isRemote&&master!=null)
-		{
-			if(master.internalEntity==null)
-			{
-				List<EntitySkycrateInternal> helpers = world.getEntitiesWithinAABB(EntitySkycrateInternal.class,
-						new AxisAlignedBB(master.getPos()).grow(1), helper -> master.getPos().equals(helper.origin_pos));
-				if(!helpers.isEmpty())
-					master.internalEntity = helpers.get(0);
-			}
-			if(master.internalEntity!=null)
-			{
-				for(net.minecraft.entity.Entity passenger : new ArrayList<>(master.internalEntity.getPassengers()))
-				{
-					passenger.dismountRidingEntity();
-					if(passenger instanceof EntityMinecart)
-						((EntityMinecart)passenger).setCanUseRail(true);
-				}
-				master.internalEntity.setDead();
-			}
-			if(master.cart!=null)
-				master.cart.setCanUseRail(true);
-		}
-		super.disassemble();
+		if(world==null||world.isRemote||master==null||!master.isValid()||!master.formed)
+			return false;
+		if(!master.crate.isEmpty()||!master.mount.isEmpty()||master.animation==4||master.animation==5)
+			return true;
+		master.crate = skycrate.crate.copy();
+		master.mount = skycrate.mount.copy();
+		master.syncTransportState(true);
+		skycrate.crate = skycrate.mount = ItemStack.EMPTY;
+		skycrate.setDead();
+		return false;
 	}
 
-	@Override
+	private boolean shouldEject()
+	{
+		EnumFacing side = transportDirection("redstone");
+		return world.getRedstonePower(getPOIPos(MultiblockPOI.REDSTONE_INPUT).offset(side), side.getOpposite()) > 0;
+	}
+
 	@Nonnull
-	public NonNullList<ItemStack> getDroppedItems()
+	private EnumFacing transportDirection(String name)
 	{
-		TileEntitySkyCartStation master = master();
-		NonNullList<ItemStack> drops = NonNullList.create();
-		drops.addAll(getInventory());
-		if(master!=null)
-		{
-			if(!master.crate.isEmpty())
-				drops.add(master.crate);
-			if(!master.mount.isEmpty())
-				drops.add(master.mount);
-			if(!master.banner.isEmpty())
-				drops.add(master.banner);
-		}
-		return drops;
+		return java.util.Objects.requireNonNull(getDirection(name));
 	}
 
-	@Override
-	public boolean isStackValid(int slot, ItemStack stack)
+	//--- Mount Transfer ---//
+
+	private ItemStack extractMount()
 	{
-		return slot >= 0&&slot < GEAR_SLOTS&&stack.getItem() instanceof IMotorGear;
+		TileEntity neighbour = getMountInventory();
+		IItemHandler handler = neighbour==null?null: neighbour.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, transportDirection("mount").getOpposite());
+		if(handler!=null)
+			for(int slot = 0; slot < handler.getSlots(); slot++)
+				if(handler.getStackInSlot(slot).getItem() instanceof ISkycrateMount)
+				{
+					ItemStack extracted = handler.extractItem(slot, 1, false);
+					if(!extracted.isEmpty())
+						return extracted;
+				}
+		return ItemStack.EMPTY;
 	}
+
+	private boolean returnMount()
+	{
+		BlockPos mountPos = getPOIPos("mount").offset(transportDirection("mount"));
+		if(!world.isBlockLoaded(mountPos))
+			return false;
+		ItemStack remainder = Utils.insertStackIntoInventory(getMountInventory(), mount, transportDirection("mount").getOpposite());
+		if(!remainder.isEmpty())
+			Utils.dropStackAtPos(world, mountPos, remainder, transportDirection("mount"));
+		mount = ItemStack.EMPTY;
+		return true;
+	}
+
+	private TileEntity getMountInventory()
+	{
+		BlockPos mountPos = getPOIPos("mount").offset(transportDirection("mount"));
+		return world.isBlockLoaded(mountPos)?world.getTileEntity(mountPos): null;
+	}
+
+	//--- Animation ---//
+
+	public int getAnimationLength()
+	{
+		switch(animation)
+		{
+			case 2:
+				return SkyCartStation.minecartInTime;
+			case 3:
+				return SkyCartStation.minecartOutTime;
+			case 4:
+				return SkyCrateStation.inputTime;
+			case 5:
+				return SkyCrateStation.outputTime;
+			default:
+				return 0;
+		}
+	}
+
+	public float getAnimationSpeed()
+	{
+		return rotary.getWorkRate()*IIRotaryUtils.getGearEfficiency(inventory, 0, GEAR_SLOTS);
+	}
+
+	public float getAnimationProgress(float partialTicks)
+	{
+		int duration = getAnimationLength();
+		return duration > 0?MathHelper.clamp((progress+partialTicks*getAnimationSpeed())/duration, 0, 1): 0;
+	}
+
+	private void setAnimation(int next)
+	{
+		animation = next;
+		progress = 0;
+		syncTransportState(true);
+	}
+
+	//--- Capabilities ---//
 
 	@Override
 	public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing side)
 	{
 		TileEntitySkyCartStation master = master();
 		if(master!=null&&master.isValid()&&master.formed&&isPOI(MultiblockPOI.ROTARY_INPUT)
-				&&capability==CapabilityRotaryEnergy.ROTARY_ENERGY&&side==transportDirection("rotary"))
+				&&capability==CapabilityRotaryEnergy.ROTARY_ENERGY&&side!=null&&side==getDirection("rotary"))
 			return true;
 		return super.hasCapability(capability, side);
 	}
@@ -425,10 +515,50 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 	{
 		TileEntitySkyCartStation master = master();
 		if(master!=null&&master.isValid()&&master.formed&&isPOI(MultiblockPOI.ROTARY_INPUT)
-				&&capability==CapabilityRotaryEnergy.ROTARY_ENERGY&&side==transportDirection("rotary"))
-			return (T)master.rotation;
+				&&capability==CapabilityRotaryEnergy.ROTARY_ENERGY&&side!=null&&side==getDirection("rotary"))
+			return (T)master.rotary.getStorage();
 		return super.getCapability(capability, side);
 	}
+
+	//--- Rotary Limits ---//
+
+	private RotaryLimits getConfiguredRotaryLimits()
+	{
+		return new RotaryLimits(SkyCrateStation.speedMin, SkyCrateStation.speedEfficient, SkyCrateStation.speedBreaking,
+				SkyCrateStation.torqueMin, SkyCrateStation.torqueEfficient, SkyCrateStation.torqueBreaking);
+	}
+
+	//--- Inventory ---//
+
+	@Nonnull
+	@Override
+	public NonNullList<ItemStack> getInventory()
+	{
+		TileEntitySkyCartStation master = master();
+		return master!=null&&master.isValid()&&master.inventory!=null?master.inventory: NonNullList.create();
+	}
+
+	@Override
+	public boolean isStackValid(int slot, ItemStack stack)
+	{
+		return slot >= 0&&slot < GEAR_SLOTS&&stack.getItem() instanceof IMotorGear;
+	}
+
+	@Override
+	public int getSlotLimit(int slot)
+	{
+		return 1;
+	}
+
+	@Override
+	public void doGraphicalUpdates(int slot)
+	{
+		TileEntitySkyCartStation master = master();
+		if(master!=null&&master.isValid()&&!world.isRemote)
+			master.syncTransportState(true);
+	}
+
+	//--- IPlayerInteraction ---//
 
 	@Override
 	public boolean interact(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, @Nonnull EnumHand hand, @Nonnull ItemStack heldItem, float hitX, float hitY, float hitZ)
@@ -462,133 +592,7 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 		return false;
 	}
 
-	public int getAnimationLength()
-	{
-		switch(animation)
-		{
-			case 2:
-				return SkyCartStation.minecartInTime;
-			case 3:
-				return SkyCartStation.minecartOutTime;
-			case 4:
-				return SkyCrateStation.inputTime;
-			case 5:
-				return SkyCrateStation.outputTime;
-			default:
-				return 0;
-		}
-	}
-
-	@Override
-	public boolean onSkycrateMeeting(EntitySkyCrate skycrate)
-	{
-		TileEntitySkyCartStation master = master();
-		if(world==null||world.isRemote||master==null||!master.isValid()||!master.formed)
-			return false;
-		if(!master.crate.isEmpty()||!master.mount.isEmpty()||master.animation==4||master.animation==5)
-			return true;
-		master.crate = skycrate.crate.copy();
-		master.mount = skycrate.mount.copy();
-		master.syncTransportState(true);
-		skycrate.crate = skycrate.mount = ItemStack.EMPTY;
-		skycrate.setDead();
-		return false;
-	}
-
-	@Nonnull
-	@Override
-	public NonNullList<ItemStack> getInventory()
-	{
-		TileEntitySkyCartStation master = master();
-		return master!=null&&master.isValid()&&master.inventory!=null?master.inventory: NonNullList.create();
-	}
-
-	@Override
-	public int getSlotLimit(int slot)
-	{
-		return 1;
-	}
-
-	@Override
-	public void doGraphicalUpdates(int slot)
-	{
-		TileEntitySkyCartStation master = master();
-		if(master!=null&&master.isValid()&&!world.isRemote)
-			master.syncTransportState(true);
-	}
-
-	void syncTransportState(boolean payloadChanged)
-	{
-		markDirty();
-		updateTileForEvent(payloadChanged?SyncEvents.TILE_CUSTOM2: SyncEvents.TILE_CUSTOM1);
-		lastSyncedSpeed = rotation.getRotationSpeed();
-		lastSyncedTorque = rotation.getTorque();
-	}
-
-	@Nonnull
-	private EnumFacing transportDirection(String name)
-	{
-		return java.util.Objects.requireNonNull(getDirection(name));
-	}
-
-	private boolean handleRotation()
-	{
-		EnumFacing inputSide = transportDirection("rotary");
-		BlockPos inputPos = getPOIPos(MultiblockPOI.ROTARY_INPUT).offset(inputSide);
-		TileEntity neighbour = world.isBlockLoaded(inputPos)?world.getTileEntity(inputPos): null;
-		IRotaryEnergy input = neighbour==null?null: neighbour.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, inputSide.getOpposite());
-		if(input!=null&&input.getSide(inputSide.getOpposite()).canOutput())
-			rotation.handleRotation(input, inputSide.getOpposite());
-		else
-			rotation.grow(0, 0, 0.98f);
-		return !IIRotaryUtils.destroyIfOverloaded(this, rotation, SkyCrateStation.speedBreaking, SkyCrateStation.torqueBreaking);
-	}
-
-	public float getAnimationSpeed()
-	{
-		return IIRotaryUtils.getEffectiveEnergy(rotation, SkyCrateStation.speedMin, SkyCrateStation.speedEfficient,
-				SkyCrateStation.torqueMin, SkyCrateStation.torqueEfficient)*IIRotaryUtils.getGearEfficiency(inventory, 0, GEAR_SLOTS);
-	}
-
-	public float getAnimationProgress(float partialTicks)
-	{
-		int duration = getAnimationLength();
-		return duration > 0?MathHelper.clamp((progress+partialTicks*getAnimationSpeed())/duration, 0, 1): 0;
-	}
-
-	private void setAnimation(int next)
-	{
-		animation = next;
-		progress = 0;
-		syncTransportState(true);
-	}
-
-	private boolean shouldEject()
-	{
-		EnumFacing side = transportDirection("redstone");
-		return world.getRedstonePower(getPOIPos(MultiblockPOI.REDSTONE_INPUT).offset(side), side.getOpposite()) > 0;
-	}
-
-	private TileEntity getMountInventory()
-	{
-		BlockPos mountPos = getPOIPos("mount").offset(transportDirection("mount"));
-		return world.isBlockLoaded(mountPos)?world.getTileEntity(mountPos): null;
-	}
-
-	private ItemStack extractMount()
-	{
-		TileEntity neighbour = getMountInventory();
-		IItemHandler handler = neighbour==null?null: neighbour.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, transportDirection("mount").getOpposite());
-		if(handler!=null)
-			for(int slot = 0; slot < handler.getSlots(); slot++)
-				if(handler.getStackInSlot(slot).getItem() instanceof ISkycrateMount)
-				{
-					ItemStack extracted = handler.extractItem(slot, 1, false);
-					if(!extracted.isEmpty())
-						return extracted;
-				}
-		return ItemStack.EMPTY;
-	}
+	//--- Cable Connections ---//
 
 	@Override
 	protected boolean isMatchingCable(WireType cableType)
@@ -631,11 +635,21 @@ public class TileEntitySkyCartStation extends TileEntityMultiblockIIConnectable<
 		return ImmutableSet.of(getPos(), getPos().offset(facing.getOpposite()));
 	}
 
+	//--- NBT ---//
+
+	void syncTransportState(boolean payloadChanged)
+	{
+		markDirty();
+		updateTileForEvent(payloadChanged?SyncEvents.TILE_CUSTOM2: SyncEvents.TILE_CUSTOM1);
+	}
+
 	@Override
 	public void receiveMessageFromClient(NBTTagCompound message)
 	{
 		//Transport state is controlled by the server.
 	}
+
+	//--- IGuiTile ---//
 
 	@Override
 	public boolean canOpenGui()

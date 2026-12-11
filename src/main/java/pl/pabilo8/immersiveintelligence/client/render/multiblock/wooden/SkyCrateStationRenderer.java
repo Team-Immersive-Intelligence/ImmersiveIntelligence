@@ -24,7 +24,6 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
-import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
 import pl.pabilo8.immersiveintelligence.api.utils.tools.ISkycrateMount;
 import pl.pabilo8.immersiveintelligence.client.model.multiblock.wooden.ModelSkyCrateStation;
 import pl.pabilo8.immersiveintelligence.client.render.IReloadableModelContainer;
@@ -60,13 +59,15 @@ public class SkyCrateStationRenderer extends TileEntitySpecialRenderer<TileEntit
 		modelBanner.bannerTop.isHidden = true;
 	}
 
+	//--- Rendering ---//
+
 	@Override
 	public void render(TileEntitySkyCrateStation te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
 		if(te!=null&&!te.isDummy())
 		{
 			NonNullList<ItemStack> inventory = te.hasWorld()?te.getInventory(): te.inventory;
-			if(inventory==null||inventory.size() < 6||te.rotation==null)
+			if(inventory==null||inventory.size() < 6||te.rotary==null)
 				return;
 			if(model==null||modelFlipped==null)
 				reloadModels();
@@ -91,7 +92,7 @@ public class SkyCrateStationRenderer extends TileEntitySpecialRenderer<TileEntit
 
 			if(te.hasWorld())
 			{
-				motorTick = (te.getWorld().getTotalWorldTime()%IIRotaryUtils.getMaxWorldRotationTicks()+partialTicks)/IIRotaryUtils.getMaxWorldRotationTicks();
+				motorTick = (te.getWorld().getTotalWorldTime()%1200+partialTicks)/1200f;
 				progress = te.getAnimationProgress(partialTicks);
 				crateItem = inventory.get(3);
 				mountItem = inventory.get(4);
@@ -102,7 +103,7 @@ public class SkyCrateStationRenderer extends TileEntitySpecialRenderer<TileEntit
 			double animProgress = 0;
 			boolean convInWork = false, convOutWork = false;
 
-			rpm_gears = te.rotation.getRotationSpeed();
+			rpm_gears = te.rotary.getStorage().getRotationSpeed();
 
 			ModelSkyCrateStation modelCurrent = te.mirrored?modelFlipped: model;
 			modelCurrent.getBlockRotation(te.facing, te.mirrored);
@@ -448,6 +449,8 @@ public class SkyCrateStationRenderer extends TileEntitySpecialRenderer<TileEntit
 		GlStateManager.popMatrix();
 		ClientUtils.bindTexture(texture);
 	}
+
+	//--- Models ---//
 
 	@Override
 	public void reloadModels()

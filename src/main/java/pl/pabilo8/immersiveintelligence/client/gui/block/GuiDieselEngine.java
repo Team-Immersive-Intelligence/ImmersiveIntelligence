@@ -6,6 +6,7 @@ import pl.pabilo8.immersiveintelligence.client.gui.deco.component.button.DecoSli
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoBarGroup;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoFluidTank;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.*;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.DieselEngine;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntityDieselEngine;
 import pl.pabilo8.immersiveintelligence.common.gui.ContainerDieselEngine;
@@ -16,8 +17,6 @@ import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import java.util.Locale;
 
 /**
- * Shows Diesel Engine power and its torque-to-speed control.
- *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @since 15.10.2026
  */
@@ -32,10 +31,12 @@ public class GuiDieselEngine extends DecoTileGui<TileEntityDieselEngine, Contain
 		super(player, tile, IIGUI.DIESEL_ENGINE);
 	}
 
+	//--- Setup ---//
+
 	@Override
 	public void onInit()
 	{
-		this.torqueSpeedRatio = tile.getTorqueSpeedRatio();
+		this.torqueSpeedRatio = tile.torqueSpeedRatio;
 		syncAnimatedParts(tile.maintenanceHatch, true);
 
 		//Background
@@ -56,24 +57,25 @@ public class GuiDieselEngine extends DecoTileGui<TileEntityDieselEngine, Contain
 						.withColorMarker(IIReference.COLOR_ENGINEERS_BLUE),
 				new DecoBarGroup(156, 0)
 						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_TORQUE_OUTPUT.apply(tile.rotation))
-								.withLimits(0, 128, () -> (int)(tile.rotation.getTorque()*torqueSpeedRatio)))
+								.withLimits(0, 128, () -> (int)tile.rotation.getOutputTorque()))
 						.withBar(b -> b.withTemplate(DecoTemplates.BAR_MECH_SPEED_OUTPUT.apply(tile.rotation))
-								.withLimits(0, 720, () -> (int)(tile.rotation.getRotationSpeed()/torqueSpeedRatio))),
-
+								.withLimits(0, 720, () -> (int)tile.rotation.getOutputRotationSpeed())),
 
 				//Gear ratio slider
-				new DecoSlider(32, 30)
+				new DecoSlider(32, 48)
 						.withSize(112, 12)
-						.withRange(0, 1)
-						.withValue((float)(Math.log(torqueSpeedRatio)/Math.log(4)+1)*0.5f)
-						.withTranslatedTooltip(IIReference.GUI_LABEL_KEY+"diesel_engine.ratio.tooltip")
-						.withOnValueChanged(value -> torqueSpeedRatio = (float)Math.pow(4, value*2-1))
+						.withRange(DieselEngine.minRatio, Math.max(DieselEngine.minRatio, DieselEngine.maxRatio))
+						.withValue(torqueSpeedRatio)
+						.withOnValueChanged(value -> {
+							torqueSpeedRatio = value;
+							tile.sendNBTMessageServer(onSaveTileData().unwrap());
+						})
 		);
 		//Gear ratio label
-		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 48)
+		addLabel(IIReference.INFO_KEY+"gear_ratio_short", this::getRatio, 24, 30)
 				.withTranslatedTooltipListener(IIReference.INFO_KEY+"gear_ratio", this::getRatio)
 				.withSize(128, 11)
-				.withTextColor(IIReference.COLOR_GUI_BRASS)
+				.withTextColor(DecoColors.TEXT_BRASS)
 				.withAlign(DecoAlignment.CENTER);
 	}
 

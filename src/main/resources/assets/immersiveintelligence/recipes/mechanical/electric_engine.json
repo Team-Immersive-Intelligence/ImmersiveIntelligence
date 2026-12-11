@@ -1,0 +1,30 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    " c ",
+    "rmr",
+    "ppp"
+  ],
+  "key": {
+    "c": {
+      "item": "immersiveengineering:metal_decoration0",
+      "data": 0
+    },
+    "r": {
+      "type": "forge:ore_dict",
+      "ore": "stickIron"
+    },
+    "m": {
+      "item": "immersiveintelligence:material",
+      "data": 13
+    },
+    "p": {
+      "type": "forge:ore_dict",
+      "ore": "plateSteel"
+    }
+  },
+  "result": {
+    "item": "immersiveintelligence:mechanical_device",
+    "data": 2
+  }
+}

@@ -2,6 +2,7 @@ package pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity;
 
 import blusunrize.immersiveengineering.api.energy.wires.WireType;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -14,8 +15,10 @@ public class TileEntityWheelSteel extends TileEntityWheelBase
 	@Override
 	public boolean acceptsWireType(WireType category)
 	{
-		return (IIRotaryUtils.BELT_CATEGORY.equals(category.getCategory())||
-				IIRotaryUtils.TRACK_CATEGORY.equals(category.getCategory()));
+		if(!(category instanceof MotorBeltType))
+			return false;
+		String beltCategory = ((MotorBeltType)category).getBeltCategory();
+		return IIRotaryUtils.BELT_CATEGORY.equals(beltCategory)||IIRotaryUtils.TRACK_CATEGORY.equals(beltCategory);
 	}
 
 	@Override

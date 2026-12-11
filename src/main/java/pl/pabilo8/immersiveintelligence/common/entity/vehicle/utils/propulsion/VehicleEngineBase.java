@@ -4,8 +4,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.common.util.INBTSerializable;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityVehicleBase;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.utils.part.IVehicleComponent;
 import pl.pabilo8.immersiveintelligence.common.util.entity.SyncedDurability;
@@ -35,6 +35,16 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 		this.vehicle = vehicle;
 	}
 
+	//--- Handling ---//
+
+	public void onUpdate()
+	{
+		if(!active)
+			acceleration = 0;
+		activeTicks = MathHelper.clamp(activeTicks+(nextState?1: -1), 0, activationTicks);
+		active = activeTicks==activationTicks;
+	}
+
 	public boolean start()
 	{
 		if(active)
@@ -54,33 +64,11 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 		return active?stop(): start();
 	}
 
-	public float getStartingProgress(float partialTicks)
-	{
-		return MathHelper.clamp((activeTicks+(nextState?partialTicks: -partialTicks))/activationTicks, 0f, 1f);
-	}
-
 	protected abstract boolean canBeStarted();
 
 	protected boolean canBeStopped()
 	{
 		return true;
-	}
-
-	public void onUpdate()
-	{
-		if(!active)
-			acceleration = 0;
-		activeTicks = MathHelper.clamp(activeTicks+(nextState?1: -1), 0, activationTicks);
-		active = activeTicks==activationTicks;
-	}
-
-	//--- Setters ---//
-
-	@SuppressWarnings("unchecked")
-	public T withDurability(@Nullable SyncedDurability durability)
-	{
-		this.durability = durability;
-		return (T)this;
 	}
 
 	public void accelerate(boolean accelerate)
@@ -100,6 +88,11 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 		return nextState&&!active;
 	}
 
+	public float getStartingProgress(float partialTicks)
+	{
+		return MathHelper.clamp((activeTicks+(nextState?partialTicks: -partialTicks))/activationTicks, 0f, 1f);
+	}
+
 	public int getAnimationTicks()
 	{
 		return animationTicks;
@@ -109,6 +102,8 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 	{
 		return acceleration;
 	}
+
+	//--- IRotaryEnergy ---//
 
 	@Override
 	public float getTorque()
@@ -142,6 +137,13 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 
 	//--- IVehicleComponent ---//
 
+	@SuppressWarnings("unchecked")
+	public T withDurability(@Nullable SyncedDurability durability)
+	{
+		this.durability = durability;
+		return (T)this;
+	}
+
 	@Nullable
 	@Override
 	public SyncedDurability getDurability()
@@ -149,7 +151,7 @@ public abstract class VehicleEngineBase<T extends VehicleEngineBase<T, V>, V ext
 		return durability;
 	}
 
-	//--- INBTSerializable ---//
+	//--- NBT ---//
 
 	@Override
 	public NBTTagCompound serializeNBT()

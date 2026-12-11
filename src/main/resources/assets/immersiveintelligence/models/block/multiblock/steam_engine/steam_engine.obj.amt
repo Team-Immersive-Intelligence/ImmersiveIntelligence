@@ -1,0 +1,55 @@
+{
+  "origins": {
+    "pistol_level2": [
+      35,
+      40,
+      -8.625
+    ],
+    "pistol2": [
+      30.4,
+      40,
+      -4
+    ],
+    "pistol_level1": [
+      26.4,
+      40,
+      -5.625
+    ],
+    "pistol1": [
+      26.4,
+      40,
+      -1
+    ],
+    "wheel": [
+      8,
+      40,
+      8
+    ],
+    "crankshaft2": [
+      15,
+      39.8866,
+      -9.0376
+    ],
+    "crankshaft1": [
+      8,
+      47.5,
+      7
+    ],
+    "steam_spawn2": [
+      38.5,
+      40,
+      -8.75
+    ],
+    "steam_spawn1": [
+      37,
+      40,
+      7.25
+    ]
+  },
+  "hierarchy": {
+    "pistol2": "pistol_level2",
+    "pistol1": "pistol_level1",
+    "crankshaft2": "wheel",
+    "crankshaft1": "wheel"
+  }
+}

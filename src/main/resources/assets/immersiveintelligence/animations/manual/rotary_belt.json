@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "drive_wheel": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 1080]
+        }
+      ]
+    },
+    "driven_wheel": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 1080]
+        }
+      ]
+    },
+    "belt": {
+      "property": [
+        {
+          "time": 0,
+          "property": 0
+        },
+        {
+          "time": 1,
+          "property": 1
+        }
+      ]
+    }
+  }
+}

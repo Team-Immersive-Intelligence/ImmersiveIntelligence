@@ -36,7 +36,7 @@ import java.util.List;
  */
 public class IIManualScenario extends IIManualObject
 {
-	//--- Setup ---//
+	//--- Scene Data ---//
 	private int maxAnimationTime;
 	private long animationStart;
 	private float displayScale, displayOffsetY;
@@ -44,11 +44,14 @@ public class IIManualScenario extends IIManualObject
 	private AMTModel objects, overlay;
 	private IIAnimationCompiledMap animation;
 	private HoverBox[] hovers;
+	private boolean displayBase = true;
 
 	public IIManualScenario(ManualObjectInfo info, EasyNBT nbt)
 	{
 		super(info, nbt);
 	}
+
+	//--- Scene Setup ---//
 
 	@Override
 	public void postInit(IIManualPage page)
@@ -76,6 +79,7 @@ public class IIManualScenario extends IIManualObject
 				IIAnimationCompiledMap.create(scene, new ResourceLocation(dataSource.getString("animation"))): null;
 		this.maxAnimationTime = dataSource.getInt("duration");
 		this.animationStart = Minecraft.getSystemTime();
+		this.displayBase = !dataSource.hasKey("display_base")||dataSource.getBoolean("display_base");
 
 		ww = width/2f;
 		hh = height/2f;
@@ -96,7 +100,7 @@ public class IIManualScenario extends IIManualObject
 		nbt.streamList(NBTTagString.class, "models").map(NBTTagString::getString).forEach(models::add);
 		for(String model : models)
 		{
-			//Embedded models keep their own coordinate system and use scene properties on the parent.
+			//Apply scene transforms to the parent
 			AMTModel embedded = new AMTModel(DefaultVertexFormats.BLOCK, new ResourceLocation(model),
 					new AMTModelHeader(), null);
 			int index = children.size();
@@ -114,7 +118,7 @@ public class IIManualScenario extends IIManualObject
 		return 64;
 	}
 
-	//--- Rendering, Reaction ---//
+	//--- Rendering ---//
 
 	@Override
 	public void drawButton(Minecraft mc, int mx, int my, float partialTicks)
@@ -136,10 +140,10 @@ public class IIManualScenario extends IIManualObject
 
 		GlStateManager.pushMatrix();
 		GlStateManager.enableDepth();
-		//center at the image's middle
+		//Centre the scene
 		GlStateManager.translate(x+ww, y+hh+displayOffsetY, 100);
 
-		//rotation for the base plane
+		//Tilt the base plane
 		GlStateManager.rotate(-35, 0, 0, 1);
 		GlStateManager.rotate(55, 0, 1, 0);
 		GlStateManager.rotate(55, 1, 0, 0);
@@ -148,9 +152,9 @@ public class IIManualScenario extends IIManualObject
 		GlStateManager.enableRescaleNormal();
 		RenderHelper.enableStandardItemLighting();
 
-		//draw the base plane
-		//yes, height * height, it should be a square
-		ClientUtils.drawColouredRect(0, 0, height, height, 0x2c000000);
+		//Draw the base plane
+		if(this.displayBase)
+			ClientUtils.drawColouredRect(0, 0, height, height, 0x2c000000);
 		GlStateManager.translate(hh, hh, 0);
 		GlStateManager.rotate(-90, 1, 0, 0);
 		GlStateManager.rotate(90, 0, 1, 0);
@@ -159,11 +163,11 @@ public class IIManualScenario extends IIManualObject
 		GlStateManager.enableBlend();
 		GlStateManager.enableAlpha();
 
-		//apply scale
+		//Scale the scene
 		GlStateManager.scale(displayScale, -displayScale, displayScale);
 		GlStateManager.translate(-0.5, 0, -0.5);
 
-		//draw the scene
+		//Draw the models
 		this.objects.render(tes, buf);
 
 		RenderHelper.disableStandardItemLighting();
@@ -182,6 +186,8 @@ public class IIManualScenario extends IIManualObject
 
 		GlStateManager.color(1f, 1f, 1f, 1f);
 	}
+
+	//--- Interaction ---//
 
 	@Override
 	public void mouseDragged(int x, int y, int clickX, int clickY, int mx, int my, int lastX, int lastY, int button)

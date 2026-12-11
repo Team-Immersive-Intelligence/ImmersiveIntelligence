@@ -6,7 +6,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
-import pl.pabilo8.immersiveintelligence.api.rotary.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
 import pl.pabilo8.immersiveintelligence.common.item.mechanical.ItemIIMotorBelt.MotorBelt;
@@ -26,6 +26,8 @@ public class IIMotorBeltType extends MotorBeltType
 	{
 		this.type = type;
 	}
+
+	//--- Belt Properties ---//
 
 	@Override
 	public String getBeltCategory()
@@ -57,6 +59,26 @@ public class IIMotorBeltType extends MotorBeltType
 		return type.torqueLoss;
 	}
 
+	@Override
+	public int getWidth()
+	{
+		return type.width;
+	}
+
+	@Override
+	public ItemStack getBrokenDrop()
+	{
+		return type.dropItem.getExampleStack();
+	}
+
+	@Override
+	public ItemStack getWireCoil()
+	{
+		return new ItemStack(IIContent.itemMotorBelt, 1, type.ordinal());
+	}
+
+	//--- Models and Sounds ---//
+
 	@SideOnly(Side.CLIENT)
 	@Override
 	public ResourceLocation getModelPath()
@@ -76,23 +98,5 @@ public class IIMotorBeltType extends MotorBeltType
 	public MultiSound getLoopSound()
 	{
 		return getBeltCategory().equals(IIRotaryUtils.BELT_CATEGORY)?IISounds.motorBeltLoop: IISounds.trackLoop;
-	}
-
-	@Override
-	public ItemStack getBrokenDrop()
-	{
-		return type.dropItem.getExampleStack();
-	}
-
-	@Override
-	public int getWidth()
-	{
-		return type.width;
-	}
-
-	@Override
-	public ItemStack getWireCoil()
-	{
-		return new ItemStack(IIContent.itemMotorBelt, 1, type.ordinal());
 	}
 }

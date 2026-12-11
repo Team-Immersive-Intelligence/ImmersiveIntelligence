@@ -1,0 +1,25 @@
+{
+  "type": "ParticleVanilla",
+  "textures": [
+    "immersiveintelligence:particle/smoke/paaa0",
+    "immersiveintelligence:particle/smoke/paaa1"
+  ],
+  "max_lifetime": 7,
+  "draw_stage": "custom_smoke_noise_shader",
+  "aabb": 0.27,
+  "color": "DFEDF2",
+  "programs": [
+    "smoke_transition",
+    "lifetime_retexture"
+  ],
+  "size": 0.55,
+  "scheduled": [
+    {
+      "time": 5,
+      "generator": "same",
+      "distance": 0.0,
+      "amount": 1,
+      "type": "smoke/exhaust/steam_engine_post"
+    }
+  ]
+}

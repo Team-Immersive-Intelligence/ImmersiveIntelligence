@@ -66,12 +66,12 @@ public class GuiVulcanizer extends DecoTileGui<TileEntityVulcanizer, ContainerVu
 						.withBackgroundTexture(DecoSprite.atlasSprite(DecoTextures.SLOT_IE, 32, true))
 						.withStack(ItemStack.EMPTY)
 						.withProgressBar(partialTicks -> tile.getProductionProgress(tile.processQueue.isEmpty()?null: tile.processQueue.get(0), partialTicks),
-								IIReference.COLOR_GUI_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE),
+								DecoColors.TEXT_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE),
 				produced2 = new DecoItemStackDisplay(112, 24)
 						.withBackgroundTexture(DecoSprite.atlasSprite(DecoTextures.SLOT_IE, 32, true))
 						.withStack(ItemStack.EMPTY)
 						.withProgressBar(partialTicks -> tile.getProductionProgress(tile.processQueue.size() < 2?null: tile.processQueue.get(1), partialTicks),
-								IIReference.COLOR_GUI_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE)
+								DecoColors.TEXT_BRASS, IIReference.COLOR_IMMERSIVE_ORANGE)
 		);
 	}
 

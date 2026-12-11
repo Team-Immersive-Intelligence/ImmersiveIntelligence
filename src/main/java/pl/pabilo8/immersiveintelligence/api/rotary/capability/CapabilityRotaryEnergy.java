@@ -1,4 +1,4 @@
-package pl.pabilo8.immersiveintelligence.api.rotary;
+package pl.pabilo8.immersiveintelligence.api.rotary.capability;
 
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -7,6 +7,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.Capability.IStorage;
 import net.minecraftforge.common.capabilities.CapabilityInject;
 import net.minecraftforge.common.capabilities.CapabilityManager;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -16,6 +17,8 @@ public class CapabilityRotaryEnergy
 {
 	@CapabilityInject(IRotaryEnergy.class)
 	public static Capability<IRotaryEnergy> ROTARY_ENERGY = null;
+
+	//--- Registration ---//
 
 	public static void register()
 	{
@@ -35,8 +38,11 @@ public class CapabilityRotaryEnergy
 					{
 						if(!(instance instanceof RotaryStorage))
 							throw new IllegalArgumentException("Can not deserialize to an INSTANCE that isn't the default implementation");
-						((RotaryStorage)instance).speed = ((NBTTagCompound)nbt).getFloat("rpm");
-						((RotaryStorage)instance).torque = ((NBTTagCompound)nbt).getFloat("torque");
+						if(nbt instanceof NBTTagCompound)
+						{
+							NBTTagCompound tag = (NBTTagCompound)nbt;
+							RotaryPower.of(tag.getFloat("rpm"), tag.getFloat("torque")).applyTo(instance);
+						}
 					}
 				},
 				RotaryStorage::new);

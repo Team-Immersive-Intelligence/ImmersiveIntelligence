@@ -1,0 +1,91 @@
+{
+  "origins": {
+    "drive_wheel": [8, 8, 0],
+    "driven_wheel": [8, 8, 0]
+  },
+  "types": {
+    "drive_base": "model",
+    "driven_base": "model",
+    "drive_wheel": "model",
+    "driven_wheel": "model",
+    "belt": "chain"
+  },
+  "properties": {
+    "drive_base": {
+      "position": [1.375, 0.0, 0.0],
+      "model": "immersiveintelligence:models/block/metal_device/wheel/iron_wheel_base.obj"
+    },
+    "driven_base": {
+      "position": [-1.375, 0.0, 0.0],
+      "model": "immersiveintelligence:models/block/metal_device/wheel/iron_wheel_base.obj"
+    },
+    "drive_wheel": {
+      "position": [1.375, 0.0, 0.0],
+      "model": "immersiveintelligence:models/block/metal_device/wheel/iron_wheel.obj.ie"
+    },
+    "driven_wheel": {
+      "position": [-1.375, 0.0, 0.0],
+      "model": "immersiveintelligence:models/block/metal_device/wheel/iron_wheel.obj.ie"
+    },
+    "belt": {
+      "segment_model": "immersiveintelligence:models/block/motor_belt/motor_belt_cloth.obj",
+      "nodes": [
+        {
+          "x": -29,
+          "y": 0,
+          "angle": 90
+        },
+        {
+          "x": -26.95,
+          "y": -4.95,
+          "angle": 135
+        },
+        {
+          "x": -22,
+          "y": -7,
+          "angle": 180
+        },
+        {
+          "x": 22,
+          "y": -7,
+          "angle": 180
+        },
+        {
+          "x": 26.95,
+          "y": -4.95,
+          "angle": 225
+        },
+        {
+          "x": 29,
+          "y": 0,
+          "angle": 270
+        },
+        {
+          "x": 26.95,
+          "y": 4.95,
+          "angle": 315
+        },
+        {
+          "x": 22,
+          "y": 7,
+          "angle": 360
+        },
+        {
+          "x": -22,
+          "y": 7,
+          "angle": 360
+        },
+        {
+          "x": -26.95,
+          "y": 4.95,
+          "angle": 405
+        },
+        {
+          "x": -29,
+          "y": 0,
+          "angle": 450
+        }
+      ]
+    }
+  }
+}

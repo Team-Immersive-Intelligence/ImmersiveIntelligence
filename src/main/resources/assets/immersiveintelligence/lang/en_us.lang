@@ -760,6 +760,7 @@ tile.immersiveintelligence.metal_device1.co2_filter.name=Carbon Dioxide Filter
 tile.immersiveintelligence.gearbox.wooden_gearbox.name=Wooden Gearbox
 tile.immersiveintelligence.mechanical_device.wooden_transmission_box.name=Wooden Transmission Box
 tile.immersiveintelligence.mechanical_device.creative_transmission_box.name=Creative Transmission Box
+tile.immersiveintelligence.mechanical_device.electric_engine.name=Electric Engine
 tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pump
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
@@ -847,7 +848,7 @@ tile.immersiveintelligence.wooden_multiblock.skycart_station.name=SkyCart Statio
 tile.immersiveintelligence.wooden_multiblock.skycrate_post.name=SkyCrate Post
 tile.immersiveintelligence.wooden_multiblock.sawmill.name=Sawmill
 tile.immersiveintelligence.wooden_multiblock.diesel_engine.name=Diesel Engine
-ii.gui.diesel_engine.ratio.tooltip=Trade speed for torque. Changes apply when you close the controls.
+tile.immersiveintelligence.wooden_multiblock.steam_engine.name=Steam Engine
 tile.immersiveintelligence.metal_multiblock.data_input_machine.name=Data Input Machine
 tile.immersiveintelligence.metal_multiblock.arithmetic_logic_machine.name=Arithmetic-Logic Machine
 tile.immersiveintelligence.metal_multiblock.radio_station.name=Radio Station
@@ -4237,10 +4238,11 @@ ii.gui_tooltip.energy.input=Energy Consumed: %s IF/t
 ii.gui_tooltip.energy.required=Energy Required: %s IH/t
 ii.gui_tooltip.energy.output=Energy Output: %s IF/t
 
-ii.gui_tooltip.heat.stored=Heat %s/%s IH
-ii.gui_tooltip.heat.input=Heat Consumed: %s IH/t
-ii.gui_tooltip.heat.required=Heat Required: %s IH /t
-ii.gui_tooltip.heat.output=Heat Output: %s IH/t
+ii.gui_tooltip.heat.stored=Heat %s/%s K
+ii.gui_tooltip.temperature.stored=Temperature: %s K
+ii.gui_tooltip.heat.input=Heat Consumed: %s K
+ii.gui_tooltip.heat.required=Heat Required: %s K
+ii.gui_tooltip.heat.output=Heat Output: %s K
 
 ii.gui_tooltip.pressure.stored=Pressure: %s/%s IP
 ii.gui_tooltip.pressure.input=Pressure Intake: %s IP
@@ -4248,16 +4250,28 @@ ii.gui_tooltip.pressure.required=Pressure Required: %s IP /t
 ii.gui_tooltip.pressure.output=Pressure Output: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=Input: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=Input: Speed %s D/t | Torque %s IT. Output: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.stored=Torque: %s/%s IT
-ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
-ii.gui_tooltip.mech_torque.required=Torque Required: %s IT/t
-ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=Input: %s D/t | %s IT. Output: %s D/t | %s IT.
 
-ii.gui_tooltip.mech_speed.stored=Speed: %s/%s D/t
-ii.gui_tooltip.mech_speed.input=Speed Input: %s D/t
+ii.gui_tooltip.mech_torque.stored=Torque: %s IT
+ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
+ii.gui_tooltip.mech_torque.required=Torque Required: %s IT
+ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.effective_range=Effective Torque: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=Speed: %s D/t
+ii.gui_tooltip.mech_speed.input=Speed Input %s D/t
 ii.gui_tooltip.mech_speed.required=Speed Required: %s D/t
 ii.gui_tooltip.mech_speed.output=Speed Output: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=Effective Speed: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=Output: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=Input below the working minimum
+ii.gui_tooltip.rotary.overloaded=Overload. Reduce the input to prevent damage.
+ii.gui_tooltip.rotary.range=Effective range: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=Efficiency: %s%%
+ii.gui_tooltip.rotary.belt.overload=Belt overload. Reduce torque to prevent the belt from snapping.
+ii.gui_tooltip.rotary.belt.conflict=Belt stopped. Both ends are connected to outputs, or the drive loops back into itself.
+ii.gui_tooltip.rotary.belt.incompatible=This belt and wheel combination is incompatible. Replace the belt or wheels.
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s Intake: %s mB

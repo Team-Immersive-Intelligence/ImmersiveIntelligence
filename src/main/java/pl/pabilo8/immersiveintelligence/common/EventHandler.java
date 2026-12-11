@@ -31,6 +31,8 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBloc
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem;
 import net.minecraftforge.event.world.BlockEvent.BreakEvent;
+import net.minecraftforge.event.world.BlockEvent.NeighborNotifyEvent;
+import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent.Load;
 import net.minecraftforge.event.world.WorldEvent.Save;
 import net.minecraftforge.event.world.WorldEvent.Unload;
@@ -74,6 +76,7 @@ import pl.pabilo8.immersiveintelligence.common.network.messages.MessageIIRequest
 import pl.pabilo8.immersiveintelligence.common.util.IIExplosion;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.IIStringUtil;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.chunk.chunk.CapabilityChunkOwnership;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.chunk.chunk.ChunkOwnership;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemUtils;
@@ -104,7 +107,10 @@ public class EventHandler
 	{
 		IISaveData.setDirty();
 		if(!event.getWorld().isRemote)
+		{
 			RadiationHandler.INSTANCE.clearEmitterIndex(event.getWorld());
+			RotaryConnections.unload(event.getWorld());
+		}
 	}
 
 	@SubscribeEvent
@@ -249,6 +255,20 @@ public class EventHandler
 	}
 
 
+	@SubscribeEvent
+	public void onRotaryNeighbourChange(NeighborNotifyEvent event)
+	{
+		if(!event.getWorld().isRemote)
+			RotaryConnections.invalidate(event.getWorld(), event.getPos());
+	}
+
+	@SubscribeEvent
+	public void onRotaryChunkChange(ChunkEvent event)
+	{
+		if(!event.getWorld().isRemote)
+			RotaryConnections.invalidate(event.getWorld());
+	}
+
 	//--- Multiblocks ---//
 
 	@SubscribeEvent
@@ -256,7 +276,10 @@ public class EventHandler
 	{
 		pendingExplosions.removeIf(IIExplosion::explodeBlocks);
 		if(event.phase==Phase.END&&!event.world.isRemote)
+		{
 			RadiationHandler.INSTANCE.tick(event.world);
+			RotaryConnections.finishTick(event.world);
+		}
 	}
 
 	//--- Vehicle or Gun Mounts ---//

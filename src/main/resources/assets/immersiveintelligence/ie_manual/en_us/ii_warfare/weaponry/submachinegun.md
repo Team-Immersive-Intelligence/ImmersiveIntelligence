@@ -1,6 +1,6 @@
 # meta
 Submachinegun
-Sure, I believe ya!
+Tommy's toy
 # intro
 |[crafting]{source:"submachinegun"}|
 The Submachine gun, often referred to as the SMG, is an infantry weapon designed for close-to-medium range engagements. The SMG can be [modified](#2) to improve certain aspects of the gun.

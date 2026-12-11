@@ -47,7 +47,8 @@ public class IIPacketHandler
 		registerMessage(MessageGuiNBT.class, false, true);
 		registerMessage(MessageEntityNBTSync.class, true, true);
 		registerMessage(MessageFireworks.class, true, false);
-		registerMessage(MessageRotaryPowerSync.class, true, false);
+		// Reserve the removed rotary packet ID.
+		messageID++;
 		registerMessage(MessageBlockDamageSync.class, true, false);
 		registerMessage(MessageItemKeybind.class, true, true);
 		registerMessage(MessageExplosion.class, true, false);

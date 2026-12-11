@@ -68,6 +68,7 @@ public class TactileManager
 	private final Supplier<BlockPos> posSupplier;
 	private final Supplier<EnumFacing> facingSupplier;
 	private final Supplier<Boolean> mirroredSupplier;
+	private final boolean trackWithoutCollisions;
 
 	/**
 	 * Constructor from an AABB file
@@ -84,6 +85,7 @@ public class TactileManager
 		this.posSupplier = posSupplier;
 		this.facingSupplier = facingSupplier;
 		this.mirroredSupplier = mirroredSupplier;
+		this.trackWithoutCollisions = false;
 
 		//Initialize storage
 		entities = new ArrayList<>();
@@ -100,7 +102,17 @@ public class TactileManager
 	 */
 	public <T extends TileEntityMultiblockPart<T> & ITactileListener> TactileManager(MultiblockStuctureBase<T> multiblock, T listener)
 	{
+		this(multiblock, listener, false);
+	}
+
+	/**
+	 * Keeps animated part positions available when tactile collisions are disabled.
+	 */
+	public <T extends TileEntityMultiblockPart<T> & ITactileListener> TactileManager(MultiblockStuctureBase<T> multiblock, T listener,
+																					 boolean trackWithoutCollisions)
+	{
 		this.baseAabbLoc = multiblock.getAABBFileLocation();
+		this.trackWithoutCollisions = trackWithoutCollisions;
 		this.aabbLocations = new LinkedHashMap<>();
 		this.aabbLocations.put(CATEGORY_BASE, baseAabbLoc);
 		this.listener = listener;
@@ -149,7 +161,7 @@ public class TactileManager
 		//:(
 		if(worldSupplier.get().isRemote)
 			return false;
-		if(!Graphics.tactileAMT)
+		if(!Graphics.tactileAMT&&!trackWithoutCollisions)
 			return false;
 
 		List<SourceData> sources = new ArrayList<>();
@@ -193,8 +205,11 @@ public class TactileManager
 		//block first leaves clients colliding with stale boxes until the tracker sends a move.
 		entities.forEach(EntityAMTTactile::defaultizeAnimation);
 		applyAnimationPositions(true);
-		addedAll.forEach(getWorld()::spawnEntity);
-		synchronizeEntities();
+		if(Graphics.tactileAMT)
+		{
+			addedAll.forEach(getWorld()::spawnEntity);
+			synchronizeEntities();
+		}
 
 		return true;
 	}
@@ -565,7 +580,10 @@ public class TactileManager
 			entities.forEach(EntityAMTTactile::synchronize);
 	}
 
-	private void resetEntities()
+	/**
+	 * Removes this manager's entities and clears its animation state.
+	 */
+	public void resetEntities()
 	{
 		this.initialized = false;
 		this.entities.forEach(Entity::setDead);
