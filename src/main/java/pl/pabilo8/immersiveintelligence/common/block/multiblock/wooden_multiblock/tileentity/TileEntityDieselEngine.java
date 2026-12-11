@@ -4,10 +4,9 @@ import blusunrize.immersiveengineering.api.energy.DieselHandler;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IPlayerInteraction;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
@@ -21,12 +20,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
 import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
+import pl.pabilo8.immersiveintelligence.api.utils.IBooleanAnimatedPartsBlock;
 import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleRegistry;
 import pl.pabilo8.immersiveintelligence.client.util.carversound.ConditionCompoundSound;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.DieselEngine;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.multiblock.MultiblockDieselEngine;
+import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
+import pl.pabilo8.immersiveintelligence.common.network.messages.MessageBooleanAnimatedPartsSync;
+import pl.pabilo8.immersiveintelligence.common.util.IIMath;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.IIMultiblockInterfaces.IIIGuiMultiblockTile;
@@ -47,7 +50,7 @@ import javax.vecmath.Vector2f;
  * @updated 08.12.2026
  * @since 14.10.2026
  */
-public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntityDieselEngine> implements IPlayerInteraction, IIIGuiMultiblockTile
+public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntityDieselEngine> implements IPlayerInteraction, IIIGuiMultiblockTile, IBooleanAnimatedPartsBlock
 {
 	private static final IFluidTank[] NO_TANKS = new IFluidTank[0];
 
@@ -62,10 +65,8 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 	public WorkAnimationTimer workAnimator = new WorkAnimationTimer(6, 15);
 	@SyncNBT(events = SyncEvents.TILE_ENERGY_CHANGED)
 	public double fuelRemainder;
-	@SyncNBT(events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_CUSTOM2, SyncEvents.TILE_CLIENT_MESSAGE})
-	public float torqueSpeedRatio = 1;
-	@SyncNBT(time = 0, events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_CUSTOM2})
-	public float minimumRatio = 0.25f, maximumRatio = 4f;
+	@SyncNBT(events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_CUSTOM2})
+	public float torqueSpeedRatio = IIMath.clamp(1f, DieselEngine.minRatio, Math.max(DieselEngine.minRatio, DieselEngine.maxRatio));
 	@SideOnly(Side.CLIENT)
 	private ConditionCompoundSound<TileEntityDieselEngine> engineNoise;
 	@SyncNBT(events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_RECIPE_CHANGED, SyncEvents.TILE_ENERGY_CHANGED})
@@ -86,13 +87,13 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 		@Override
 		public float getOutputTorque()
 		{
-			return getTorque()*getTorqueSpeedRatio();
+			return getTorque()*torqueSpeedRatio;
 		}
 
 		@Override
 		public float getOutputRotationSpeed()
 		{
-			return getRotationSpeed()/getTorqueSpeedRatio();
+			return getRotationSpeed()/torqueSpeedRatio;
 		}
 
 		@Override
@@ -129,14 +130,6 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 		{
 			onClientUpdate();
 			return;
-		}
-
-		float minimum = getMinimumRatio(), maximum = getMaximumRatio();
-		if(minimumRatio!=minimum||maximumRatio!=maximum)
-		{
-			minimumRatio = minimum;
-			maximumRatio = maximum;
-			updateTileForEvent(SyncEvents.TILE_CUSTOM2);
 		}
 
 		//Handle active state
@@ -190,37 +183,6 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 			fuelTank.drain(consumed, true);
 		fuelRemainder = required-consumed;
 		return true;
-	}
-
-	//--- Rotary Ratio ---//
-
-	public float getMinimumRatio()
-	{
-		float value = hasWorld()&&world.isRemote?minimumRatio: DieselEngine.minRatio;
-		return Float.isFinite(value)&&value > 0?value: 0.25f;
-	}
-
-	public float getMaximumRatio()
-	{
-		float value = hasWorld()&&world.isRemote?maximumRatio: DieselEngine.maxRatio;
-		return Math.max(getMinimumRatio(), Float.isFinite(value)&&value > 0?value: 4f);
-	}
-
-	public float getTorqueSpeedRatio()
-	{
-		return MathHelper.clamp(Float.isFinite(torqueSpeedRatio)?torqueSpeedRatio: 1, getMinimumRatio(), getMaximumRatio());
-	}
-
-	public void setTorqueSpeedRatio(float ratio)
-	{
-		if(Float.isNaN(ratio)||Float.isInfinite(ratio))
-			return;
-		ratio = MathHelper.clamp(ratio, getMinimumRatio(), getMaximumRatio());
-		if(torqueSpeedRatio==ratio)
-			return;
-		torqueSpeedRatio = ratio;
-		if(hasWorld()&&!world.isRemote)
-			updateTileForEvent(SyncEvents.TILE_CUSTOM2);
 	}
 
 	//--- Capabilities ---//
@@ -289,23 +251,6 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 		return false;
 	}
 
-	//--- NBT ---//
-
-	@Override
-	public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
-	{
-		super.readCustomNBT(nbt, descPacket);
-		if(!isDummy())
-			torqueSpeedRatio = getTorqueSpeedRatio();
-	}
-
-	@Override
-	public void receiveMessageFromClient(NBTTagCompound message)
-	{
-		if(!isDummy()&&message.hasKey("torque_speed_ratio", 99))
-			setTorqueSpeedRatio(message.getFloat("torque_speed_ratio"));
-	}
-
 	//--- IGuiTile ---//
 
 	@Override
@@ -327,4 +272,21 @@ public class TileEntityDieselEngine extends TileEntityMultiblockIIBase<TileEntit
 			updateTileForEvent(SyncEvents.TILE_GUI_OPENED);
 	}
 
+	//--- IBooleanAnimatedPartsBlock ---//
+
+	@Override
+	public void onAnimationChangeClient(boolean state, int part)
+	{
+		this.maintenanceHatch.setState(state);
+	}
+
+	@Override
+	public void onAnimationChangeServer(boolean state, int part)
+	{
+		if(this.maintenanceHatch.setState(state))
+		{
+			world.playSound(null, getPos(), state?IISounds.metalLockerOpen: IISounds.metalLockerClose, SoundCategory.BLOCKS, 0.35F, 1f);
+			IIPacketHandler.sendToClient(this, new MessageBooleanAnimatedPartsSync(this.maintenanceHatch, this));
+		}
+	}
 }

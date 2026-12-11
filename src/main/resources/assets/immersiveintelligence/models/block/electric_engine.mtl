@@ -1,0 +1,6 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl electric_motor
+map_Kd immersiveintelligence:blocks/metal_device/electric_motor
+newmtl none
+Kd 1 1 1

@@ -6,12 +6,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.util.BlockRenderLayer;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice.IIBlockTypes_MechanicalDevice;
+import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityElectricEngine;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityTransmissionBox;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityTransmissionBoxCreative;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIITileProvider;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.EnumTileProvider;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.IIBlockProperties;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.IITileProviderEnum;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.TernaryValue;
 import pl.pabilo8.immersiveintelligence.common.util.block.ItemBlockIIBase;
 import pl.pabilo8.immersiveintelligence.common.util.item.IICategory;
 
@@ -38,6 +41,9 @@ public class BlockIIMechanicalDevice extends BlockIITileProvider<IIBlockTypes_Me
 		@EnumTileProvider(tile = TileEntityTransmissionBox.class)
 		WOODEN_TRANSMISSION_BOX,
 		@EnumTileProvider(tile = TileEntityTransmissionBoxCreative.class)
-		CREATIVE_TRANSMISSION_BOX
+		CREATIVE_TRANSMISSION_BOX,
+		@IIBlockProperties(fullCube = TernaryValue.FALSE)
+		@EnumTileProvider(tile = TileEntityElectricEngine.class)
+		ELECTRIC_ENGINE
 	}
 }

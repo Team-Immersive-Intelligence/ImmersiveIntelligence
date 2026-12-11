@@ -760,6 +760,7 @@ tile.immersiveintelligence.metal_device1.co2_filter.name=Carbon Dioxide Filter
 tile.immersiveintelligence.gearbox.wooden_gearbox.name=Wooden Gearbox
 tile.immersiveintelligence.mechanical_device.wooden_transmission_box.name=Wooden Transmission Box
 tile.immersiveintelligence.mechanical_device.creative_transmission_box.name=Creative Transmission Box
+tile.immersiveintelligence.mechanical_device.electric_engine.name=Electric Engine
 tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pump
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
@@ -848,7 +849,6 @@ tile.immersiveintelligence.wooden_multiblock.skycrate_post.name=SkyCrate Post
 tile.immersiveintelligence.wooden_multiblock.sawmill.name=Sawmill
 tile.immersiveintelligence.wooden_multiblock.diesel_engine.name=Diesel Engine
 tile.immersiveintelligence.wooden_multiblock.steam_engine.name=Steam Engine
-ii.gui.diesel_engine.ratio.tooltip=Trade speed for torque. Changes apply when you close the controls.
 tile.immersiveintelligence.metal_multiblock.data_input_machine.name=Data Input Machine
 tile.immersiveintelligence.metal_multiblock.arithmetic_logic_machine.name=Arithmetic-Logic Machine
 tile.immersiveintelligence.metal_multiblock.radio_station.name=Radio Station

@@ -1010,6 +1010,25 @@ public class IIConfigHandler
 				public static float gearboxUpgradeEfficiency = 2.5f;
 			}
 
+			public static class ElectricEngine
+			{
+				@Comment({"Maximum selectable input power (in IF per tick)."})
+				@RangeInt(min = 0)
+				public static int maxInputPower = 256;
+
+				@Comment({"How efficient is the conversion of electric energy to rotary power, 0.0 means a full loss, and 1.0 means no loss."})
+				@RangeDouble(min = 0.1, max = 1.0)
+				public static float efficiencyModifier = 1f;
+
+				@Comment({"Minimum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float minRatio = 0.25f;
+
+				@Comment({"Maximum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float maxRatio = 4f;
+			}
+
 			public static class DieselEngine
 			{
 				@Comment({"Fuel tank capacity in mB."})
@@ -1017,13 +1036,13 @@ public class IIConfigHandler
 				@RequiresMcRestart
 				public static int fuelCapacity = 12000;
 
-				@Comment({"Output torque in IT."})
+				@Comment({"Output torque in IT for the Diesel and Steam Engines."})
 				@RangeDouble(min = 0)
 				public static float producedTorque = 32;
 
 				@Comment({"Output speed in degrees per tick."})
 				@RangeDouble(min = 0)
-				public static float producedSpeed = 128;
+				public static float producedSpeed = 64;
 
 				@Comment({"Minimum torque to speed ratio."})
 				@RangeDouble(min = 0.0625)
@@ -1040,6 +1059,14 @@ public class IIConfigHandler
 				@RangeInt(min = 1)
 				@RequiresMcRestart
 				public static int waterCapacity = 24000;
+
+				@Comment({"Output torque in IT for the Steam Engine."})
+				@RangeDouble(min = 0)
+				public static float producedTorque = 32;
+
+				@Comment({"Output speed in degrees per tick."})
+				@RangeDouble(min = 0)
+				public static float producedSpeed = 64;
 
 				@Comment({"Fluid used per working tick (in mB)."})
 				@RangeInt(min = 1)

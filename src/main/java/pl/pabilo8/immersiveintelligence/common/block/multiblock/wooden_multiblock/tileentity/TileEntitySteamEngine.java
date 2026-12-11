@@ -23,7 +23,6 @@ import pl.pabilo8.immersiveintelligence.api.SteamEngineFuelHandler;
 import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
 import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
-import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.DieselEngine;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.SteamEngine;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
@@ -93,13 +92,13 @@ public class TileEntitySteamEngine extends TileEntityMultiblockIIGeneric<TileEnt
 		@Override
 		public float getTorque()
 		{
-			return DieselEngine.producedTorque*getOutputFraction();
+			return SteamEngine.producedTorque*getOutputFraction();
 		}
 
 		@Override
 		public float getRotationSpeed()
 		{
-			return DieselEngine.producedSpeed*getOutputFraction();
+			return SteamEngine.producedSpeed*getOutputFraction();
 		}
 
 		@Override

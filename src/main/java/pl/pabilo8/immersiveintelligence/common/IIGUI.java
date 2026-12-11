@@ -66,6 +66,7 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.emplacement.TileEntityEmplacement;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.*;
+import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityElectricEngine;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityGearbox;
 import pl.pabilo8.immersiveintelligence.common.block.simple.tileentity.TileEntityClipboard;
 import pl.pabilo8.immersiveintelligence.common.block.simple.tileentity.TileEntitySmallCrate;
@@ -212,7 +213,8 @@ public enum IIGUI implements ISerializableEnum
 
 	BACKPACK((player, stack, hand) -> stack.getItem()==IIContent.itemBackpack?new ContainerBackpack(player, stack, hand): null),
 	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new),
-	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new);
+	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new),
+	ELECTRIC_ENGINE(TileEntityElectricEngine.class, ContainerElectricEngine::new);
 
 	public final Class<? extends TileEntity> teClass;
 	public final Class<? extends Entity> entityClass;
@@ -319,6 +321,7 @@ public enum IIGUI implements ISerializableEnum
 		IIGUI.GEARBOX.setClientTileGui(GuiGearbox::new);
 		IIGUI.DIESEL_ENGINE.setClientTileGui(GuiDieselEngine::new);
 		IIGUI.STEAM_ENGINE.setClientTileGui(GuiSteamEngine::new);
+		IIGUI.ELECTRIC_ENGINE.setClientTileGui(GuiElectricEngine::new);
 
 		IIGUI.DATA_REDSTONE_INTERFACE_DATA
 				.setClientTileGui(GuiDataRedstoneInterface::getDataGUI);

@@ -60,6 +60,6 @@ public class DecoColors
 	public static final IIColor GRADIENT1 = IIColor.fromPackedRGB(0xb51500);
 	public static final IIColor GRADIENT2 = IIColor.fromPackedRGB(0x600b00);
 
-	public static final IIColor BAR_LEVEL = IIColor.fromHex("afafaf");
+	public static final IIColor BAR_LEVEL = IIColor.MC_DARK_GRAY;
 	public static final IIColor BAR_LEVEL_CRITICAL = IIColor.fromHex("724333");
 }

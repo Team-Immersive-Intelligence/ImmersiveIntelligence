@@ -10,6 +10,7 @@ import net.minecraft.util.text.TextFormatting;
 import org.apache.commons.lang3.tuple.Pair;
 import org.lwjgl.opengl.GL11;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.component.DecoComponent;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoColors;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoTextures;
 import pl.pabilo8.immersiveintelligence.client.util.IIDrawUtils;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
@@ -163,7 +164,7 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 	public DecoBar withMarkedLevel(IntSupplier value)
 	{
-		return withMarkedLevel(value, IIColor.MC_DARK_GRAY);
+		return withMarkedLevel(value, DecoColors.BAR_LEVEL);
 	}
 
 	public DecoBar withMarkedLevel(IntSupplier value, IIColor color)

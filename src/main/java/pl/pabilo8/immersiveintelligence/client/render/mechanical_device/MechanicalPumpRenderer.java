@@ -41,7 +41,7 @@ public class MechanicalPumpRenderer extends IITileRenderer<TileEntityMechanicalP
 		boolean b = te.getWorld().isBlockIndirectlyGettingPowered(te.getPos()) > 0;
 		int a = (int)(30-(25*(te.rotary.getStorage().getRotationSpeed()/(float)MechanicalPump.speedBreaking)));
 		float pumpingProgress = 0;
-		if(te.rotary.getStorage().getRotationSpeed() > 0)
+		if(te.rotary.getStorage().getRotationSpeed() > 0&&a > 0)
 			pumpingProgress = ((te.getWorld().getTotalWorldTime()%a)+partialTicks)/(float)a*(b?1f: 0f);
 
 		//apply animation
