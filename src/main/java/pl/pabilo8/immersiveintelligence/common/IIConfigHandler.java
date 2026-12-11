@@ -850,7 +850,7 @@ public class IIConfigHandler
 			@Comment("Config for the Vehicle Workshop, allows for changes to energy and fuel capacity")
 			public static VehicleWorkshop vehicleWorkshop;
 			@SubConfig
-			@LangKey("tile.immersiveintelligence.metal_multiblock.chemical_reactor.name")
+			@LangKey("tile.immersiveintelligence.metal_multiblock1.chemical_reactor.name")
 			@Comment("Config for the Chemical Reactor, allows for changes to the energy and fluid capacity")
 			public static ChemicalReactor chemicalReactor;
 

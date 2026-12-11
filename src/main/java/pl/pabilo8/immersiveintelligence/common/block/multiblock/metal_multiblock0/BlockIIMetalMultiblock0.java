@@ -94,8 +94,5 @@ public class BlockIIMetalMultiblock0 extends BlockIIMultiblock<MetalMultiblocks0
 		@IIBlockProperties(needsCustomState = true)
 		ATMOSPHERIC_CONDENSER,
 
-		@EnumMultiblockProvider(tile = TileEntityChemicalReactor.class, multiblock = MultiblockChemicalReactor.class)
-		@IIBlockProperties(needsCustomState = true)
-		CHEMICAL_REACTOR
 	}
 }

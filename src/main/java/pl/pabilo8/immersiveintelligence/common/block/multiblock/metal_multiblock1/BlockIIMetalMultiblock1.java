@@ -85,5 +85,9 @@ public class BlockIIMetalMultiblock1 extends BlockIIMultiblock<MetalMultiblocks1
 
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
 		HEAVY_AMMUNITION_ASSEMBLER,
+
+		@IIBlockProperties(needsCustomState = true)
+		@EnumMultiblockProvider(multiblock = MultiblockChemicalReactor.class, tile = TileEntityChemicalReactor.class)
+		CHEMICAL_REACTOR
 	}
 }
