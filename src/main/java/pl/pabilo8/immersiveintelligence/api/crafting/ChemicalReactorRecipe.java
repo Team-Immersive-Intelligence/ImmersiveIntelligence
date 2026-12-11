@@ -14,35 +14,9 @@ import javax.annotation.Nullable;
  */
 public class ChemicalReactorRecipe extends IIMultiblockRecipe
 {
-	public final FluidStack fluidInput;
-	public final FluidStack fluidInput2;
-	public final IngredientStack itemInput;
-	public final IngredientStack catalystInput;
-	public final ItemStack itemOutput;
-	public final FluidStack[] fluidOutputs;
-
-	public ChemicalReactorRecipe(FluidStack fluidInput, FluidStack fluidInput2, IngredientStack itemInput, IngredientStack catalystInput, ItemStack itemOutput, FluidStack fluidOutput, int energy, int time)
+	public ChemicalReactorRecipe(Object nameSource, Object... nameSources)
 	{
-		super(fluidInput, fluidInput2, itemInput, catalystInput, itemOutput);
-		this.fluidInput = fluidInput;
-		this.fluidInput2 = fluidInput2;
-		this.itemInput = itemInput;
-		this.catalystInput = catalystInput;
-		this.itemOutput = itemOutput;
-		this.fluidOutputs = new FluidStack[]{fluidOutput};
-		setTimeAndEnergy(time, energy);
-	}
-
-	public ChemicalReactorRecipe(FluidStack fluidInput, FluidStack fluidInput2, IngredientStack itemInput, IngredientStack catalystInput, ItemStack itemOutput, FluidStack[] fluidOutputs, int energy, int time)
-	{
-		super(fluidInput, fluidInput2, itemInput, catalystInput, itemOutput);
-		this.fluidInput = fluidInput;
-		this.fluidInput2 = fluidInput2;
-		this.itemInput = itemInput;
-		this.catalystInput = catalystInput;
-		this.itemOutput = itemOutput;
-		this.fluidOutputs = fluidOutputs;
-		setTimeAndEnergy(time, energy);
+		super(nameSource, nameSources);
 	}
 
 	@Nullable

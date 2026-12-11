@@ -42,44 +42,10 @@ public class GuiChemicalReactor extends DecoTileGui<TileEntityChemicalReactor, C
 				.withInventoryTitleBar()
 				.build();
 
-		addComponents(
-				//Set 1 Fluid Tanks
-				new DecoFluidTank(12, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet1Input1),
-				new DecoFluidTank(22, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet1Input2),
-				new DecoFluidTank(32, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet1Output),
-
-				//Set 2 Fluid Tanks
-				new DecoFluidTank(52, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet2Input1),
-				new DecoFluidTank(62, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet2Input2),
-				new DecoFluidTank(72, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet2Output),
-
-				//Set 3 Fluid Tanks
-				new DecoFluidTank(92, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet3Input1),
-				new DecoFluidTank(102, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet3Input2),
-				new DecoFluidTank(112, 12)
-						.withSize(16, 16)
-						.withFluidTank(tile.tankSet3Output),
 
 				//Energy bar
 				new DecoBar(168, 0)
-						.withTemplate(DecoTemplates.BAR_ELECTRIC_ENERGY.apply(tile.energyStorage))
+						.withTemplate(DecoTemplates.BAR_ELECTRIC_ENERGY.apply(tile.energyStorage));
 
-		);
 	}
 }

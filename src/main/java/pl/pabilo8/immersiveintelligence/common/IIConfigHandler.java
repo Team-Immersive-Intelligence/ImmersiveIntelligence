@@ -893,9 +893,8 @@ public class IIConfigHandler
 				@Comment({"Energy capacity of the chemical reactor."})
 				public static int energyCapacity = 16000;
 
-				@RequiresWorldRestart
-				@Comment({"Fluid capacity of the chemical reactor."})
-				public static int fluidCapacity = 12000;
+				//leaving this here just as a note for pabilo/ framework for config
+
 			}
 
 			public static class VehicleWorkshop
