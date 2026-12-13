@@ -79,6 +79,7 @@ item.immersiveintelligence.press_mold.tellermine.name=Metal Press Mold: Landmine
 item.immersiveintelligence.vulcanizer_mold.belt.name=Vulcanizer Mold: Belt
 item.immersiveintelligence.vulcanizer_mold.tire.name=Vulcanizer Mold: Tire
 
+
 item.immersiveintelligence.material_ingot.platinum.name=Platinum Ingot
 item.immersiveintelligence.material_ingot.zinc.name=Zinc Ingot
 item.immersiveintelligence.material_ingot.tungsten.name=Tungsten Ingot
@@ -872,6 +873,8 @@ tile.immersiveintelligence.metal_multiblock1.coagulator.name=Coagulator
 tile.immersiveintelligence.metal_multiblock1.fuel_station.name=Fuel Station
 tile.immersiveintelligence.metal_multiblock1.emplacement.name=Emplacement
 tile.immersiveintelligence.metal_multiblock1.radar.name=Radar
+
+tile.immersiveintelligence.metal_multiblock1.coke_battery.name=Coke Battery
 
 tile.immersiveintelligence.gate_multiblock.wooden.name=Wooden Fence Gate
 tile.immersiveintelligence.gate_multiblock.steel.name=Steel Fence Gate

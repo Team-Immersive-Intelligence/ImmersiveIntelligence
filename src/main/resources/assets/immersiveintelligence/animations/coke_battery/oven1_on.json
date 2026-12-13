@@ -1,0 +1,13 @@
+{
+	"comment": "Made with Blockbench",
+	"groups": {
+		"ovenoff1": {
+			"scale": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				}
+			]
+		}
+	}
+}

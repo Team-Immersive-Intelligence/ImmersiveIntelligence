@@ -1,0 +1,11 @@
+{
+  "name": "II:CokeBattery",
+  "master": [0, 0, 0],
+  "bounds": {
+    "full_block": [0, 0, 0, 16, 16, 16]
+  },
+  "positions": {
+    "0:71": "full_block"
+  },
+  "poi": {}
+}

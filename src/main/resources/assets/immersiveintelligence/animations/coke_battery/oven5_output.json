@@ -1,0 +1,141 @@
+{
+	"comment": "Made with Blockbench",
+	"groups": {
+		"coke_block5": {
+			"position": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.29268,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.58537,
+					"transform": [0, 0, -13]
+				},
+				{
+					"time": 0.63413,
+					"transform": [0, -8, -16]
+				},
+				{
+					"time": 0.78047,
+					"transform": [0, -28, -16]
+				}
+			],
+			"scale": [
+				{
+					"time": 0.68295,
+					"transform": [1, 1, 1]
+				},
+				{
+					"time": 0.78047,
+					"transform": [1, 0.1, 1]
+				},
+				{
+					"time": 0.82929,
+					"transform": [0, 0, 0]
+				}
+			]
+		},
+		"door5": {
+			"rotation": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.09758,
+					"transform": [0, -105, 0]
+				},
+				{
+					"time": 0.12193,
+					"transform": [0, -107.5, 0]
+				},
+				{
+					"time": 0.14634,
+					"transform": [0, -105, 0]
+				},
+				{
+					"time": 0.92681,
+					"transform": [0, -105, 0]
+				},
+				{
+					"time": 0.99998,
+					"transform": [0, 0, 0]
+				}
+			]
+		},
+		"doorpiston5": {
+			"rotation": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.09758,
+					"transform": [0, -45, 0]
+				},
+				{
+					"time": 0.12193,
+					"transform": [0, -47.5, 0]
+				},
+				{
+					"time": 0.14634,
+					"transform": [0, -45, 0]
+				},
+				{
+					"time": 0.92681,
+					"transform": [0, -45, 0]
+				},
+				{
+					"time": 0.99998,
+					"transform": [0, 0, 0]
+				}
+			],
+			"position": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.09758,
+					"transform": [0, 0, -13]
+				},
+				{
+					"time": 0.92681,
+					"transform": [0, 0, -13]
+				},
+				{
+					"time": 0.99998,
+					"transform": [0, 0, 0]
+				}
+			]
+		},
+		"coalpusher5": {
+			"position": [
+				{
+					"time": 0,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.29268,
+					"transform": [0, 0, 0]
+				},
+				{
+					"time": 0.58537,
+					"transform": [0, 0, -13]
+				},
+				{
+					"time": 0.63413,
+					"transform": [0, 0, -13]
+				},
+				{
+					"time": 0.92681,
+					"transform": [0, 0, 0]
+				}
+			]
+		}
+	}
+}

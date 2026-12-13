@@ -1,0 +1,237 @@
+{
+    "origins": {
+        "unit": [
+            -32,
+            -25,
+            14
+        ],
+        "doors": [
+            -32,
+            -25,
+            14
+        ],
+        "oven1": [
+            9.5,
+            34.125,
+            18.25
+        ],
+        "ovenoff1": [
+            8,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block1": [
+            8,
+            29,
+            -5
+        ],
+        "door1": [
+            13,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston1": [
+            4,
+            61,
+            -0.5
+        ],
+        "coalpusher1": [
+            8,
+            31,
+            0
+        ],
+        "oven2": [
+            -16,
+            37,
+            23
+        ],
+        "ovenoff2": [
+            -8,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block2": [
+            -8,
+            29,
+            -5
+        ],
+        "door2": [
+            -3,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston2": [
+            -12,
+            61,
+            -0.5
+        ],
+        "coalpusher2": [
+            -8,
+            31,
+            0
+        ],
+        "oven3": [
+            -32,
+            37,
+            23
+        ],
+        "ovenoff3": [
+            -24,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block3": [
+            -24,
+            29,
+            -5
+        ],
+        "door3": [
+            -19,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston3": [
+            -28,
+            61,
+            -0.5
+        ],
+        "coalpusher3": [
+            -24,
+            31,
+            0
+        ],
+        "oven4": [
+            -48,
+            37,
+            23
+        ],
+        "ovenoff4": [
+            -40,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block4": [
+            -48,
+            37,
+            23
+        ],
+        "door4": [
+            -35,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston4": [
+            -44,
+            61,
+            -0.5
+        ],
+        "coalpusher4": [
+            -48,
+            32,
+            18
+        ],
+        "oven5": [
+            -64,
+            37,
+            23
+        ],
+        "ovenoff5": [
+            -56,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block5": [
+            -56,
+            29,
+            -5
+        ],
+        "door5": [
+            -51,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston5": [
+            -60,
+            61,
+            -0.5
+        ],
+        "coalpusher5": [
+            -56,
+            31,
+            0
+        ],
+        "oven6": [
+            -80,
+            37,
+            23
+        ],
+        "ovenoff6": [
+            -72,
+            31,
+            -10.100000000000001
+        ],
+        "coke_block6": [
+            -72,
+            29,
+            -5
+        ],
+        "door6": [
+            -67,
+            36.5343,
+            -15.0667
+        ],
+        "doorpiston6": [
+            -76,
+            61,
+            -0.5
+        ],
+        "coalpusher6": [
+            -72,
+            31,
+            0
+        ],
+        "pipes": [
+            -12,
+            0,
+            8.100000000000001
+        ]
+    },
+    "hierarchy": {
+        "oven1": "doors",
+        "ovenoff1": "oven1",
+        "coke_block1": "oven1",
+        "door1": "oven1",
+        "doorpiston1": "oven1",
+        "coalpusher1": "oven1",
+        "oven2": "doors",
+        "ovenoff2": "oven2",
+        "coke_block2": "oven2",
+        "door2": "oven2",
+        "doorpiston2": "oven2",
+        "coalpusher2": "oven2",
+        "oven3": "doors",
+        "ovenoff3": "oven3",
+        "coke_block3": "oven3",
+        "door3": "oven3",
+        "doorpiston3": "oven3",
+        "coalpusher3": "oven3",
+        "oven4": "doors",
+        "ovenoff4": "oven4",
+        "coke_block4": "oven4",
+        "door4": "oven4",
+        "doorpiston4": "oven4",
+        "coalpusher4": "oven4",
+        "oven5": "doors",
+        "ovenoff5": "oven5",
+        "coke_block5": "oven5",
+        "door5": "oven5",
+        "doorpiston5": "oven5",
+        "coalpusher5": "oven5",
+        "oven6": "doors",
+        "ovenoff6": "oven6",
+        "coke_block6": "oven6",
+        "door6": "oven6",
+        "doorpiston6": "oven6",
+        "coalpusher6": "oven6"
+    }
+}

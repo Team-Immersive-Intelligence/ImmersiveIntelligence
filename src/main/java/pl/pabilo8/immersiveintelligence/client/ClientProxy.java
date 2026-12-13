@@ -536,6 +536,7 @@ public class ClientProxy extends CommonProxy
 		registerTileRenderer(ChemicalPainterRenderer.class);
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPrecisionAssembler.class, new PrecisionAssemblerRenderer().subscribeToList("multiblock/precision_assembler"));
 		registerTileRenderer(FillerRenderer.class);
+		registerTileRenderer(CokeBatteryRenderer.class);
 
 		//Ammunition production multiblocks renderers
 		registerTileRenderer(AmmunitionAssemblerRenderer.class);
