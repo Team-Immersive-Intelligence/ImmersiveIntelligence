@@ -1,6 +1,3 @@
-# Coke battery model materials
-newmtl ii_glb_preview_material
-map_Kd immersiveintelligence:blocks/common/common_steel
 newmtl common_rough_steel
 map_Kd immersiveintelligence:blocks/common/common_rough_steel
 newmtl common_bottom
@@ -17,3 +14,5 @@ newmtl coke_battery_off
 map_Kd immersiveintelligence:blocks/multiblock/coke_battery_off
 newmtl coke_battery2
 map_Kd immersiveintelligence:blocks/multiblock/coke_battery2
+newmtl common_cable_and_pipe
+map_Kd immersiveintelligence:blocks/common/common_cable_and_pipe

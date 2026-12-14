@@ -1,11 +1,74 @@
 {
-  "name": "II:CokeBattery",
-  "master": [0, 0, 0],
-  "bounds": {
-    "full_block": [0, 0, 0, 16, 16, 16]
-  },
-  "positions": {
-    "0:71": "full_block"
-  },
-  "poi": {}
+	"bounds": {
+		"model_aabb_1": [0, 0, 0, 16, 16, 16],
+		"model_aabb_2": [0, 0, 0, 2, 15, 16],
+		"model_aabb_3": [3, 0, 15, 13, 16, 16],
+		"model_aabb_4": [0, 0, 0, 16, 16, 14],
+		"model_aabb_5": [14, 0, 14, 16, 16, 16],
+		"model_aabb_6": [2, 3, 14, 4, 4, 15],
+		"model_aabb_7": [0, 0, 14, 2, 16, 16],
+		"model_aabb_8": [3, 0, 14, 13, 16, 16],
+		"model_aabb_9": [0, 0, 10, 16, 16, 14],
+		"model_aabb_10": [4, 0, 1, 12, 16, 9],
+		"model_aabb_11": [3, 0, 0, 13, 16, 1],
+		"model_aabb_12": [2, 12, 14, 4, 13, 15],
+		"model_aabb_13": [11, 12, 13, 13, 14, 15],
+		"model_aabb_14": [13, 0, 10, 16, 16, 14],
+		"model_aabb_15": [0, 0, 10, 3, 16, 14]
+	},
+	"name": "II:coke_battery",
+	"master": [0, 0, 0],
+	"positions": {
+		"0": ["model_aabb_4", "model_aabb_5", "model_aabb_6", "model_aabb_7", "model_aabb_8"],
+		"2": ["model_aabb_4", "model_aabb_5", "model_aabb_7", "model_aabb_6", "model_aabb_8"],
+		"4": ["model_aabb_4", "model_aabb_7", "model_aabb_5", "model_aabb_6", "model_aabb_8"],
+		"24": ["model_aabb_2", "model_aabb_3"],
+		"54": ["model_aabb_4", "model_aabb_5", "model_aabb_12", "model_aabb_7", "model_aabb_8", "model_aabb_13"],
+		"56": ["model_aabb_4", "model_aabb_5", "model_aabb_7", "model_aabb_12", "model_aabb_8", "model_aabb_13"],
+		"58": ["model_aabb_4", "model_aabb_7", "model_aabb_5", "model_aabb_12", "model_aabb_8", "model_aabb_13"],
+		"6,7,8,9,10,11,12,13,14,15,16,17,25,26,27,28,30,31,32,33,34,35,43,44,45,46,48,49,50,51,52,53,60,61,62,63,64,65,66,67,68,69,70,71": "model_aabb_1",
+		"1,3,5": ["model_aabb_4", "model_aabb_6", "model_aabb_5", "model_aabb_7", "model_aabb_8"],
+		"18,23,36,41": ["model_aabb_4", "model_aabb_5", "model_aabb_7", "model_aabb_8"],
+		"22,40": ["model_aabb_9", "model_aabb_7", "model_aabb_5", "model_aabb_10", "model_aabb_8", "model_aabb_11"],
+		"55,57,59": ["model_aabb_4", "model_aabb_12", "model_aabb_5", "model_aabb_7", "model_aabb_8", "model_aabb_13"],
+		"19,21,37,39": ["model_aabb_5", "model_aabb_7", "model_aabb_14", "model_aabb_15", "model_aabb_10", "model_aabb_8", "model_aabb_11"],
+		"20,38": ["model_aabb_5", "model_aabb_14", "model_aabb_7", "model_aabb_15", "model_aabb_10", "model_aabb_8", "model_aabb_11"],
+		"29,42,47": "model_aabb_3"
+	},
+	"poi": {
+		"input_item": 12,
+		"item_output_extendo": 17,
+		"fluid_input_extendo": 11,
+		"output_fluid": 6,
+		"oven1_itemdrop": 0,
+		"oven2_itemdrop": 1,
+		"oven3_itemdrop": 2,
+		"oven4_itemdrop": 3,
+		"oven5_itemdrop": 4,
+		"oven6_itemdrop": 5,
+		"activeburnarea_if_open_o2": [1, 19, 37, 55],
+		"activeburnarea_if_open_o3": [2, 20, 38, 56],
+		"activeburnarea_if_open_o1": [0, 18, 36, 54],
+		"activeburnarea_if_open_o4": [3, 21, 39, 57],
+		"activeburnarea_if_open_o5": [4, 22, 40, 58],
+		"activeburnarea_if_open_o6": [5, 23, 41, 59]
+	},
+	"rotations": {
+		"input_item": "clockwise_90",
+		"output_fluid": "clockwise_90",
+		"item_output_extendo": "counterclockwise_90",
+		"fluid_input_extendo": "counterclockwise_90",
+		"activeburnarea_if_open_o1": "clockwise_180",
+		"activeburnarea_if_open_o2": "clockwise_180",
+		"activeburnarea_if_open_o3": "clockwise_180",
+		"activeburnarea_if_open_o4": "clockwise_180",
+		"activeburnarea_if_open_o5": "clockwise_180",
+		"activeburnarea_if_open_o6": "clockwise_180",
+		"oven1_itemdrop": "clockwise_180",
+		"oven2_itemdrop": "clockwise_180",
+		"oven3_itemdrop": "clockwise_180",
+		"oven4_itemdrop": "clockwise_180",
+		"oven5_itemdrop": "clockwise_180",
+		"oven6_itemdrop": "clockwise_180"
+	}
 }
