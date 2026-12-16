@@ -1,0 +1,20 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl common_cable_and_pipe
+map_Kd immersiveintelligence:blocks/common/common_cable_and_pipe
+newmtl steam_engine
+map_Kd immersiveintelligence:blocks/multiblock/steam_engine
+newmtl common_rough_steel
+map_Kd immersiveintelligence:blocks/common/common_rough_steel
+newmtl common_machinebase
+map_Kd immersiveintelligence:blocks/common/common_machinebase
+newmtl common_wooden_base_light
+map_Kd immersiveintelligence:blocks/common/common_wooden_base_light
+newmtl common_table
+map_Kd immersiveintelligence:blocks/common/common_table
+newmtl common_bottom
+map_Kd immersiveintelligence:blocks/common/common_bottom
+newmtl common_thingies
+map_Kd immersiveintelligence:blocks/common/common_thingies
+newmtl none
+Kd 1 1 1

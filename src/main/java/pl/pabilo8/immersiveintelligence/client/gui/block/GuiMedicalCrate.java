@@ -112,12 +112,12 @@ public class GuiMedicalCrate extends DecoTileGui<TileEntityMedicalCrate, Contain
 							.withTemplate(DecoTemplates.BAR_ELECTRIC_ENERGY.apply(tile.energyStorage)),
 					new DecoCheckbox(3, 87+8+1)
 							.withText(IIReference.GUI_LABEL_KEY+"medical_crate.heal")
-							.withTextColor(IIReference.COLOR_GUI_BRASS, IIColor.WHITE)
+							.withTextColor(DecoColors.TEXT_BRASS, IIColor.WHITE)
 							.withChecked(this.shouldHeal)
 							.withOnToggle(value -> shouldHeal = value),
 					new DecoCheckbox(3, 87+8+11)
 							.withText(IIReference.GUI_LABEL_KEY+"medical_crate.boost")
-							.withTextColor(IIReference.COLOR_GUI_BRASS, IIColor.WHITE)
+							.withTextColor(DecoColors.TEXT_BRASS, IIColor.WHITE)
 							.withChecked(this.shouldBoost)
 							.withOnToggle(value -> shouldBoost = value)
 			);

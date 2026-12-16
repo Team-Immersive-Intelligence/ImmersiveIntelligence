@@ -12,12 +12,18 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryConnector;
+import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryConnector.BeltStatus;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.IIStringUtil;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.item.IICategory;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum.IIItemProperties;
 import pl.pabilo8.immersiveintelligence.common.util.item.ItemIIBase;
@@ -26,7 +32,9 @@ import pl.pabilo8.modworks.annotations.item.ItemModelType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -37,54 +45,92 @@ import java.util.Set;
 @IIItemProperties(category = IICategory.TOOLS)
 public class ItemIITachometer extends ItemIIBase implements ITool
 {
+
 	public ItemIITachometer()
 	{
 		super("tachometer", 1);
 		canRepair = false;
 	}
 
+	//--- Item Use ---//
+
 	/**
 	 * allows items to add custom lines of information to the mouseover description
 	 */
 	@Override
-	public void addInformation(@Nonnull ItemStack stack, @Nullable World world, List<String> list, ITooltipFlag flag)
+	public void addInformation(@Nonnull ItemStack stack, @Nullable World world, List<String> list, @Nonnull ITooltipFlag flag)
 	{
 		list.add(IIStringUtil.getItalicString(I18n.format(IIReference.DESCRIPTION_KEY+"tachometer")));
 	}
 
+	@Nonnull
 	@Override
-	public EnumActionResult onItemUse(EntityPlayer player, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
+	public EnumActionResult onItemUse(@Nonnull EntityPlayer player, World worldIn, @Nonnull BlockPos pos, @Nonnull EnumHand hand, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ)
 	{
-		if(!worldIn.isRemote)
+		if(worldIn.isRemote)
+			return EnumActionResult.PASS;
+
+		TileEntity tile = worldIn.getTileEntity(pos);
+		IRotaryEnergy energy = getReading(tile, facing);
+		if(energy==null)
+			return EnumActionResult.PASS;
+
+		String key = IIReference.GUI_TOOLTIP_KEY;
+		List<ITextComponent> lines = new ArrayList<>();
+		float torque = energy.getTorque(), outputTorque = energy.getOutputTorque();
+		float speed = energy.getRotationSpeed(), outputSpeed = energy.getOutputRotationSpeed();
+		IRotaryEnergy.RotationSide role = energy.getSide(facing);
+		RotaryPower port = RotaryConnections.getPortPower(worldIn, pos, facing);
+		if(role==IRotaryEnergy.RotationSide.OUTPUT)
+			lines.add(new TextComponentTranslation(key+"rotary.output", display(port==null?outputSpeed: port.speed),
+					display(port==null?outputTorque: port.torque)));
+		else if(role==IRotaryEnergy.RotationSide.INPUT&&port!=null)
+			lines.add(new TextComponentTranslation(key+"mech_torque.message.basic", display(port.speed), display(port.torque)));
+		else if(torque!=outputTorque||speed!=outputSpeed)
+			lines.add(new TextComponentTranslation(key+"mech_torque.message.advanced",
+					display(speed), display(torque), display(outputSpeed), display(outputTorque)));
+		else
+			lines.add(new TextComponentTranslation(key+"mech_torque.message.basic", display(speed), display(torque)));
+
+		RotaryLimits limits = energy.getLimits();
+		if(limits!=null)
 		{
-			TileEntity tileEntity = worldIn.getTileEntity(pos);
-			if(tileEntity!=null&&tileEntity.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing.getOpposite()))
-			{
-				IRotaryEnergy energy = tileEntity.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing.getOpposite());
-
-				if(energy==null)
-					return EnumActionResult.PASS;
-
-				float int_torque = energy.getTorque();
-				float ext_torque = energy.getOutputRotationSpeed();
-				float int_speed = energy.getRotationSpeed();
-				float ext_speed = energy.getOutputRotationSpeed();
-				if(int_torque!=ext_torque&&int_speed!=ext_speed)
-					ChatUtils.sendServerNoSpamMessages(player, new TextComponentTranslation(
-							IIReference.GUI_TOOLTIP_KEY+"mech_torque.message.advanced", int_speed, int_torque, ext_speed, ext_torque));
-				else
-					ChatUtils.sendServerNoSpamMessages(player, new TextComponentTranslation(
-							IIReference.GUI_TOOLTIP_KEY+"mech_torque.message.basic", int_speed, int_torque));
-
-				return EnumActionResult.SUCCESS;
-			}
+			lines.add(new TextComponentTranslation(key+"rotary.range", limits.speedMin, limits.speedEfficient, limits.torqueMin, limits.torqueEfficient));
+			if(limits.isOverloaded(energy))
+				lines.add(new TextComponentTranslation(key+"rotary.overloaded"));
+			else if(limits.workRate(energy)==0)
+				lines.add(new TextComponentTranslation(key+"rotary.below_minimum"));
 		}
-		return EnumActionResult.PASS;
+		if(tile instanceof IRotaryConnector)
+		{
+			BeltStatus status = ((IRotaryConnector)tile).getBeltStatus();
+			if(status!=BeltStatus.NORMAL)
+				lines.add(new TextComponentTranslation(key+"rotary.belt."+status.name().toLowerCase(Locale.ROOT)));
+		}
+		ChatUtils.sendServerNoSpamMessages(player, lines.toArray(new ITextComponent[0]));
+		return EnumActionResult.SUCCESS;
 	}
+
+	//--- Readings ---//
+
+	@Nullable
+	public static IRotaryEnergy getReading(@Nullable TileEntity tile, EnumFacing side)
+	{
+		if(tile==null)
+			return null;
+		return tile.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, tile instanceof IRotaryConnector?null: side);
+	}
+
+	private static String display(float value)
+	{
+		return String.format(Locale.ROOT, "%.2f", value);
+	}
+
+	//--- ITool ---//
 
 	@Nonnull
 	@Override
-	public Set<String> getToolClasses(ItemStack stack)
+	public Set<String> getToolClasses(@Nonnull ItemStack stack)
 	{
 		return ImmutableSet.of(IIReference.TOOL_TACHOMETER);
 	}

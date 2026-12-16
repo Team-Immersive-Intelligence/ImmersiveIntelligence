@@ -47,10 +47,12 @@ public class DecoTextures
 
 	//--- Templates ---//
 	public static final ResLoc TEMPLATE_ROUND = ResLoc.of(RES_TEXTURES_DECO, "template/round");
-	public static final ResLoc TEMPLATE_SQUARE = ResLoc.of(RES_TEXTURES_DECO, "template/square");
 	public static final ResLoc TEMPLATE_ROUND_WOODEN = ResLoc.of(RES_TEXTURES_DECO, "template/round_wooden");
+	public static final ResLoc TEMPLATE_SQUARE = ResLoc.of(RES_TEXTURES_DECO, "template/square");
+	public static final ResLoc TEMPLATE_SQUARE_WOODEN = ResLoc.of(RES_TEXTURES_DECO, "template/square_wooden");
 	public static final ResLoc TEMPLATE_TICKET = ResLoc.of(RES_TEXTURES_DECO, "template/ticket");
 	public static final ResLoc TEMPLATE_PAPER = ResLoc.of(RES_TEXTURES_DECO, "template/paper");
+	public static final ResLoc TEMPLATE_FUZZY = ResLoc.of(RES_TEXTURES_DECO, "template/fuzzy");
 
 	//--- Inventory Slots ---//
 	public static final ResLoc SLOT_VANILLA = ResLoc.of(RES_TEXTURES_DECO, "slot/vanilla");

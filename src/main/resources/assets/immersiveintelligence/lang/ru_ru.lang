@@ -3998,16 +3998,28 @@ ii.gui_tooltip.pressure.required=Требуемое давление: %s IP/t
 ii.gui_tooltip.pressure.output=Произведённое давление: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=Вход: Скорость %s D/t | Крутящий момент %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=Вход: Скорость %s D/t | Крутящий момент %s IT. Выход: Скорость %s D/t | Крутящий момент %s IT.
-ii.gui_tooltip.mech_torque.stored=Крутящий момент: %s/%s IT
-ii.gui_tooltip.mech_torque.input=Крутящий момент на входе: %s IT
-ii.gui_tooltip.mech_torque.required=Требуемый крутящий момент: %s IT/t
-ii.gui_tooltip.mech_torque.output=Крутящий момент на выходе: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=Вход: %s D/t | %s IT. Выход: %s D/t | %s IT.
 
-ii.gui_tooltip.mech_speed.stored=Скорость: %s/%s D/t
+ii.gui_tooltip.mech_torque.stored=Крутящий момент: %s IT
+ii.gui_tooltip.mech_torque.input=Крутящий момент на входе: %s IT
+ii.gui_tooltip.mech_torque.required=Требуемый крутящий момент: %s IT
+ii.gui_tooltip.mech_torque.output=Крутящий момент на выходе: %s IT
+ii.gui_tooltip.mech_torque.effective_range=Эффективный диапазон крутящего момента: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=Скорость: %s D/t
 ii.gui_tooltip.mech_speed.input=Скорость на входе: %s D/t
 ii.gui_tooltip.mech_speed.required=Требуемая скорость: %s D/t
 ii.gui_tooltip.mech_speed.output=Скорость на выходе: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=Эффективный диапазон скорости: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=Выход: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=Параметры на входе ниже рабочего минимума
+ii.gui_tooltip.rotary.overloaded=Перегрузка. Снизьте скорость или крутящий момент на входе, чтобы избежать повреждений.
+ii.gui_tooltip.rotary.range=Эффективный диапазон: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=Эффективность: %s%%
+ii.gui_tooltip.rotary.belt.overload=Перегрузка приводного ремня. Снизьте крутящий момент, чтобы избежать разрыва ремня.
+ii.gui_tooltip.rotary.belt.conflict=Приводной ремень остановлен. Оба конца подключены к выходам или привод образует замкнутый контур.
+ii.gui_tooltip.rotary.belt.incompatible=Этот ремень несовместим с колёсами. Замените ремень или колёса.
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s потребление: %s mB

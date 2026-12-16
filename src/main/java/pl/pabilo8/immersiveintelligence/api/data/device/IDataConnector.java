@@ -1,14 +1,14 @@
 package pl.pabilo8.immersiveintelligence.api.data.device;
 
 import blusunrize.immersiveengineering.api.energy.wires.IImmersiveConnectable;
-import net.minecraft.world.World;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
+import pl.pabilo8.immersiveintelligence.common.util.IWorldPosProvider;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
  * @since 31.05.2019
  */
-public interface IDataConnector extends IImmersiveConnectable
+public interface IDataConnector extends IImmersiveConnectable, IWorldPosProvider
 {
 	/**
 	 * @return the DataWireNetwork this connector is connected to.
@@ -26,11 +26,6 @@ public interface IDataConnector extends IImmersiveConnectable
 	 * Called whenever the DataWireNetwork is changed in some way (both adding/removing connectors and changes in RS values).
 	 */
 	void onDataChange();
-
-	/**
-	 * @return the world that this connector is in
-	 */
-	World getConnectorWorld();
 
 	/**
 	 * Called when received a packet (this does not apply to the connector which send the packet).

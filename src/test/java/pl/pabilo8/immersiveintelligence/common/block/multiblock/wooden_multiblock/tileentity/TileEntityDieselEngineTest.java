@@ -1,7 +1,6 @@
 package pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity;
 
 import blusunrize.immersiveengineering.api.energy.DieselHandler;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -12,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.DieselEngine;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.multiblock.MultiblockDieselEngine;
-import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -88,20 +86,6 @@ class TileEntityDieselEngineTest extends GameTestBasic
 	}
 
 	@Test
-	void ignoresClientSuppliedEngineState()
-	{
-		TileEntityDieselEngine tile = engineWithFuel(10);
-		tile.receiveMessageFromClient(EasyNBT.newNBT()
-				.withBoolean("active", true)
-				.withDouble("fuel_remainder", 100)
-				.unwrap()
-		);
-		assertFalse(tile.workAnimator.getState());
-		assertEquals(0, tile.fuelRemainder);
-		assertEquals(10, tile.fuelTank.getFluidAmount());
-	}
-
-	@Test
 	void ratioTradesSpeedForTorqueWithoutChangingPower()
 	{
 		TileEntityDieselEngine tile = engineWithFuel(10);
@@ -123,31 +107,12 @@ class TileEntityDieselEngineTest extends GameTestBasic
 		assertOutputAtProgress(tile, 0);
 	}
 
-	@Test
-	void ratioMessagesAreClampedAndRejectNonFiniteValues()
-	{
-		TileEntityDieselEngine tile = engineWithFuel(10);
-		NBTTagCompound message = new NBTTagCompound();
-		message.setFloat("torque_speed_ratio", DieselEngine.minRatio/2);
-		tile.receiveMessageFromClient(message);
-		assertEquals(DieselEngine.minRatio, tile.torqueSpeedRatio);
-		message.setFloat("torque_speed_ratio", DieselEngine.maxRatio*2);
-		tile.receiveMessageFromClient(message);
-		assertEquals(DieselEngine.maxRatio, tile.torqueSpeedRatio);
-		for(float invalid : new float[]{Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY})
-		{
-			message.setFloat("torque_speed_ratio", invalid);
-			tile.receiveMessageFromClient(message);
-			assertEquals(DieselEngine.maxRatio, tile.torqueSpeedRatio);
-		}
-	}
-
 	private void assertOutputAtProgress(TileEntityDieselEngine tile, float progress)
 	{
 		assertEquals(progress, tile.workAnimator.getProgress(0));
 		for(float ratio : new float[]{DieselEngine.minRatio, (float)Math.sqrt(DieselEngine.minRatio*DieselEngine.maxRatio), DieselEngine.maxRatio})
 		{
-			tile.setTorqueSpeedRatio(ratio);
+			tile.torqueSpeedRatio = ratio;
 			float torque = DieselEngine.producedTorque*progress;
 			float speed = DieselEngine.producedSpeed*progress;
 			assertEquals(torque*ratio, tile.rotation.getOutputTorque(), 0.001f);

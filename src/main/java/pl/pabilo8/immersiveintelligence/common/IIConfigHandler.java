@@ -15,6 +15,7 @@ import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleDetail;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoVanillaGUIStyle;
 import pl.pabilo8.immersiveintelligence.client.util.amt.renderer.IIItemRendererAMT.HandDisplayMode;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.RadioStation;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
@@ -41,13 +42,12 @@ public class IIConfigHandler
 	@SubscribeEvent
 	public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent ev)
 	{
-		putConfigValues();
-
 		if(ev.getModID().equals(ImmersiveIntelligence.MODID))
 		{
 			ConfigManager.sync(ImmersiveIntelligence.MODID, Type.INSTANCE);
 			onConfigUpdate();
 		}
+		putConfigValues();
 	}
 
 	public static void onOtherConfigChanged(ConfigChangedEvent.PostConfigChangedEvent event)
@@ -78,6 +78,8 @@ public class IIConfigHandler
 		Config.manual_bool.put("petroleumHere", false);
 		Config.manual_bool.put("baublesHere", false);
 		Config.manual_int.put("radio_station_range", RadioStation.radioRange);
+		Config.manual_int.put("rotary_machine_overload_ticks", Machines.rotaryMachineOverloadTicks);
+		Config.manual_int.put("motor_belt_overload_ticks", Machines.motorBeltOverloadTicks);
 		Config.manual_double.put("sawmill_gearbox_efficiency", (double)Sawmill.gearboxUpgradeEfficiency);
 		Config.validateAndMapValues(IIConfig.class);
 	}
@@ -1008,20 +1010,15 @@ public class IIConfigHandler
 				public static float gearboxUpgradeEfficiency = 2.5f;
 			}
 
-			public static class DieselEngine
+			public static class ElectricEngine
 			{
-				@Comment({"Fuel tank capacity in mB."})
-				@RangeInt(min = 1)
-				@RequiresMcRestart
-				public static int fuelCapacity = 12000;
+				@Comment({"Maximum selectable input power (in IF per tick)."})
+				@RangeInt(min = 0)
+				public static int maxInputPower = 256;
 
-				@Comment({"Output torque in IT."})
-				@RangeDouble(min = 0)
-				public static float producedTorque = 32;
-
-				@Comment({"Output speed in degrees per tick."})
-				@RangeDouble(min = 0)
-				public static float producedSpeed = 128;
+				@Comment({"How efficient is the conversion of electric energy to rotary power, 0.0 means a full loss, and 1.0 means no loss."})
+				@RangeDouble(min = 0.1, max = 1.0)
+				public static float efficiencyModifier = 1f;
 
 				@Comment({"Minimum torque to speed ratio."})
 				@RangeDouble(min = 0.0625)
@@ -1030,6 +1027,62 @@ public class IIConfigHandler
 				@Comment({"Maximum torque to speed ratio."})
 				@RangeDouble(min = 0.0625)
 				public static float maxRatio = 4f;
+			}
+
+			public static class DieselEngine
+			{
+				@Comment({"Fuel tank capacity in mB."})
+				@RangeInt(min = 1)
+				@RequiresMcRestart
+				public static int fuelCapacity = 12000;
+
+				@Comment({"Output torque in IT for the Diesel and Steam Engines."})
+				@RangeDouble(min = 0)
+				public static float producedTorque = 32;
+
+				@Comment({"Output speed in degrees per tick."})
+				@RangeDouble(min = 0)
+				public static float producedSpeed = 64;
+
+				@Comment({"Minimum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float minRatio = 0.25f;
+
+				@Comment({"Maximum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float maxRatio = 4f;
+			}
+
+			public static class SteamEngine
+			{
+				@Comment({"Steam Engine fluid tank capacity (in mB)."})
+				@RangeInt(min = 1)
+				@RequiresMcRestart
+				public static int waterCapacity = 24000;
+
+				@Comment({"Output torque in IT for the Steam Engine."})
+				@RangeDouble(min = 0)
+				public static float producedTorque = 32;
+
+				@Comment({"Output speed in degrees per tick."})
+				@RangeDouble(min = 0)
+				public static float producedSpeed = 64;
+
+				@Comment({"Fluid used per working tick (in mB)."})
+				@RangeInt(min = 1)
+				public static int waterPerTick = 10;
+
+				@Comment({"Minimum fluid temperature required to produce rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int minimumTemperature = 400;
+
+				@Comment({"Fluid temperature at which the engine produces full rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int maximumTemperature = 750;
+
+				@Comment({"Furnace fuel burn rate multiplier. 2 halves the burn time."})
+				@RangeDouble(min = 0.01)
+				public static float fuelBurnRate = 4;
 			}
 
 			public static class MechanicalPump
@@ -1579,6 +1632,14 @@ public class IIConfigHandler
 				@Comment({"How long does it take to fill a projectile with components (in ticks, multiplied by caliber)."})
 				public static int fillingTime = 35;
 			}
+
+			@Comment("Consecutive ticks of excessive speed or torque before a rotary machine fails.")
+			@RangeInt(min = 1)
+			public static int rotaryMachineOverloadTicks = 120;
+
+			@Comment("Consecutive ticks of excessive torque before a motor belt snaps.")
+			@RangeInt(min = 1)
+			public static int motorBeltOverloadTicks = 80;
 		}
 
 		public static class Weapons

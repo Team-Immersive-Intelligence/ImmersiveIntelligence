@@ -29,6 +29,8 @@ public class MechanicalPumpRenderer extends IITileRenderer<TileEntityMechanicalP
 	private IIAnimationCompiledMap rotation, pumping;
 	private AMTModel model;
 
+	//--- Rendering ---//
+
 	@Override
 	public void draw(TileEntityMechanicalPump te, BufferBuilder buf, float partialTicks, Tessellator tes)
 	{
@@ -37,13 +39,13 @@ public class MechanicalPumpRenderer extends IITileRenderer<TileEntityMechanicalP
 
 		//pumping calculation
 		boolean b = te.getWorld().isBlockIndirectlyGettingPowered(te.getPos()) > 0;
-		int a = (int)(30-(25*(te.rotation.getRotationSpeed()/(float)MechanicalPump.speedBreaking)));
+		int a = (int)(30-(25*(te.rotary.getStorage().getRotationSpeed()/(float)MechanicalPump.speedBreaking)));
 		float pumpingProgress = 0;
-		if(te.rotation.getRotationSpeed() > 0)
+		if(te.rotary.getStorage().getRotationSpeed() > 0&&a > 0)
 			pumpingProgress = ((te.getWorld().getTotalWorldTime()%a)+partialTicks)/(float)a*(b?1f: 0f);
 
 		//apply animation
-		rotation.apply(IIRotaryUtils.getDisplayRotation(te, te.rotation, partialTicks));
+		rotation.apply(IIRotaryUtils.getDisplayRotation(te, te.rotary.getStorage(), partialTicks));
 		pumping.apply(pumpingProgress);
 
 		GlStateManager.translate(0, 1, 0);
@@ -55,6 +57,8 @@ public class MechanicalPumpRenderer extends IITileRenderer<TileEntityMechanicalP
 		model.render(tes, buf);
 
 	}
+
+	//--- Models ---//
 
 	@Override
 	public void compileModels(IBlockState state, OBJModel model)

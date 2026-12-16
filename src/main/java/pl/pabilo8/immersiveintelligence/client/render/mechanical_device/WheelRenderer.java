@@ -35,30 +35,33 @@ public class WheelRenderer extends IITileRenderer<TileEntityWheelBase>
 	private AMTModel model;
 	private IIAnimationCompiledMap rotationClockwise, rotationCounterCw;
 
+	//--- Rendering ---//
+
 	@Override
 	public void draw(TileEntityWheelBase te, BufferBuilder buf, float partialTicks, Tessellator tes)
 	{
 		applyStandardRotation(te.facing);
 		boolean clockwise = IIRotaryUtils.shouldRotateClockwise(te.facing);
 
-		//Apply rotation
+		//Turn the wheel
 		float progress = te.getDisplayedRotationProgress(false, partialTicks);
 		(clockwise?rotationClockwise: rotationCounterCw).apply(progress);
 
 		model.render(tes, buf);
 
 		Set<Connection> outputs = ImmersiveNetHandler.INSTANCE.getConnections(te.getWorld(), te.getPos());
-		//Make or get the connection model
+		//Find connected belts
 		if(outputs==null)
 			return;
 		for(Connection connection : outputs)
 		{
-			if(!shouldRenderConnection(te, connection))
+			if(!shouldRenderConnection(te, connection)||!te.getWorld().isBlockLoaded(connection.end)
+					||!(te.getWorld().getTileEntity(connection.end) instanceof TileEntityWheelBase))
 				continue;
 			AMTChain chain = IIModelRegistry.INSTANCE.getMotorBeltConnectionModel(te, connection);
-			//Apply rotation according to the distance travelled along the entire belt loop
+			//Advance the belt loop
 			double speed = te.getOutputSpeed();
-			if(speed < 1)
+			if(speed <= 0)
 				chain.setProgress(0);
 			else
 			{
@@ -77,6 +80,8 @@ public class WheelRenderer extends IITileRenderer<TileEntityWheelBase>
 		return connection.start.getY()!=connection.end.getY()||((
 				(axisX?connection.start.getX(): connection.start.getZ()) <= (axisX?connection.end.getX(): connection.end.getZ())));
 	}
+
+	//--- Models ---//
 
 	@Override
 	public void compileModels(IBlockState state, OBJModel model)

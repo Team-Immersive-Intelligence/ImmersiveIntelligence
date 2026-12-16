@@ -5,16 +5,19 @@ import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing.AxisDirection;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
-import pl.pabilo8.immersiveintelligence.api.rotary.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
 import pl.pabilo8.immersiveintelligence.client.IIClientUtils;
 import pl.pabilo8.immersiveintelligence.client.render.mechanical_device.BeltModelStorage;
 import pl.pabilo8.immersiveintelligence.client.util.amt.AMTLoader;
 import pl.pabilo8.immersiveintelligence.client.util.amt.AMTUtils;
+import pl.pabilo8.immersiveintelligence.client.util.amt.models.AMTModel;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityMechanicalConnectable;
 import pl.pabilo8.immersiveintelligence.common.util.IIMath;
 import pl.pabilo8.immersiveintelligence.common.util.ResLoc;
@@ -22,6 +25,7 @@ import pl.pabilo8.immersiveintelligence.common.util.amt.AMTModelHeader;
 import pl.pabilo8.immersiveintelligence.common.util.amt.IIAnimation;
 import pl.pabilo8.immersiveintelligence.common.util.amt.IIAnimation.IIAnimationGroup;
 import pl.pabilo8.immersiveintelligence.common.util.amt.IIAnimation.IIVectorLine;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -34,14 +38,14 @@ import java.util.ArrayList;
  */
 public class AMTChain extends AMT
 {
-	//--- Builder values ---//
+	//--- Path Data ---//
 	private final ArrayList<Vec3d> nodes = new ArrayList<>();
 	private AMTQuads segment;
 	private IIVectorLine animPosition, animRotation;
-	private float segmentLength, segmentOffset, progress = 0;
+	private float segmentLength, segmentOffset;
 	private int segments;
 
-	//--- Post-compilation ---//
+	//--- Compiled Path ---//
 	private boolean compiled;
 
 	public AMTChain(String name, Vec3d originPos)
@@ -54,6 +58,8 @@ public class AMTChain extends AMT
 		this(name, header.getOffset(name));
 	}
 
+	//--- Belt Path ---//
+
 	public static AMTChain getChainForNetwork(TileEntityMechanicalConnectable startTE, Connection connection)
 	{
 		//Connection length
@@ -65,7 +71,7 @@ public class AMTChain extends AMT
 		assert endTE!=null;
 		float angle = (float)((Math.atan2(end.x, end.y)*(180/Math.PI))-90);
 
-		//Behold, Grand Wall of Fixes, because making a universal system is too hard of a task
+		//Orient the belt plane
 		if(connection.vertical)
 			angle += 180;
 		else if(startTE.getFacing().getAxisDirection()==AxisDirection.NEGATIVE^mainAxisIsX)
@@ -76,12 +82,11 @@ public class AMTChain extends AMT
 		else
 			angle = -angle;
 
-		//Else ye perish
 		assert connection.cableType instanceof MotorBeltType;
 		AMTChain chain = new AMTChain("chain", Vec3d.ZERO)
 				.withSegmentModel(BeltModelStorage.getModelForBelt(((MotorBeltType)connection.cableType)));
 
-		//First half of first belt wheel
+		//First half of the start connector arc
 		for(float i = 0; i <= 90; i += 45)
 		{
 			Vec2f offset = new Vec2f(
@@ -91,7 +96,7 @@ public class AMTChain extends AMT
 			chain.withNode(offset.x, offset.y, angle+i+90);
 		}
 
-		//Second belt wheel
+		//End connector arc
 		for(float i = 90; i <= 270; i += 45)
 		{
 			Vec2f offset = new Vec2f(
@@ -101,7 +106,7 @@ public class AMTChain extends AMT
 			chain.withNode(offset.x, offset.y, angle+i+90);
 		}
 
-		//Second half of first belt wheel
+		//Second half of the start connector arc
 		for(float i = 270; i <= 360; i += 45)
 		{
 			Vec2f offset = new Vec2f(
@@ -114,12 +119,14 @@ public class AMTChain extends AMT
 		return chain;
 	}
 
+	//--- Builder ---//
+
 	public AMTChain withSegmentModel(AMTQuads segment)
 	{
 		this.segment = new AMTQuads("nucular_chargis", segment.originPos, segment.quads);
 //		this.segment = segment;
 
-		//find min and max points on X axis of the model
+		//Measure the segment along X
 		float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
 		for(BakedQuad quad : segment.quads)
 			for(Vec3d vertex : IIClientUtils.extractVertexPositions(quad))
@@ -129,7 +136,6 @@ public class AMTChain extends AMT
 				if(vertex.x > maxX)
 					maxX = (float)vertex.x;
 			}
-		//the length of a single track segment
 		segmentLength = maxX-minX;
 
 		disposeOf();
@@ -166,33 +172,55 @@ public class AMTChain extends AMT
 		return this;
 	}
 
+	//--- Properties ---//
+
+	@Override
+	public void applyProperties(EasyNBT nbt)
+	{
+		super.applyProperties(nbt);
+		nbt.checkSetString("segment_model", model -> {
+			AMT part = new AMTModel(DefaultVertexFormats.BLOCK, ResLoc.of(model)).batch("segment");
+			if(part instanceof AMTQuads)
+				withSegmentModel((AMTQuads)part);
+		});
+		if(nbt.hasKey("nodes"))
+		{
+			clearNodes();
+			//Convert path nodes from model pixels
+			nbt.streamList(NBTTagCompound.class, "nodes").forEach(node ->
+					withNode(node.getDouble("x")/16d, node.getDouble("y")/16d, node.getDouble("angle")));
+		}
+	}
+
 	public void setProgress(float progress)
 	{
-		this.progress = progress;
+		setProperty(progress);
 	}
+
+	//--- Rendering ---//
 
 	@Override
 	protected void draw(Tessellator tes, BufferBuilder buf)
 	{
 		if(!compiled)
 		{
-			//Total distance used for time calculation later
+			if(segment==null||segmentLength <= 0||nodes.size() < 2)
+				return;
+
+			//Measure the path
 			float totalDistance = 0;
 			int size = nodes.size();
 
-			//Parts from which the animation will be built
 			Vec3d[] positions = new Vec3d[size+1];
 			Vec3d[] rotations = new Vec3d[size+1];
 			float[] times = new float[size+1];
 
-			//Go through all nodes and build the animation
+			//Build the animation path
 			for(int n = 0; n < size; n++)
 			{
-				//Current and next node
 				Vec3d thisNode = nodes.get(n);
 				Vec3d nextNode = nodes.get((int)IIMath.positiveModulo(n-1, nodes.size()));
 
-				//Calculate distance and number of segments
 				times[n] = (float)Math.sqrt(Math.pow(nextNode.x-thisNode.x, 2)+Math.pow(nextNode.y-thisNode.y, 2));
 				positions[n] = new Vec3d(thisNode.x, thisNode.y, 0);
 				rotations[n] = new Vec3d(0, 0, thisNode.z);
@@ -218,11 +246,11 @@ public class AMTChain extends AMT
 		else
 		{
 			GlStateManager.translate(0.5, 0.5, 0.5);
-			//Draw chain elements
+			//Draw belt segments
 			for(int i = 0; i < segments; i++)
 			{
-				Vec3d translate = animPosition.getForTime((progress+(i*segmentOffset))%1f);
-				Vec3d rotate = animRotation.getForTime((progress+(i*segmentOffset))%1f);
+				Vec3d translate = animPosition.getForTime((property+(i*segmentOffset))%1f);
+				Vec3d rotate = animRotation.getForTime((property+(i*segmentOffset))%1f);
 
 				GlStateManager.pushMatrix();
 				GlStateManager.translate(translate.x, translate.y, translate.z);
@@ -243,22 +271,6 @@ public class AMTChain extends AMT
 	}
 
 	@Override
-	protected AMT renamedCopy(String newName)
-	{
-		AMTChain clone = new AMTChain(newName, originPos);
-		clone.nodes.addAll(nodes);
-		clone.segment = segment;
-		return clone;
-	}
-
-	@Override
-	public void disposeOf()
-	{
-		AMTUtils.disposeOf(segment);
-		compiled = false;
-	}
-
-	@Override
 	@Nonnull
 	public AxisAlignedBB getBoundingBox()
 	{
@@ -272,5 +284,23 @@ public class AMTChain extends AMT
 					node.addVector(segmentLength/2, segmentLength/2, segmentLength/2)
 			));
 		return aabb;
+	}
+
+	//--- Lifecycle ---//
+
+	@Override
+	protected AMT renamedCopy(String newName)
+	{
+		AMTChain clone = new AMTChain(newName, originPos);
+		clone.nodes.addAll(nodes);
+		clone.segment = segment;
+		return clone;
+	}
+
+	@Override
+	public void disposeOf()
+	{
+		AMTUtils.disposeOf(segment);
+		compiled = false;
 	}
 }

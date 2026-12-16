@@ -14,7 +14,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.api.data.radio.IRadioDevice;
 import pl.pabilo8.immersiveintelligence.api.data.radio.RadioNetwork;
@@ -243,12 +242,6 @@ public class TileEntityRadioExplosives extends TileEntityMineBase implements ITi
 	{
 		if(wireNetwork.getPowerOutput(0) > 0)
 			explode();
-	}
-
-	@Override
-	public World getConnectorWorld()
-	{
-		return getWorld();
 	}
 
 	@Override

@@ -227,6 +227,16 @@ public abstract class IIManualCategory
 		return createSubFolder(remaining, targetCategory, folder);
 	}
 
+	protected static EasyNBT getSourceForScenario(String name, int duration, float scale, float offsetY)
+	{
+		return EasyNBT.newNBT()
+				.withString("header", "immersiveintelligence:models/manual/"+name+".obj.amt")
+				.withString("animation", "immersiveintelligence:manual/"+name)
+				.withInt("duration", duration)
+				.withFloat("scale", scale)
+				.withFloat("offset_y", offsetY);
+	}
+
 	protected final EasyNBT getSourceForItem(ItemStack stack)
 	{
 		return EasyNBT.newNBT().withItemStack("item", stack);

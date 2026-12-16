@@ -3,7 +3,7 @@ package pl.pabilo8.immersiveintelligence.client.render.mechanical_device;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
-import pl.pabilo8.immersiveintelligence.api.rotary.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
 import pl.pabilo8.immersiveintelligence.client.render.IReloadableModelContainer;
 import pl.pabilo8.immersiveintelligence.client.util.amt.AMTLoader;
 import pl.pabilo8.immersiveintelligence.client.util.amt.models.AMTModel;
@@ -17,19 +17,29 @@ public class BeltModelStorage implements IReloadableModelContainer<BeltModelStor
 {
 	private static final HashMap<MotorBeltType, AMTQuads> beltModels = new HashMap<>();
 
+	//--- Belt Models ---//
+
 	public static AMTQuads getModelForBelt(MotorBeltType belt)
 	{
 		return beltModels.get(belt);
 	}
 
+	//--- Model Loading ---//
+
+	@Override
+	public void registerSprites(TextureMap map)
+	{
+		IIRotaryUtils.getAllMotorBelts().forEach(m ->
+				AMTLoader.preloadTexturesFromOBJ(m.getModelPath(), map));
+	}
+
 	@Override
 	public void reloadModels()
 	{
-		//Start reload
 		beltModels.values().forEach(AMT::disposeOf);
 		beltModels.clear();
 
-		//Load all motor belt textures
+		//Bake belt segments
 		for(MotorBeltType value : IIRotaryUtils.getAllMotorBelts())
 			try
 			{
@@ -38,12 +48,5 @@ public class BeltModelStorage implements IReloadableModelContainer<BeltModelStor
 			{
 				IILogger.error("No AMT found for motor belt \""+value.getUniqueName()+"\". Is the model missing?");
 			}
-	}
-
-	@Override
-	public void registerSprites(TextureMap map)
-	{
-		IIRotaryUtils.getAllMotorBelts().forEach(m ->
-				AMTLoader.preloadTexturesFromOBJ(m.getModelPath(), map));
 	}
 }

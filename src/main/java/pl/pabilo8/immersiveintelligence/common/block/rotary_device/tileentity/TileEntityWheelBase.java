@@ -2,22 +2,29 @@ package pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity;
 
 import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler;
 import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
-import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IBlockBounds;
-import blusunrize.immersiveengineering.common.util.Utils;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing.Axis;
-import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import pl.pabilo8.immersiveintelligence.api.rotary.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.belt.MotorBeltType;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.client.util.carversound.ConditionCompoundSound;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.ICustomBlockBounds;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+import pl.pabilo8.immersiveintelligence.common.util.raytracer.AxisAlignedFacingBB;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingLimitation;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingSettings;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
+
+import static net.minecraft.block.Block.FULL_BLOCK_AABB;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -25,49 +32,31 @@ import java.util.Set;
  * @ii-approved 0.3.1
  * @since 29.12.2019
  */
-public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectable implements IBlockBounds
+public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectable implements ICustomBlockBounds
 {
 	private static final FacingSettings FACING_SETTINGS = new FacingSettings(FacingLimitation.HORIZONTAL_TOWARDS_CLICKED);
 	@SideOnly(Side.CLIENT)
 	private ConditionCompoundSound<TileEntityMechanicalConnectable> loopSound;
 
+	private AxisAlignedFacingBB bounds;
+	private RotaryPower lastSyncedPower;
+	@SyncNBT(time = 0, events = SyncEvents.TILE_ENERGY_CHANGED)
+	public BeltStatus beltStatus = BeltStatus.NORMAL;
+
+	//--- Handling ---//
+
 	@Override
 	public void update()
 	{
 		super.update();
-
-		//Play belt's loop sound
 		if(world.isRemote)
-		{
 			updateSound();
-			return;
-		}
-
-		if(!(limitType instanceof MotorBeltType))
-			return;
-		MotorBeltType belt = (MotorBeltType)limitType;
-		//Throw off motor belts if max torque is exceeded
-		if(getNetwork().getNetworkTorque() > belt.getMaxTorque())
-		{
-			Set<Connection> connections = ImmersiveNetHandler.INSTANCE.getConnections(world, pos);
-			if(connections!=null)
-			{
-				BlockPos p = pos;
-				for(Connection c : connections)
-				{
-					ImmersiveNetHandler.INSTANCE.removeConnection(world, c);
-					p = new BlockPos(new Vec3d(c.start).add(new Vec3d(c.end.subtract(c.start)).scale(0.5)));
-				}
-				Utils.dropStackAtPos(world, p, belt.getBrokenDrop().copy());
-				world.playSound(null, p, belt.getBreakSound(), SoundCategory.BLOCKS, 2f, 1f);
-			}
-		}
 	}
 
 	@SideOnly(Side.CLIENT)
 	private void updateSound()
 	{
-		//Stop playing sound if the wheel is not moving
+		//Stop idle belt sounds
 		if(limitType==null||getNetwork().getNetworkSpeed() <= 0)
 		{
 			if(loopSound!=null)
@@ -76,7 +65,7 @@ public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectabl
 			return;
 		}
 
-		//Start playing sound if the wheel is moving
+		//Start the belt loop
 		if(loopSound==null)
 		{
 			Set<Connection> connections = ImmersiveNetHandler.INSTANCE.getConnections(world, pos);
@@ -97,11 +86,35 @@ public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectabl
 			loopSound.setPitch(((float)MathHelper.clamp(getNetwork().getNetworkSpeed()/80f, 0, 2)));
 	}
 
-	@Nonnull
+	//--- Belt Network ---//
+
 	@Override
-	public FacingSettings getFacingSettings()
+	public void receiveBeltPower(RotaryPower power, BeltStatus status)
 	{
-		return FACING_SETTINGS;
+		power.applyTo(energy);
+		beltNetwork.setValues(power.speed, power.torque);
+		boolean warningChanged = beltStatus!=status;
+		beltStatus = status;
+		if(warningChanged||lastSyncedPower==null||!power.equals(lastSyncedPower)
+				&&(power==RotaryPower.STOPPED||world.getTotalWorldTime()%5==0))
+		{
+			lastSyncedPower = power;
+			onChange();
+		}
+	}
+
+	@Override
+	public BeltStatus getBeltStatus()
+	{
+		return beltStatus;
+	}
+
+	@Override
+	public void onConnectivityUpdate(BlockPos pos, int dimension)
+	{
+		super.onConnectivityUpdate(pos, dimension);
+		if(!world.isRemote)
+			RotaryConnections.invalidate(world);
 	}
 
 	@Override
@@ -111,30 +124,19 @@ public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectabl
 	}
 
 	@Override
-	public void onConnectivityUpdate(BlockPos pos, int dimension)
+	public Axis getConnectionAxis()
 	{
-		super.onConnectivityUpdate(pos, dimension);
-		refreshBeltNetwork = false;
+		if(facing.getAxis()==Axis.Y)
+			return Axis.Y;
+		return facing.rotateY().getAxis();
 	}
 
+	//--- Animation ---//
+
 	@Override
-	public float[] getBlockBounds()
+	public double getOutputSpeed()
 	{
-		float length = .625f;
-		float wMin = 0.5f-getRadius()/16f;
-		float wMax = 0.5f+getRadius()/16f;
-		switch(facing.getOpposite())
-		{
-			case SOUTH:
-				return new float[]{wMin, wMin, 0, wMax, wMax, length};
-			case NORTH:
-				return new float[]{wMin, wMin, 1-length, wMax, wMax, 1};
-			case EAST:
-				return new float[]{0, wMin, wMin, length, wMax, wMax};
-			case WEST:
-				return new float[]{1-length, wMin, wMin, 1, wMax, wMax};
-		}
-		return new float[]{0, 0, 0, 1, 1, 1};
+		return getNetwork().getNetworkSpeed();
 	}
 
 	@Override
@@ -151,32 +153,44 @@ public abstract class TileEntityWheelBase extends TileEntityMechanicalConnectabl
 		Set<Connection> connections = ImmersiveNetHandler.INSTANCE.getConnections(world, pos);
 		if(connections!=null)
 			for(Connection connection : connections)
-				if(connection.cableType instanceof MotorBeltType)
+				if(connection.cableType instanceof MotorBeltType&&world.isBlockLoaded(connection.end))
 				{
+					TileEntity other = world.getTileEntity(connection.end);
+					if(!(other instanceof TileEntityWheelBase))
+						return 1d;
 					double x = connection.end.getX()-connection.start.getX();
 					double y = connection.end.getY()-connection.start.getY();
 					double z = connection.end.getZ()-connection.start.getZ();
-					double circumference = 2*Math.PI*(getRadius()+1)/16d;
-					double beltLength = 2*Math.sqrt(x*x+y*y+z*z)+circumference;
-					return beltLength/circumference;
+					double otherRadius = ((TileEntityWheelBase)other).getRadius();
+					double radiusDelta = (getRadius()-otherRadius)/16d;
+					double beltLength = 2*Math.sqrt(x*x+y*y+z*z+radiusDelta*radiusDelta)
+							+Math.PI*(getRadius()+otherRadius+2)/16d;
+					return beltLength/(2*Math.PI*getRadius()/16d);
 				}
 		return 1d;
 	}
 
-	/**
-	 * Only for visuals
-	 */
+	//--- Placement ---//
+
+	@Nonnull
 	@Override
-	public double getOutputSpeed()
+	public FacingSettings getFacingSettings()
 	{
-		return getNetwork().getNetworkSpeed();
+		return FACING_SETTINGS;
 	}
 
+	@Nonnull
 	@Override
-	public Axis getConnectionAxis()
+	public AxisAlignedBB getBoundingBox()
 	{
 		if(facing.getAxis()==Axis.Y)
-			return Axis.Y;
-		return facing.rotateY().getAxis();
+			return FULL_BLOCK_AABB;
+		if(bounds==null)
+		{
+			float radius = getRadius()/16f;
+			float min = .5f-radius, max = .5f+radius;
+			bounds = new AxisAlignedFacingBB(min, min, 0, max, max, .625);
+		}
+		return bounds.getFacing(facing, false);
 	}
 }

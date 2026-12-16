@@ -71,7 +71,7 @@ public class DataWireNetwork
 			if(start!=null&&!knownNets.contains(start.getDataNetwork()))
 			{
 				DataWireNetwork newNet = new DataWireNetwork();
-				updateConnectors(Utils.toCC(start), start.getConnectorWorld(), newNet);
+				updateConnectors(Utils.toCC(start), start.getIIWorld(), newNet);
 				knownNets.add(newNet);
 			}
 		}

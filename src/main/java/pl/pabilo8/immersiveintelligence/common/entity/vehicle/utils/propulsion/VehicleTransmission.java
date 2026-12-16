@@ -5,8 +5,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumFacing.AxisDirection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.common.util.INBTSerializable;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy;
-import pl.pabilo8.immersiveintelligence.api.rotary.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityVehicleBase;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.utils.part.EntityVehicleWheel;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.utils.part.IVehicleComponent;
@@ -75,7 +75,7 @@ public class VehicleTransmission<V extends EntityVehicleBase<V>> implements IVeh
 		return this;
 	}
 
-	//--- Methods ---//
+	//--- Handling ---//
 
 	public void onUpdate()
 	{
@@ -198,7 +198,7 @@ public class VehicleTransmission<V extends EntityVehicleBase<V>> implements IVeh
 		nextGear = nbt.getInteger("nextGear");
 	}
 
-	//--- INBTSerializable ---//
+	//--- IVehicleComponent ---//
 
 	@Nullable
 	@Override

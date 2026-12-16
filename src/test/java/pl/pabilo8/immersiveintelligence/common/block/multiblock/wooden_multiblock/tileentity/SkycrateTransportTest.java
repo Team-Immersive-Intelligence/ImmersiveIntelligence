@@ -11,17 +11,22 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import org.apache.logging.log4j.LogManager;
 import org.junit.jupiter.api.*;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
 import pl.pabilo8.immersiveintelligence.api.rotary.IMotorGear;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy.RotationSide;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy.RotationSide;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.api.utils.MinecartBlockHelper;
 import pl.pabilo8.immersiveintelligence.api.utils.minecart.EntityMinecartCrateBase;
 import pl.pabilo8.immersiveintelligence.api.utils.minecart.IMinecartBlockPickable;
@@ -32,6 +37,7 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multibloc
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.multiblock.MultiblockSkyCrateStation;
 import pl.pabilo8.immersiveintelligence.common.entity.EntitySkyCrate;
 import pl.pabilo8.immersiveintelligence.common.entity.EntitySkycrateInternal;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
@@ -58,6 +64,7 @@ public class SkycrateTransportTest extends GameTestBasic
 	private static MultiblockSkyCratePost originalPost;
 	private static TestMount mountItem;
 	private World world;
+	private Capability<IRotaryEnergy> previousRotaryCapability;
 	private WireType wire;
 	private final AtomicLong worldTime = new AtomicLong();
 
@@ -119,8 +126,11 @@ public class SkycrateTransportTest extends GameTestBasic
 	}
 
 	@BeforeEach
+	@SuppressWarnings("unchecked")
 	void setUp() throws ReflectiveOperationException
 	{
+		previousRotaryCapability = CapabilityRotaryEnergy.ROTARY_ENERGY;
+		CapabilityRotaryEnergy.ROTARY_ENERGY = mock(Capability.class);
 		world = mock(World.class);
 		java.lang.reflect.Field provider = World.class.getField("provider");
 		provider.setAccessible(true);
@@ -141,7 +151,9 @@ public class SkycrateTransportTest extends GameTestBasic
 	@AfterEach
 	void clearConnections()
 	{
+		CapabilityRotaryEnergy.ROTARY_ENERGY = previousRotaryCapability;
 		ImmersiveNetHandler.INSTANCE.directConnections.remove(DIMENSION);
+		RotaryConnections.unload(world);
 	}
 
 	private CrateStation crateStation()
@@ -261,8 +273,8 @@ public class SkycrateTransportTest extends GameTestBasic
 		doReturn(master).when(dummy).master();
 		dummy.dummyCleanup();
 		EnumFacing side = dummy.getDirection("rotary");
-		assertSame(master.rotation, dummy.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, side));
-		assertEquals(RotationSide.INPUT, master.rotation.getSide(side));
+		assertSame(master.rotary.getStorage(), dummy.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, side));
+		assertEquals(RotationSide.INPUT, master.rotary.getStorage().getSide(side));
 		assertNull(dummy.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, side.getOpposite()));
 		dummy.pos = master.pos = 2;
 		assertSame(master.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, master.getDirection("cargo_input")),
@@ -277,19 +289,19 @@ public class SkycrateTransportTest extends GameTestBasic
 		station.inventory.set(5, new ItemStack(Items.BANNER));
 		station.animation = 4;
 		station.progress = 13;
-		station.rotation.setRotationSpeed(5);
-		station.rotation.setTorque(7);
+		station.rotary.getStorage().setRotationSpeed(5);
+		station.rotary.getStorage().setTorque(7);
 		NBTTagCompound saved = new NBTTagCompound();
 		station.writeCustomNBT(saved, false);
 		assertEquals(6, saved.getTagList("inventory", 10).tagCount());
 		CrateStation restored = crateStation();
-		Object originalRotation = restored.rotation;
+		Object originalRotation = restored.rotary.getStorage();
 		restored.readCustomNBT(saved, false);
 		assertEquals(4, restored.animation);
 		assertEquals(13, restored.progress);
-		assertSame(originalRotation, restored.rotation);
-		assertEquals(5, restored.rotation.getRotationSpeed());
-		assertEquals(7, restored.rotation.getTorque());
+		assertSame(originalRotation, restored.rotary.getStorage());
+		assertEquals(5, restored.rotary.getStorage().getRotationSpeed());
+		assertEquals(7, restored.rotary.getStorage().getTorque());
 		assertEquals(Items.APPLE, restored.inventory.get(3).getItem());
 	}
 
@@ -305,6 +317,51 @@ public class SkycrateTransportTest extends GameTestBasic
 		station.receiveMessageFromClient(update);
 		assertEquals(5, station.animation);
 		assertEquals(Items.APPLE, station.crate.getItem());
+	}
+
+	@Test
+	void losesAndRecoversDriveWithoutLosingStationProgress()
+	{
+		CrateStation station = crateStation();
+		station.animation = 2;
+		station.progress = 12;
+		BlockPos inputPort = station.getPOIPos(MultiblockPOI.ROTARY_INPUT);
+		TileEntitySkyCrateStation dummy = spy(new TileEntitySkyCrateStation());
+		dummy.setWorld(world);
+		dummy.setPos(inputPort);
+		dummy.formed = true;
+		dummy.pos = 6;
+		doReturn(station).when(dummy).master();
+		when(world.getTileEntity(inputPort)).thenReturn(dummy);
+		station.onUpdate();
+		assertEquals(12, station.progress);
+		assertEquals(2, station.animation);
+
+		EnumFacing side = dummy.getDirection("rotary");
+		BlockPos sourcePos = inputPort.offset(side);
+		TileEntity source = mock(TileEntity.class);
+		when(source.getPos()).thenReturn(sourcePos);
+		RotaryStorage drive = new RotaryStorage()
+		{
+			@Override
+			public RotationSide getSide(EnumFacing face)
+			{
+				return face==side.getOpposite()?RotationSide.OUTPUT: RotationSide.NONE;
+			}
+		};
+		when(source.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, side.getOpposite())).thenReturn(drive);
+		when(world.getTileEntity(sourcePos)).thenReturn(source);
+		drive.publishOutput(world, sourcePos, RotaryPower.of(80, 8));
+		worldTime.incrementAndGet();
+		station.onUpdate();
+		assertTrue(station.progress > 12);
+		assertEquals(2, station.animation);
+
+		float progress = station.progress;
+		when(world.isBlockLoaded(inputPort)).thenReturn(false);
+		station.onUpdate();
+		assertEquals(progress, station.progress);
+		assertSame(RotaryPower.STOPPED, station.rotary.getPower());
 	}
 
 	@Test
