@@ -1,0 +1,30 @@
+{
+  "origins": {
+    "smoke_exhaust1": [
+      24,
+      65,
+      45
+    ],
+    "smoke_exhaust2": [
+      35,
+      65,
+      56
+    ],
+    "electric_discharge": [
+      8,
+      39,
+      8
+    ],
+    "fumes_vent1": [
+      -16,
+      26,
+      56
+    ],
+    "fumes_vent2": [
+      -16,
+      21,
+      56
+    ]
+  },
+  "hierarchy": {}
+}

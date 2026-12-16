@@ -1,4 +1,4 @@
-# Made with Blockbench
+# Made by Pabilo8 with Blockbench
 
 newmtl common_bottom
 map_Kd immersiveintelligence:blocks/common/common_bottom
@@ -17,8 +17,10 @@ map_Kd immersiveintelligence:blocks/common/common_cable_and_pipe
 newmtl common_thingies
 map_Kd immersiveintelligence:blocks/common/common_thingies
 newmtl common_thingies2
-map_Kd immersiveintelligence:blocks/common_thingies2
+map_Kd immersiveintelligence:blocks/common/common_thingies2
 newmtl small_chemical_reactor
-map_Kd immersiveintelligence:blocks/small_chemical_reactor
+map_Kd immersiveintelligence:blocks/multiblock/small_chemical_reactor
 newmtl co2_collector
-map_Kd immersiveintelligence:blocks/co2_collector
+map_Kd immersiveintelligence:blocks/metal_device/co2_collector
+newmtl none
+Kd 1 1 1

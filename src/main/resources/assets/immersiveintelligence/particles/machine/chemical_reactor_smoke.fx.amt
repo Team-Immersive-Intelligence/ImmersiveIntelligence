@@ -1,0 +1,17 @@
+{
+  "type": "ParticleVanilla",
+  "textures": [
+    "immersiveintelligence:particle/smoke/paaa0",
+    "immersiveintelligence:particle/smoke/paaa1"
+  ],
+  "max_lifetime": 32,
+  "draw_stage": "custom_smoke_noise_shader",
+  "aabb": 0.3,
+  "color": "c3c3c3",
+  "programs": [
+    "smoke_transition",
+    "lifetime_retexture",
+    "gravity(0.92,-0.005)"
+  ],
+  "size": 0.225
+}

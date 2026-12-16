@@ -362,8 +362,7 @@ public class IIRecipeJEIWrapper<T extends IIMultiblockRecipe> implements IRecipe
 		//Draw components
 		for(LayoutComponent component : recipeLayout.getComponents())
 		{
-			if(component.getType()==IIRecipeLayout.ComponentType.MULTIBLOCK_MODEL||
-					(component.getData()==null&&component.getType()!=IIRecipeLayout.ComponentType.INFO_DISPLAY))
+			if(component.getType()==IIRecipeLayout.ComponentType.MULTIBLOCK_MODEL)
 				continue;
 			int x = component.getX();
 			int y = component.getY();
@@ -371,7 +370,7 @@ public class IIRecipeJEIWrapper<T extends IIMultiblockRecipe> implements IRecipe
 			int height = component.getHeight();
 			String subtype = component.getSubtype();
 
-			if(component.getData()==null||component.getIoType()==IOType.NEUTRAL)
+			if(component.getIoType()==IOType.NEUTRAL||component.getType()==IIRecipeLayout.ComponentType.INFO_DISPLAY)
 			{
 				if(component.getType()==IIRecipeLayout.ComponentType.INFO_DISPLAY)
 					drawInfoDisplay(mc, component, x, y, width, height, subtype);

@@ -1,610 +1,212 @@
 {
   "bounds": {
-    "part_19": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_20": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_34": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_22": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_23": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_37": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_38": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_52": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_53": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_67": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_68": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_82": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_83": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_25": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_26": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_40": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_41": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_55": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_56": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_70": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_71": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_85": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_86": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_29": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_0": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_2": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_15": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_16": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_17": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_32": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      12.0
-    ],
-    "part_35": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_50": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_63": [
-      4.0,
-      0,
-      0,
-      16,
-      16,
-      14.722
-    ],
-    "part_64": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      14.722
-    ],
-    "part_65": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      10.0
-    ],
-    "part_80": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      10.0
-    ],
-    "part_95": [
-      0,
-      0,
-      0,
-      16,
-      10.0,
-      9.0
-    ],
-    "part_6": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_8": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_21": [
-      0.125,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_36": [
-      1.677,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_51": [
-      3.0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_66": [
-      4.0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_97": [
-      0,
-      0,
-      0,
-      16,
-      2.0,
-      16
-    ],
-    "part_98": [
-      0,
-      0,
-      0,
-      16,
-      10.0,
-      16
-    ],
-    "part_100": [
-      0,
-      0,
-      0,
-      16,
-      4.0,
-      16
-    ],
-    "part_101": [
-      0,
-      0,
-      0,
-      16,
-      4.0,
-      16
-    ],
-    "part_13": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_28": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_43": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_58": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_73": [
-      0,
-      0,
-      4.0,
-      16,
-      16,
-      16
-    ],
-    "part_74": [
-      0,
-      0,
-      4.0,
-      16,
-      16,
-      16
-    ],
-    "part_1": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_3": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_4": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_5": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_7": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_9": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_10": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_11": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_12": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_14": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_27": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_42": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ],
-    "part_57": [
-      0,
-      0,
-      0,
-      16,
-      16,
-      16
-    ]
+    "model_aabb_1": [6.75, 7, 0, 9.75, 16, 4.5],
+    "model_aabb_2": [5, 5, 0, 11, 11, 1],
+    "model_aabb_3": [6, 13, 0, 10, 16, 5],
+    "model_aabb_4": [6.75, 0, 1.5, 9.75, 16, 4.5],
+    "model_aabb_5": [6, 0, 0, 10, 2, 5],
+    "model_aabb_6": [6, 3, 1, 10, 16, 5],
+    "model_aabb_7": [6, 0, 1, 10, 1, 5],
+    "model_aabb_8": [15, 0, 0, 16, 16, 16],
+    "model_aabb_9": [0, 2, 0, 14, 16, 16],
+    "model_aabb_10": [3, 0, 0, 11, 2, 12],
+    "model_aabb_11": [0, 0, 0, 1, 16, 16],
+    "model_aabb_12": [2, 2, 0, 16, 16, 16],
+    "model_aabb_13": [5, 0, 0, 13, 2, 12],
+    "model_aabb_14": [3, 0, 4, 11, 2, 16],
+    "model_aabb_15": [5, 0, 4, 13, 2, 16],
+    "model_aabb_16": [0, 0, 0, 14, 16, 16],
+    "model_aabb_17": [2, 0, 0, 16, 16, 16],
+    "model_aabb_18": [0, 2, 0, 16, 16, 16],
+    "model_aabb_19": [4, 0, 0, 16, 2, 12],
+    "model_aabb_20": [0, 0, 0, 12, 2, 12],
+    "model_aabb_21": [4, 0, 4, 16, 2, 16],
+    "model_aabb_22": [0, 0, 4, 12, 2, 16],
+    "model_aabb_23": [1, 0, 13, 3, 2, 15],
+    "model_aabb_24": [13, 0, 13, 15, 2, 15],
+    "model_aabb_25": [1, 0, 1, 3, 2, 3],
+    "model_aabb_26": [13, 0, 1, 15, 2, 3],
+    "model_aabb_27": [0, 0, 0, 16, 16, 16],
+    "model_aabb_28": [0, 0, 0, 16, 15, 16],
+    "model_aabb_29": [2, 15, 2, 14, 16, 14],
+    "model_aabb_30": [4, 0, 4, 12, 16, 12],
+    "model_aabb_31": [4, 0, 4, 16, 12, 12],
+    "model_aabb_32": [0, 4, 4, 13, 12, 15],
+    "model_aabb_33": [3, 2, 15, 15, 14, 16],
+    "model_aabb_34": [0.00105, 0, 0, 16, 3.03138, 16],
+    "model_aabb_35": [3, 6, 3, 15, 10, 13],
+    "model_aabb_36": [15, 6, 2, 16, 10, 14],
+    "model_aabb_37": [15, 5, 15, 16, 14, 16],
+    "model_aabb_38": [1.67637, 4.71339, 5, 4.31769, 10.89547, 11],
+    "model_aabb_39": [4, 4, 0, 16, 12, 12],
+    "model_aabb_40": [15, 3, 3, 16, 13, 13],
+    "model_aabb_41": [14, 1.06976, 10.37268, 16, 7.35286, 14.72101],
+    "model_aabb_42": [0, 4, 1, 11, 12, 12],
+    "model_aabb_43": [1, 2, 0, 13, 14, 1],
+    "model_aabb_44": [0, 3, 3, 3, 13, 13],
+    "model_aabb_45": [0, 1.06976, 10.37268, 4, 7.35286, 14.72101],
+    "model_aabb_46": [4, 0, 4, 12, 12, 16],
+    "model_aabb_47": [2, 0, 2, 14, 1, 14],
+    "model_aabb_48": [13.75287, 1.77887, 0, 15.8663, 3.03138, 2],
+    "model_aabb_49": [0.00158, 0, 0, 16, 2.03994, 2],
+    "model_aabb_50": [0, 4, 1, 15, 12, 12],
+    "model_aabb_51": [5, 2, 0, 16, 14, 1],
+    "model_aabb_52": [0, 0, 0, 0.25788, 2.03994, 2],
+    "model_aabb_53": [0, 2, 0, 1, 14, 1],
+    "model_aabb_54": [4, 0, 0, 12, 12, 12],
+    "model_aabb_55": [4, 4, 1, 12, 16, 16],
+    "model_aabb_56": [4, 0, 1, 12, 16, 9],
+    "model_aabb_57": [3, 2, 0, 13, 6, 10],
+    "model_aabb_58": [12.5, 1, 2, 14.5, 7, 8],
+    "model_aabb_59": [4, 0, 0, 12, 10, 9],
+    "model_aabb_60": [4, 0, 4, 12, 10, 16],
+    "model_aabb_61": [0, 0, 3, 1, 2, 13],
+    "model_aabb_62": [1.85554, 0.21256, 9, 11.90052, 2.50928, 16],
+    "model_aabb_63": [10.64801, 1.3873, 11, 12.89197, 3.63125, 14],
+    "model_aabb_64": [2.83176, 1.39172, 9.43737, 12.02991, 2.60268, 15.86228],
+    "model_aabb_65": [10.51749, 3.37019, 5, 11.63947, 4.49217, 8],
+    "model_aabb_66": [10.64801, 2.37874, 6, 11.77, 3.50072, 7],
+    "model_aabb_67": [3.57737, 2.4565, 1, 4.69935, 3.57848, 4],
+    "model_aabb_68": [0.86409, 0.08203, 1, 12.89197, 2.6398, 4],
+    "model_aabb_69": [0.86409, 0.08203, 5, 12.89197, 2.6398, 8],
+    "model_aabb_70": [13.75287, 0, 0, 16, 3.03138, 16],
+    "model_aabb_71": [0.00105, 0, 0, 16, 2.03994, 16],
+    "model_aabb_72": [15, 5, 0, 16, 14, 14],
+    "model_aabb_73": [2, 0, 2, 14, 4, 14],
+    "model_aabb_74": [3, 0, 3, 16, 2, 13],
+    "smoke_exhaust1": [-1, -1, -1, 1, 1, 1],
+    "smoke_exhaust2": [-1, -1, -1, 1, 1, 1],
+    "electric_discharge": [-1, -1, -1, 1, 1, 1],
+    "fumes_vent1": [-1, -1, -1, 1, 1, 1],
+    "fumes_vent2": [-1, -1, -1, 1, 1, 1]
   },
+  "name": "II:SmallChemicalReactor",
+  "master": [1, 0, 0],
   "positions": {
-    "19": "part_19",
-    "20": "part_20",
-    "34": "part_34",
-    "22": "part_22",
-    "23": "part_23",
-    "37": "part_37",
-    "38": "part_38",
-    "52": "part_52",
-    "53": "part_53",
-    "67": "part_67",
-    "68": "part_68",
-    "82": "part_82",
-    "83": "part_83",
-    "25": "part_25",
-    "26": "part_26",
-    "40": "part_40",
-    "41": "part_41",
-    "55": "part_55",
-    "56": "part_56",
-    "70": "part_70",
-    "71": "part_71",
-    "85": "part_85",
-    "86": "part_86",
-    "29": "part_29",
-    "0": "part_0",
-    "2": "part_2",
-    "15": "part_15",
-    "16": "part_16",
-    "17": "part_17",
-    "32": "part_32",
-    "35": "part_35",
-    "50": "part_50",
-    "63": "part_63",
-    "64": "part_64",
-    "65": "part_65",
-    "80": "part_80",
-    "95": "part_95",
-    "6": "part_6",
-    "8": "part_8",
-    "21": "part_21",
-    "36": "part_36",
-    "51": "part_51",
-    "66": "part_66",
-    "97": "part_97",
-    "98": "part_98",
-    "100": "part_100",
-    "101": "part_101",
-    "13": "part_13",
-    "28": "part_28",
-    "43": "part_43",
-    "58": "part_58",
-    "73": "part_73",
-    "74": "part_74",
-    "1": "part_1",
-    "3": "part_3",
-    "4": "part_4",
-    "5": "part_5",
-    "7": "part_7",
-    "9": "part_9",
-    "10": "part_10",
-    "11": "part_11",
-    "12": "part_12",
-    "14": "part_14",
-    "27": "part_27",
-    "42": "part_42",
-    "57": "part_57"
+    "15": ["model_aabb_31", "model_aabb_47", "model_aabb_48", "model_aabb_49"],
+    "16": ["model_aabb_50", "model_aabb_51", "model_aabb_52"],
+    "17": ["model_aabb_30", "model_aabb_47", "model_aabb_53"],
+    "18": [
+      "model_aabb_62",
+      "model_aabb_63",
+      "model_aabb_64",
+      "model_aabb_65",
+      "model_aabb_66",
+      "model_aabb_67",
+      "model_aabb_68",
+      "model_aabb_69",
+      "model_aabb_70",
+      "model_aabb_71",
+      "model_aabb_72"
+    ],
+    "21": ["model_aabb_30", "model_aabb_34", "model_aabb_35", "model_aabb_36", "model_aabb_37"],
+    "28": ["model_aabb_47", "model_aabb_30"],
+    "32": "model_aabb_54",
+    "35": "model_aabb_55",
+    "36": ["model_aabb_30", "model_aabb_35", "model_aabb_38", "model_aabb_36"],
+    "37": ["model_aabb_18", "model_aabb_19", "model_aabb_23"],
+    "38": ["model_aabb_18", "model_aabb_20", "model_aabb_24"],
+    "39": ["model_aabb_1", "model_aabb_2", "model_aabb_3"],
+    "40": ["model_aabb_18", "model_aabb_21", "model_aabb_25"],
+    "41": ["model_aabb_18", "model_aabb_22", "model_aabb_26"],
+    "50": ["model_aabb_56", "model_aabb_57", "model_aabb_58"],
+    "51": ["model_aabb_30", "model_aabb_35", "model_aabb_36"],
+    "52": ["model_aabb_8", "model_aabb_9", "model_aabb_10"],
+    "53": ["model_aabb_11", "model_aabb_12", "model_aabb_13"],
+    "54": ["model_aabb_4", "model_aabb_5", "model_aabb_6"],
+    "55": ["model_aabb_8", "model_aabb_9", "model_aabb_14"],
+    "56": ["model_aabb_11", "model_aabb_12", "model_aabb_15"],
+    "57": ["model_aabb_28", "model_aabb_29"],
+    "63": ["model_aabb_39", "model_aabb_40", "model_aabb_41"],
+    "64": ["model_aabb_42", "model_aabb_43", "model_aabb_44", "model_aabb_45"],
+    "66": "model_aabb_46",
+    "69": "model_aabb_7",
+    "73": "model_aabb_31",
+    "74": ["model_aabb_32", "model_aabb_33"],
+    "82": ["model_aabb_18", "model_aabb_19"],
+    "83": ["model_aabb_18", "model_aabb_20"],
+    "85": ["model_aabb_18", "model_aabb_21"],
+    "86": ["model_aabb_18", "model_aabb_22"],
+    "95": "model_aabb_59",
+    "97": "model_aabb_74",
+    "98": ["model_aabb_60", "model_aabb_61"],
+    "67,70": ["model_aabb_8", "model_aabb_16"],
+    "68,71": ["model_aabb_11", "model_aabb_17"],
+    "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,19,20,22,23,24,25,26,27,29,34,42": "model_aabb_27",
+    "43,58": "model_aabb_30",
+    "65,80": ["model_aabb_56", "model_aabb_57"],
+    "100,101": "model_aabb_73"
   },
   "poi": {
-    "fluid_input_1": 6,
-    "fluid_input_2": 13,
-    "fluid_output": 0,
-    "item_output": 2,
-    "redstone": 29,
     "energy": 34,
-    "catalyst_input": 8,
-    "item_input": 12
+    "redstone": 29,
+    "fluid_input_1": 13,
+    "fluid_input_2": [6, 8],
+    "item_input": 8,
+    "catalyst_input": 12,
+    "item_output": 2,
+    "fluid_output": 0,
+    "fumes": 29
+  },
+  "rotations": {
+    "energy": "up",
+    "redstone": "none",
+    "fluid_input_1": "none",
+    "fluid_input_2": "clockwise_90",
+    "item_input": "counterclockwise_90",
+    "catalyst_input": "clockwise_90",
+    "item_output": "clockwise_180",
+    "fluid_output": "clockwise_180",
+    "fumes": "clockwise_90"
+  },
+  "tactile_transforms": {
+    "all": {
+      "offset": [0, 0, 0]
+    },
+    "south": {
+      "rotation": [0, 0, 0],
+      "flip_xz_size": false
+    },
+    "west": {
+      "rotation": [0, 90, 0],
+      "flip_xz_size": true
+    },
+    "north": {
+      "rotation": [0, 180, 0],
+      "flip_xz_size": false
+    },
+    "east": {
+      "rotation": [0, 270, 0],
+      "flip_xz_size": true
+    },
+    "mirrored": {}
+  },
+  "tactile": {
+    "_schema": "immersiveintelligence:models/block/multiblock/small_chemical_reactor/small_chemical_reactor_base.obj.amt",
+    "smoke_exhaust1": [
+      {
+        "type": "smoke_exhaust1"
+      }
+    ],
+    "smoke_exhaust2": [
+      {
+        "type": "smoke_exhaust2"
+      }
+    ],
+    "electric_discharge": [
+      {
+        "type": "electric_discharge"
+      }
+    ],
+    "fumes_vent1": [
+      {
+        "type": "fumes_vent1"
+      }
+    ],
+    "fumes_vent2": [
+      {
+        "type": "fumes_vent2"
+      }
+    ]
   }
 }

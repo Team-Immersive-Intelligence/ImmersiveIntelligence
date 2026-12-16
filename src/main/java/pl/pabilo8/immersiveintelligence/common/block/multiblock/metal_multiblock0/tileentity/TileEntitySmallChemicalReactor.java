@@ -3,17 +3,23 @@ package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multibloc
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import pl.pabilo8.immersiveintelligence.api.crafting.SmallChemicalReactorRecipe;
 import pl.pabilo8.immersiveintelligence.api.crafting.recipe.IIMultiblockRecipe;
-import pl.pabilo8.immersiveintelligence.common.IIUtils;
-import pl.pabilo8.immersiveintelligence.common.IIGUI;
+import pl.pabilo8.immersiveintelligence.client.util.carversound.ConditionCompoundSound;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.SmallChemicalReactor;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
+import pl.pabilo8.immersiveintelligence.common.IIGUI;
+import pl.pabilo8.immersiveintelligence.common.IISounds;
+import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.multiblock.MultiblockSmallChemicalReactor;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialCatalyst;
 import pl.pabilo8.immersiveintelligence.common.util.IIEnergyStorage;
@@ -22,6 +28,7 @@ import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import pl.pabilo8.immersiveintelligence.common.util.fluid.FilteredFluidTank;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.production.TileEntityMultiblockProductionSingle;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Comparator;
 
@@ -31,6 +38,9 @@ import java.util.Comparator;
  */
 public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProductionSingle<TileEntitySmallChemicalReactor, SmallChemicalReactorRecipe>
 {
+	@SideOnly(Side.CLIENT)
+	private ConditionCompoundSound<TileEntitySmallChemicalReactor> heatingSound;
+
 	@SyncNBT(name = "tank0", events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_RECIPE_CHANGED, SyncEvents.TILE_CUSTOM1})
 	public FilteredFluidTank tankInput1;
 	@SyncNBT(name = "tank1", events = {SyncEvents.TILE_GUI_OPENED, SyncEvents.TILE_RECIPE_CHANGED, SyncEvents.TILE_CUSTOM1})
@@ -62,19 +72,20 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	@Override
 	protected void onUpdate()
 	{
-		if(!world.isRemote&&currentProcess!=null&&!hasInputs(currentProcess.recipe))
-		{
-			currentProcess = null;
-			markDirty();
-			updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
-		}
-		IIMultiblockProcess<SmallChemicalReactorRecipe> previous = currentProcess;
-		float previousTicks = previous==null?0: previous.ticks;
+		//Actual production happens here:
 		super.onUpdate();
-		if(!world.isRemote&&(previous!=currentProcess||currentProcess!=null&&currentProcess.ticks!=previousTicks))
-			markDirty();
-		if(!world.isRemote&&world.getTotalWorldTime()%10==0)
+
+		//Play sound and create particles on client
+		if(world.isRemote)
 		{
+			updateClientEffects();
+			return;
+		}
+
+		//Server-side update
+		if(world.getTotalWorldTime()%10==0)
+		{
+			//Bucket slot interaction
 			boolean update = IIUtils.handleBucketTankInteraction(tankInput1, inventory,
 					MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_INPUT,
 					MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_OUTPUT, true);
@@ -84,20 +95,52 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 			update |= IIUtils.handleBucketTankInteraction(tankOutput1, inventory,
 					MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_INPUT,
 					MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_OUTPUT, true);
+
+			//Output fluids
 			for(int output : getPOI("fluid_output"))
 				update |= IIUtils.outputFluidToTank(tankOutput1, 100, getBlockPosForPos(output), world, facing.getOpposite());
+
+			//Output items
 			int previousOutputCount = inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT).getCount();
 			attemptStackOutput(itemOutputHandler, getDirection("item_output"), getPOI("item_output"));
 			if(inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT).getCount()!=previousOutputCount)
-			{
-				markDirty();
 				updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
-			}
+
 			if(update)
-			{
-				markDirty();
 				updateTileForEvent(SyncEvents.TILE_CUSTOM1);
+		}
+	}
+
+	@SideOnly(Side.CLIENT)
+	private void updateClientEffects()
+	{
+		if(currentProcess!=null)
+		{
+			//Loop heating sound when a recipe is performed
+			if(heatingSound==null||heatingSound.isDonePlaying())
+				heatingSound = new ConditionCompoundSound<>(IISounds.heatingLoop, new Vec3d(getPos()).addVector(0.5, 0.5, 0.5),
+						this, tile -> tile.isValid()&&tile.formed&&tile.currentProcess!=null);
+
+			//Spawn particle effects
+			long time = world.getTotalWorldTime();
+			SmallChemicalReactorRecipe recipe = currentProcess.recipe;
+			if(recipe.emitsSmoke&&time%8==0)
+			{
+				spawnParticleAt("smoke_exhaust1", "machine/chemical_reactor_smoke", Vec3d.ZERO);
+				spawnParticleAt("smoke_exhaust2", "machine/chemical_reactor_smoke", Vec3d.ZERO);
 			}
+			//noinspection DataFlowIssue
+			Vec3d fumesDir = new Vec3d(getDirection("fumes").getDirectionVec()).scale(0.025);
+			if(recipe.emitsFumes&&time%20==0)
+			{
+				spawnParticleAt("fumes_vent1", "machine/chemical_reactor_fumes", fumesDir);
+				spawnParticleAt("fumes_vent2", "machine/chemical_reactor_fumes", fumesDir);
+			}
+		}
+		else if(heatingSound!=null)
+		{
+			heatingSound.forceStop();
+			heatingSound = null;
 		}
 	}
 
@@ -110,22 +153,18 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	@Override
 	protected boolean isTankAvailable(int pos, int tank)
 	{
-		switch(tank)
+		return switch(tank)
 		{
-			case 0:
-				return multiblock.isPointOfInterest(pos, "fluid_input_1");
-			case 1:
-				return multiblock.isPointOfInterest(pos, "fluid_input_2");
-			case 2:
-				return multiblock.isPointOfInterest(pos, "fluid_output");
-			default:
-				return false;
-		}
+			case 0 -> multiblock.isPointOfInterest(pos, "fluid_input_1");
+			case 1 -> multiblock.isPointOfInterest(pos, "fluid_input_2");
+			case 2 -> multiblock.isPointOfInterest(pos, "fluid_output");
+			default -> false;
+		};
 	}
 
 	@Nullable
 	@Override
-	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing side)
+	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing side)
 	{
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY&&(isPOI("catalyst_input")||isPOI("item_input")||isPOI("item_output")))
 		{
@@ -153,15 +192,20 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	@Override
 	protected IIMultiblockProcess<SmallChemicalReactorRecipe> findNewProductionProcess()
 	{
+		//Stop when redstone is applied to port
 		if(getRedstoneAtPos(0))
 			return null;
+		//Find matching recipe
 		return IIMultiblockRecipe.streamRecipes(SmallChemicalReactorRecipe.class)
-				.filter(this::hasInputs)
+				.filter(recipe -> findInputTank(recipe)!=null)
 				.max(Comparator.comparingInt(recipe ->
 						(recipe.fluidInput2!=null?4: 0)
 								+(recipe.itemInput!=null?2: 0)
 								+(recipe.catalyst!=null?1: 0)))
-				.map(IIMultiblockProcess::new).orElse(null);
+				.map(recipe -> {
+					IIMultiblockProcess<SmallChemicalReactorRecipe> process = new IIMultiblockProcess<>(recipe);
+					return reserveInputs(process, false)?process: null;
+				}).orElse(null);
 	}
 
 	@Override
@@ -174,36 +218,51 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	@Override
 	public float getProductionStep(IIMultiblockProcess<SmallChemicalReactorRecipe> process, boolean simulate)
 	{
-		if(getRedstoneAtPos(0)||!hasInputs(process.recipe))
+		if(getRedstoneAtPos(0)||!reserveInputs(process, simulate))
 			return 0;
-		long tick = (long)process.ticks;
-		int energy = process.recipe.getTotalProcessEnergy();
-		int cost = (int)(((tick+1)*energy)/process.maxTicks-(tick*energy)/process.maxTicks);
-		return energyStorage.tryConsumeEnergy(cost, simulate)?1: 0;
+		return energyStorage.tryConsumeEnergy(process.recipe.getEnergyPerTick(), simulate)?1: 0;
 	}
 
-	private boolean hasInputs(SmallChemicalReactorRecipe recipe)
+	private boolean reserveInputs(IIMultiblockProcess<SmallChemicalReactorRecipe> process, boolean simulate)
 	{
-		ItemStack catalyst = inventory.get(MultiblockSmallChemicalReactor.SLOT_CATALYST);
-		if(firstInputTank(recipe)==null)
-			return false;
-		if(recipe.fluidInput2!=null&&!recipe.fluidInput2.isFluidStackIdentical(tankInput2.drain(recipe.fluidInput2, false)))
-			return false;
-		if(recipe.itemInput!=null&&!recipe.itemInput.matchesItemStack(inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT)))
-			return false;
-		if(recipe.catalyst==null)
+		if(process.processData.getBoolean("inputReserved"))
 			return true;
-
-		return !catalyst.isEmpty()
-				&&catalyst.getItem() instanceof ItemIIMaterialCatalyst
-				&&recipe.catalyst.matchesItemStack(catalyst)
-				&&(Tools.infiniteCatalystDurability
-						||((ItemIIMaterialCatalyst)catalyst.getItem()).getToolDamage(catalyst) > 0);
+		SmallChemicalReactorRecipe recipe = process.recipe;
+		FilteredFluidTank firstTank = findInputTank(recipe);
+		if(firstTank==null)
+			return false;
+		if(!simulate)
+		{
+			firstTank.drain(recipe.fluidInput1, true);
+			if(recipe.fluidInput2!=null)
+				tankInput2.drain(recipe.fluidInput2, true);
+			if(recipe.itemInput!=null)
+				inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT).shrink(recipe.itemInput.inputSize);
+			if(recipe.catalyst!=null)
+			{
+				ItemStack catalyst = inventory.get(MultiblockSmallChemicalReactor.SLOT_CATALYST);
+				((ItemIIMaterialCatalyst)catalyst.getItem()).damageTool(catalyst, 1);
+			}
+			process.processData.withBoolean("inputReserved", true);
+			markDirty();
+		}
+		return true;
 	}
 
 	@Nullable
-	private FilteredFluidTank firstInputTank(SmallChemicalReactorRecipe recipe)
+	private FilteredFluidTank findInputTank(SmallChemicalReactorRecipe recipe)
 	{
+		if(recipe.fluidInput2!=null&&!recipe.fluidInput2.isFluidStackIdentical(tankInput2.drain(recipe.fluidInput2, false)))
+			return null;
+		if(recipe.itemInput!=null&&!recipe.itemInput.matchesItemStack(inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT)))
+			return null;
+		if(recipe.catalyst!=null)
+		{
+			ItemStack catalyst = inventory.get(MultiblockSmallChemicalReactor.SLOT_CATALYST);
+			if(!(catalyst.getItem() instanceof ItemIIMaterialCatalyst)||!recipe.catalyst.matchesItemStack(catalyst)
+					||(!Tools.infiniteCatalystDurability&&((ItemIIMaterialCatalyst)catalyst.getItem()).getToolDamage(catalyst) <= 0))
+				return null;
+		}
 		if(recipe.fluidInput1.isFluidStackIdentical(tankInput1.drain(recipe.fluidInput1, false)))
 			return tankInput1;
 		if(recipe.fluidInput2==null&&recipe.fluidInput1.isFluidStackIdentical(tankInput2.drain(recipe.fluidInput1, false)))
@@ -215,41 +274,27 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	protected boolean attemptProductionOutput(IIMultiblockProcess<SmallChemicalReactorRecipe> process)
 	{
 		SmallChemicalReactorRecipe recipe = process.recipe;
-		if(getRedstoneAtPos(0)||!hasInputs(recipe))
+		if(!reserveInputs(process, false))
 			return false;
 		if(recipe.fluidOutput!=null&&tankOutput1.fill(recipe.fluidOutput, false)!=recipe.fluidOutput.amount)
 			return false;
 
-		ItemStack existing = inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT);
 		ItemStack output = recipe.itemOutput;
-		int limit = getSlotLimit(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT);
 		if(output.isEmpty())
 			return true;
+		ItemStack existing = inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT);
+		int limit = getSlotLimit(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT);
 		if(existing.isEmpty())
 			return output.getCount() <= Math.min(output.getMaxStackSize(), limit);
 
-		return ItemStack.areItemsEqual(existing, output)
-				&&ItemStack.areItemStackTagsEqual(existing, output)
-				&&existing.getCount()+output.getCount() <= Math.min(existing.getMaxStackSize(), limit);
+		return ItemHandlerHelper.canItemStacksStack(existing, output)
+				&&output.getCount() <= Math.min(existing.getMaxStackSize(), limit)-existing.getCount();
 	}
 
 	@Override
 	protected void onProductionFinish(IIMultiblockProcess<SmallChemicalReactorRecipe> process)
 	{
 		SmallChemicalReactorRecipe recipe = process.recipe;
-		firstInputTank(recipe).drain(recipe.fluidInput1, true);
-		if(recipe.fluidInput2!=null)
-			tankInput2.drain(recipe.fluidInput2, true);
-		if(recipe.itemInput!=null)
-			inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT).shrink(recipe.itemInput.inputSize);
-		if(recipe.catalyst!=null)
-		{
-			ItemStack catalyst = inventory.get(MultiblockSmallChemicalReactor.SLOT_CATALYST);
-			ItemIIMaterialCatalyst catalystItem = (ItemIIMaterialCatalyst)catalyst.getItem();
-			catalystItem.damageTool(catalyst, 1);
-			if(!Tools.infiniteCatalystDurability&&catalystItem.getToolDamage(catalyst) <= 0)
-				inventory.set(MultiblockSmallChemicalReactor.SLOT_CATALYST, ItemStack.EMPTY);
-		}
 		if(recipe.fluidOutput!=null)
 			tankOutput1.fill(recipe.fluidOutput, true);
 		if(!recipe.itemOutput.isEmpty())
@@ -266,21 +311,17 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 	@Override
 	public boolean isStackValid(int slot, ItemStack stack)
 	{
-		switch(slot)
+		return switch(slot)
 		{
-			case MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT:
-			case MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_OUTPUT:
-			case MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_OUTPUT:
-			case MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_OUTPUT:
-				return true;
-			case MultiblockSmallChemicalReactor.SLOT_CATALYST:
-				return stack.getItem() instanceof ItemIIMaterialCatalyst;
-			case MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_INPUT:
-			case MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_INPUT:
-			case MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_INPUT:
-				return stack.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY, null);
-			default:
-				return false;
-		}
+			case MultiblockSmallChemicalReactor.SLOT_ITEM_INPUT,
+				 MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_OUTPUT,
+				 MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_OUTPUT,
+				 MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_OUTPUT -> true;
+			case MultiblockSmallChemicalReactor.SLOT_CATALYST -> stack.getItem() instanceof ItemIIMaterialCatalyst;
+			case MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_1_BUCKET_INPUT,
+				 MultiblockSmallChemicalReactor.SLOT_TANK_INPUT_2_BUCKET_INPUT,
+				 MultiblockSmallChemicalReactor.SLOT_TANK_OUTPUT_1_BUCKET_INPUT -> stack.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY, null);
+			default -> false;
+		};
 	}
 }

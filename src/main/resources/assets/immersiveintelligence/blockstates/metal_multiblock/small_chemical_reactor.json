@@ -12,20 +12,20 @@
   "variants": {
     "inventory,type=small_chemical_reactor": [
       {
-        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor.obj",
+        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor_base.obj",
         "transform": {
-          "scale": 0.14,
+          "scale": 0.1385,
           "translation": [
-            -0.25,
-            -0.3,
-            0
+            0.125,
+            -0.3125,
+            0.125
           ],
           "rotation": [
             {
               "x": 20
             },
             {
-              "y": -225
+              "y": -135
             }
           ]
         }
@@ -66,10 +66,10 @@
     },
     "boolean0": {
       "false": {
-        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor_formed.obj"
+        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor_base.obj"
       },
       "true": {
-        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor_formed_flipped.obj"
+        "model": "immersiveintelligence:multiblock/small_chemical_reactor/small_chemical_reactor_flipped.obj"
       }
     },
     "boolean1": {

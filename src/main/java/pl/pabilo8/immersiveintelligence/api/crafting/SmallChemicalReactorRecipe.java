@@ -11,15 +11,15 @@ import pl.pabilo8.immersiveintelligence.api.crafting.recipe.IIRecipeLayoutBuilde
 
 import javax.annotation.Nullable;
 
-
-
 /**
+ * Recipe for the Chemical Reactor
+ *
  * @author Avalon (avalon@iiteam.net)
- * @since 21.11.2026
- * the chemical reactor can use two fluids, an item and a catalyst to produce an item and or fluid
+ * @implNote the chemical reactor can use two fluids, an item and a catalyst to produce an item and or fluid
  * set up in a way where you can pick and choose the inputs/ not need all of them to function
  * put null in for "blank space" in the recipes/ unused slots.
  * Fluid tank does not matter for the recipies
+ * @since 21.11.2026
  */
 public class SmallChemicalReactorRecipe extends IIMultiblockRecipe
 {
@@ -29,10 +29,14 @@ public class SmallChemicalReactorRecipe extends IIMultiblockRecipe
 	@Nullable
 	public final IngredientStack itemInput, catalyst;
 	public final ItemStack itemOutput;
+	/**
+	 * Particle effects on client side during production.
+	 */
+	public final boolean emitsSmoke, emitsFumes;
 
 	public SmallChemicalReactorRecipe(FluidStack fluidInput1, @Nullable FluidStack fluidInput2,
-			@Nullable IngredientStack itemInput, @Nullable IngredientStack catalyst, @Nullable FluidStack fluidOutput,
-			ItemStack itemOutput, int energy, int time)
+									  @Nullable IngredientStack itemInput, @Nullable IngredientStack catalyst, @Nullable FluidStack fluidOutput,
+									  ItemStack itemOutput, int energy, int time)
 	{
 		super(fluidInput1);
 		this.fluidInput1 = fluidInput1.copy();
@@ -41,6 +45,8 @@ public class SmallChemicalReactorRecipe extends IIMultiblockRecipe
 		this.catalyst = catalyst;
 		this.fluidOutput = fluidOutput==null?null: fluidOutput.copy();
 		this.itemOutput = itemOutput.copy();
+		this.emitsSmoke = catalyst!=null;
+		this.emitsFumes = itemInput!=null;
 		this.inputList = Lists.newArrayList();
 		if(itemInput!=null)
 			this.inputList.add(itemInput);
@@ -56,21 +62,16 @@ public class SmallChemicalReactorRecipe extends IIMultiblockRecipe
 	@Override
 	protected IIRecipeLayout initRecipeLayout()
 	{
-		IIRecipeLayoutBuilder builder = new IIRecipeLayoutBuilder(170, 64)
+		return new IIRecipeLayoutBuilder(170, 64)
 				.withInputFluidTank(4, 3, fluidInput1)
-				.withMultiblockModel(58-10, 5-10)
+				.withInputFluidTank(26, 3, fluidInput2)
+				.withInputSlot(49, 4, itemInput)
+				.withToolSlot(49, 30, catalyst)
+				.withOutputFluidTank(126, 3, fluidOutput)
+				.withOutputSlot(150, 18, itemOutput.isEmpty()?null: itemOutput)
+				.withMultiblockModel(58-10+16+2, 5-10+4, 56, 56, "default")
 				.withTimeInfo()
-				.withPowerInfo();
-		if(fluidInput2!=null)
-			builder.withInputFluidTank(26, 3, fluidInput2);
-		if(itemInput!=null)
-			builder.withInputSlot(49, 4, itemInput);
-		if(catalyst!=null)
-			builder.withToolSlot(49, 30, catalyst);
-		if(fluidOutput!=null)
-			builder.withOutputFluidTank(126, 3, fluidOutput);
-		if(!itemOutput.isEmpty())
-			builder.withOutputSlot(150, 18, itemOutput);
-		return builder.build();
+				.withPowerInfo()
+				.build();
 	}
 }
