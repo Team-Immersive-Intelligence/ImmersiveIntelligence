@@ -92,6 +92,7 @@ public class BlockIIMetalMultiblock0 extends BlockIIMultiblock<MetalMultiblocks0
 
 		@EnumMultiblockProvider(tile = TileEntityAtmosphericCondenser.class, multiblock = MultiblockAtmosphericCondenser.class)
 		@IIBlockProperties(needsCustomState = true)
-		ATMOSPHERIC_CONDENSER
+		ATMOSPHERIC_CONDENSER,
+
 	}
 }

@@ -1,0 +1,12 @@
+# Made with Blockbench
+# Exported with IIToolkit Plugin on 10/17/2026
+mtllib chemical_reactor.mtl
+
+o placeholder
+v 0 0 0
+v 0.001 0 0
+v 0 0.001 0
+vt 0 0
+vn 0 0 1
+usemtl common_steel
+f 1/1/1 2/1/1 3/1/1
