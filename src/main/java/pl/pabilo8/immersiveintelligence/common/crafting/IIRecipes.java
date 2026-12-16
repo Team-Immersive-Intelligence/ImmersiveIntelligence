@@ -13,7 +13,6 @@ import blusunrize.immersiveengineering.common.blocks.stone.BlockTypes_StoneDecor
 import blusunrize.immersiveengineering.common.blocks.wooden.BlockTypes_WoodenDevice0;
 import blusunrize.immersiveengineering.common.crafting.RecipeRGBColouration;
 import blusunrize.immersiveengineering.common.util.EnergyHelper;
-import blusunrize.immersiveengineering.common.util.IEFluid;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Utils;
 import net.minecraft.block.Block;
@@ -28,6 +27,7 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
+import net.minecraft.world.DimensionType;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -52,6 +52,7 @@ import pl.pabilo8.immersiveintelligence.api.crafting.PrintingRecipe.PrintFunctio
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.AtmosphericCondenser;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.PrintingPress;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides;
@@ -75,11 +76,11 @@ import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIIAmmoBase.AmmoPart
 import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIIAmmoCasing.Casing;
 import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIIBulletMagazine.Magazines;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIMaterial.Materials;
-import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialCatalyst.MaterialsCatalyst;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIMetalPressMold.PressMolds;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIPrecisionTool.PrecisionTools;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIVulcanizerMold.VulcanizerMolds;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialBoule.MaterialsBoule;
+import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialCatalyst.MaterialsCatalyst;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialDust.MaterialsDust;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialGem.MaterialsGem;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialIngot.MaterialsIngot;
@@ -182,6 +183,7 @@ public class IIRecipes
 		addPackerHandling();
 
 		addElectrolyzerRecipes();
+		addAtmosphericCondenserRecipes();
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 1000), null,
 				new IngredientStack("dustSulfur"), null, new FluidStack(IIContent.gasSulfurDioxide, 1000),
@@ -377,6 +379,23 @@ public class IIRecipes
 				return new int[]{0, 0, 0, PrintingPress.printInkUsageLogiTag};
 			}
 		});
+	}
+
+	private static void addAtmosphericCondenserRecipes()
+	{
+		int energy = AtmosphericCondenser.energyPerTick;
+		int ticks = AtmosphericCondenser.ticksPerCycle;
+		new AtmosphericCondenserRecipe(DimensionType.OVERWORLD.getName(),
+				new FluidStack(IIContent.gasArgon, AtmosphericCondenser.argonPerCycle),
+				new FluidStack(IIContent.gasNitrogen, AtmosphericCondenser.nitrogenPerCycle),
+				new FluidStack(IIContent.gasOxygen, AtmosphericCondenser.oxygenPerCycle),
+				energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("overworld.png"));
+		new AtmosphericCondenserRecipe(DimensionType.NETHER.getName(),
+				new FluidStack(IIContent.gasSulfurDioxide, 300), new FluidStack(IIContent.gasCO2, 650),
+				new FluidStack(IIContent.gasOxygen, 50), energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("nether.png"));
+		new AtmosphericCondenserRecipe(DimensionType.THE_END.getName(),
+				new FluidStack(IIContent.gasHydrogen, 65), new FluidStack(IIContent.gasNitrogen, 30),
+				new FluidStack(IIContent.gasArgon, 5), energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("end.png"));
 	}
 
 	private static void addElectrolyzerRecipes()
@@ -1710,7 +1729,7 @@ public class IIRecipes
 				new IngredientStack("dustNickel"), new IngredientStack("dustChromium", 2)
 		);
 	}
-  
+
 	public static void addPackerHandling()
 	{
 		//Items

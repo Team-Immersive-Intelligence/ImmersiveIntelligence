@@ -3994,6 +3994,14 @@ ii.gui.redstone_data_interface.mode.integer_100=Integer 0-100
 ii.gui.redstone_data_interface.mode.float=Float 0-1
 ii.gui.redstone_data_interface.mode.string=String
 
+ii.gui.atmospheric_condenser.dimension.overworld=Overworld
+ii.gui.atmospheric_condenser.dimension.the_nether=The Nether
+ii.gui.atmospheric_condenser.dimension.the_end=The End
+ii.gui.atmospheric_condenser.dimension.twilight_forest=Twilight Forest
+ii.gui.atmospheric_condenser.dimension.betweenlands=The Betweenlands
+ii.gui.atmospheric_condenser.collection=Gasses extracted from atmosphere:
+ii.gui.atmospheric_condenser.no_recipe=No gases can be collected here.
+
 ii.gui.projectile_workshop.component_info=Component Info
 ii.gui.projectile_workshop.tooltip.units=%s Units
 ii.gui.projectile_workshop.component.role=Role: %s
