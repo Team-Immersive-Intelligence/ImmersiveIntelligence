@@ -19,6 +19,7 @@ public enum SlotStyle
 	IE_CUSTOM2(IE, 5),
 	IE_CUSTOM3(IE, 6),
 	IE_CUSTOM4(IE, 7),
+	IE_CUSTOM8(IE, 11),
 	//Brass Frame IE style Inventory slot
 	IE_BRASS(DecoTextures.SLOT_IE_BRASS, DecoTextures.SLOT_IE_BRASS_MARKER, 2),
 	IE_BRASS_INPUT(IE_BRASS, 2),

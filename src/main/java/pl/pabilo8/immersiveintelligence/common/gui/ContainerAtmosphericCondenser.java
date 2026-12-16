@@ -1,14 +1,14 @@
 package pl.pabilo8.immersiveintelligence.common.gui;
 
+import blusunrize.immersiveengineering.common.gui.IESlot;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Slot;
-import blusunrize.immersiveengineering.common.gui.IESlot;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.TileEntityAtmosphericCondenser;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.multiblock.MultiblockAtmosphericCondenser;
 import pl.pabilo8.immersiveintelligence.common.util.gui.ContainerIITileBase;
 
 /**
  * @author Avalon (avalon@iiteam.net)
+ * @updated 16.12.2026
  * @since 04.11.2026
  */
 
@@ -20,17 +20,14 @@ public class ContainerAtmosphericCondenser extends ContainerIITileBase<TileEntit
 	{
 		super(player, tile);
 
-		bucketInputSlots = new Slot[]{
-				addSlot(31, 8+4+4, MultiblockAtmosphericCondenser.BUCKET_NITROGEN_IN),
-				addSlot(87, 8+4+4, MultiblockAtmosphericCondenser.BUCKET_OXYGEN_IN),
-				addSlot(143, 8+4+4, MultiblockAtmosphericCondenser.BUCKET_ARGON_IN)
-		};
-		bucketOutputSlots = new Slot[]{
-				addSlot(31, 36+4+4, MultiblockAtmosphericCondenser.BUCKET_NITROGEN_OUT, IESlot.Output::new),
-				addSlot(87, 36+4+4, MultiblockAtmosphericCondenser.BUCKET_OXYGEN_OUT, IESlot.Output::new),
-				addSlot(143, 36+4+4, MultiblockAtmosphericCondenser.BUCKET_ARGON_OUT, IESlot.Output::new)
-		};
-		addPlayerInventory(player.inventory, 8, 86);
+		bucketInputSlots = new Slot[3];
+		bucketOutputSlots = new Slot[3];
+		for(int i = 0; i < bucketInputSlots.length; i++)
+		{
+			int x = 149+28*i;
+			bucketInputSlots[i] = addSlot(x, 8+4+1, 2*i);
+			bucketOutputSlots[i] = addSlot(x, 86+4-1+1, 2*i+1, IESlot.Output::new);
+		}
+		addPlayerInventory(player.inventory, 36, 120+4);
 	}
-
 }

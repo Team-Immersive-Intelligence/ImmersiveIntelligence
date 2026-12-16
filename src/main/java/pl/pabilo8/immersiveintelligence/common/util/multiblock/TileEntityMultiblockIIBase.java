@@ -16,6 +16,7 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
@@ -23,6 +24,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.api.data.IIDataHandlingUtils;
+import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleRegistry;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.TactileManager;
@@ -40,6 +42,7 @@ import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPO
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.vecmath.Vector2f;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -614,5 +617,15 @@ public abstract class TileEntityMultiblockIIBase<T extends TileEntityMultiblockI
 	public void sendData(DataPacket packet, EnumFacing facing, int pos)
 	{
 		IIDataHandlingUtils.sendPacketAdjacently(packet, world, getBlockPosForPos(pos), facing);
+	}
+
+	//--- Client Utils ---//
+
+	@SideOnly(Side.CLIENT)
+	protected void spawnParticleAt(String tactileName, String particleName, Vec3d motion)
+	{
+		Vec3d origin = multiblock.getLocalVector(this, tactileName);
+		if(origin!=null)
+			ParticleRegistry.spawnParticle(particleName, origin.add(new Vec3d(getPos())), motion, new Vector2f(0, 0));
 	}
 }
