@@ -269,6 +269,23 @@ public class IIRecipes
 				new IngredientStack("dustSodiumHydroxide"), null,
 				new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
+				new IngredientStack("dustSodium"), null,
+				null, IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
+				new IngredientStack("dustPotassium"), null,
+				null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_HYDROXIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000),
+				new FluidStack(IIContent.fluidAmmonia, 1000),
+				new IngredientStack("dustSodiumHydroxide"), null,
+				null, IIContent.itemMaterial.getStack(Materials.SODIUM_CARBONATE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000), null,
+				new IngredientStack("dustPotassiumHydroxide"), null,
+				null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_CARBONATE), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
