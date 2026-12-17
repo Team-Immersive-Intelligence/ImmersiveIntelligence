@@ -216,6 +216,10 @@ public class IIRecipes
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
 				new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
+		new FluidStack(IIContent.gasCO, 100), null,
+				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+				new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 
@@ -230,7 +234,7 @@ public class IIRecipes
 
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidEtchingAcid, 1000),
 				new FluidStack(IIContent.gasChlorine, 500), new Object[]{"dustIron"}, 4800);
-		
+
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 500),
 				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustFluorite"}, 5600);
 
@@ -994,13 +998,6 @@ public class IIRecipes
 
 	public static void addRDXProductionRecipes()
 	{
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidMethanol, 500),
-				new FluidStack(IIContent.gasHydrogen, 1000),
-				new IngredientStack[]{new IngredientStack("dustNickel")}, 3200);
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidMethanol, 2000),
-				new FluidStack(IIContent.gasHydrogen, 3000),
-				new IngredientStack[]{new IngredientStack("dustPlatinum")}, 4800);
-
 		FermenterRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 120), ItemStack.EMPTY,
 				new IngredientStack("listAllMeatRaw"), 1600);
 		FermenterRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 160), ItemStack.EMPTY,
