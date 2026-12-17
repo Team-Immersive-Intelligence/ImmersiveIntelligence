@@ -303,6 +303,10 @@ public class IIRecipes
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
 				new FluidStack(IIContent.fluidHydrogenPeroxide, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogenSulfide, 200), null,
+				new IngredientStack("dustZinc"), null,
+				null, IIContent.itemMaterial.getStack(Materials.ZINC_SULFIDE), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
