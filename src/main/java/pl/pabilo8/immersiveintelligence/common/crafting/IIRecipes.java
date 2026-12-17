@@ -267,7 +267,7 @@ public class IIRecipes
 
 		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidPlantoil, 1000), null,
 				new IngredientStack("dustSodiumHydroxide"), null,
-				new FluidStack(IIContent.fluidGlycerin, 500), ItemStack.EMPTY, 1600, 100);
+				new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 
