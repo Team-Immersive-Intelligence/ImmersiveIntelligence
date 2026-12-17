@@ -4,6 +4,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -102,12 +103,42 @@ public class TileEntitySmallChemicalReactor extends TileEntityMultiblockProducti
 
 			//Output items
 			int previousOutputCount = inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT).getCount();
-			attemptStackOutput(itemOutputHandler, getDirection("item_output"), getPOI("item_output"));
+			outputItems();
 			if(inventory.get(MultiblockSmallChemicalReactor.SLOT_ITEM_OUTPUT).getCount()!=previousOutputCount)
 				updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
 
 			if(update)
 				updateTileForEvent(SyncEvents.TILE_CUSTOM1);
+		}
+	}
+
+	private void outputItems()
+	{
+		EnumFacing outputFacing = getDirection("item_output");
+		if(outputFacing==null)
+			outputFacing = facing;
+
+		for(int output : getPOI("item_output"))
+		{
+			TileEntity target = world.getTileEntity(getBlockPosForPos(output).offset(outputFacing.getOpposite()));
+			if(target==null||!target.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, outputFacing))
+				continue;
+
+			IItemHandler handler = target.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, outputFacing);
+			if(handler==null)
+				continue;
+
+			for(int slot = 0; slot < itemOutputHandler.getSlots(); slot++)
+			{
+				ItemStack stack = itemOutputHandler.getStackInSlot(slot);
+				if(stack.isEmpty())
+					continue;
+
+				ItemStack remainder = ItemHandlerHelper.insertItemStacked(handler, stack, false);
+				int transferred = stack.getCount()-remainder.getCount();
+				if(transferred > 0)
+					itemOutputHandler.extractItem(slot, transferred, false);
+			}
 		}
 	}
 

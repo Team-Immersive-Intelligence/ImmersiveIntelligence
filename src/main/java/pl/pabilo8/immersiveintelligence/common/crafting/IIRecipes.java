@@ -198,6 +198,10 @@ public class IIRecipes
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
 				new FluidStack(IIContent.fluidAcetaldol, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 320), null,
+				new IngredientStack("dustFormaldehyde"), null, null,
+				IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
@@ -993,11 +997,6 @@ public class IIRecipes
 		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2),
 				new IngredientStack("nuggetSilver"),
 				new FluidStack(IIContent.fluidMethanol, 1000)
-		);
-
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE),
-				new IngredientStack("dustFormaldehyde"),
-				new FluidStack(IIContent.fluidAmmonia, 320)
 		);
 	}
 
