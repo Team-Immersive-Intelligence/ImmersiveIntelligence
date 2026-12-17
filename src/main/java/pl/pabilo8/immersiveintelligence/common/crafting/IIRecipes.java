@@ -294,6 +294,10 @@ public class IIRecipes
 				new IngredientStack("plateSilicon"), null,
 				null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
+				new FluidStack(FluidRegistry.WATER, 500), null, null,
+				null, OreDictionary.getOres("dustSulfur").get(0).copy(), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
