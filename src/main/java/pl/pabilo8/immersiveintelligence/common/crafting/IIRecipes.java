@@ -232,9 +232,15 @@ public class IIRecipes
 				new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
-			new FluidStack(IIContent.fluidSulfuricAcid, 100),
-			new IngredientStack("dustHexamine"), null, null,
-			IIContent.itemMaterial.getStack(Materials.DUST_RDX), 1600, 100);
+				new FluidStack(IIContent.fluidSulfuricAcid, 100),
+				new IngredientStack("dustHexamine"), null, null,
+				IIContent.itemMaterial.getStack(Materials.DUST_RDX), 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 1000), null,
+				new IngredientStack("dustFluorite"), null,
+				new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
+
 
 
 		addInkRecipes();
@@ -250,9 +256,6 @@ public class IIRecipes
 
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidEtchingAcid, 1000),
 				new FluidStack(IIContent.gasChlorine, 500), new Object[]{"dustIron"}, 4800);
-
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 500),
-				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustFluorite"}, 5600);
 
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidNitricAcid, 250),
 				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustSaltpeter"}, 5600);
