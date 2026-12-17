@@ -226,7 +226,6 @@ public class IIRecipes
 				new FluidStack(IIContent.gasCO, 1000),
 				new IngredientStack("dustSodiumHydroxide"), null,
 				new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
-
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
 				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
 				new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
@@ -265,6 +264,10 @@ public class IIRecipes
 				new FluidStack(IEContent.fluidEthanol, 1000),
 				new IngredientStack(new ItemStack(Items.POISONOUS_POTATO)), null,
 				new FluidStack(IIContent.fluidAtropine, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidPlantoil, 1000), null,
+				new IngredientStack("dustSodiumHydroxide"), null,
+				new FluidStack(IIContent.fluidGlycerin, 500), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 
