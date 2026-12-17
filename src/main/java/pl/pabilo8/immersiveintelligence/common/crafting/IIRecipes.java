@@ -94,6 +94,7 @@ import pl.pabilo8.immersiveintelligence.common.item.tools.backpack.ItemIIAdvance
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.item.ItemIIUpgradeableArmor;
+import scala.reflect.internal.Trees.New;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -222,13 +223,18 @@ public class IIRecipes
 				new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 1000),
-				new FluidStack(IIContent.gasCO, 1000), new IngredientStack("dustSodiumHydroxide"), null,
+				new FluidStack(IIContent.gasCO, 1000),
+				new IngredientStack("dustSodiumHydroxide"), null,
 				new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
 				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
 				new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
+			new FluidStack(IIContent.fluidSulfuricAcid, 100),
+			new IngredientStack("dustHexamine"), null, null,
+			IIContent.itemMaterial.getStack(Materials.DUST_RDX), 1600, 100);
 
 
 		addInkRecipes();
