@@ -217,9 +217,13 @@ public class IIRecipes
 				new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
-		new FluidStack(IIContent.gasCO, 100), null,
+				new FluidStack(IIContent.gasCO, 100), null,
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
 				new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 100),
+				new FluidStack(IIContent.gasCO, 100), new IngredientStack("dustSodiumHydroxide"), null,
+				new FluidStack(IIContent.fluidFormicAcid, 200), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 
@@ -433,8 +437,6 @@ public class IIRecipes
 		//Why Realism when you have Immersiveness ^^
 		new ElectrolyzerRecipe(new FluidStack(IIContent.gasCO2, 750), new FluidStack(IIContent.gasCO, 500),
 				new FluidStack(IIContent.gasOxygen, 250), 160, 160);
-		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidFormicAcid, 16), new FluidStack(IIContent.fluidMethanol, 8),
-				new FluidStack(IIContent.gasCO, 8), 512);
 		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidRocketPropellant, 8),
 				new FluidStack(IIContent.gasOxygen, 4), new FluidStack(IIContent.gasHydrogen, 4), 1024);
 
