@@ -254,6 +254,12 @@ public class IIRecipes
 				new FluidStack(IIContent.fluidAmmonia, 100), null, null, null,
 				IIContent.itemMaterial.getStack(Materials.AMMONIUM_NITRATE), 1600, 100);
 
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAcetaldol, 100),
+				new FluidStack(IIContent.fluidSulfuricAcid, 100), null,
+				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+				new FluidStack(IIContent.gasButadiene, 200), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
