@@ -241,6 +241,10 @@ public class IIRecipes
 				new IngredientStack("dustFluorite"), null,
 				new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200), null,
+			new IngredientStack("dustPotassiumHydroxide"), null, null,
+			OreDictionary.getOres("dustSaltpeter").get(0).copy(), 1600, 100);
+
 
 
 		addInkRecipes();
