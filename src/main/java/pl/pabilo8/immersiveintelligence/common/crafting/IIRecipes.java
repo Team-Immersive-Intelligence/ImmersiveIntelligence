@@ -193,6 +193,10 @@ public class IIRecipes
 				new FluidStack(IIContent.gasOxygen, 500), null, null,
 				new FluidStack(IIContent.gasSulfurTrioxide, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurTrioxide, 500),
+				new FluidStack(FluidRegistry.WATER, 500), null, null,
+				new FluidStack(IIContent.fluidSulfuricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 500),
 				new FluidStack(IEContent.fluidEthanol, 500), null,
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
@@ -226,10 +230,7 @@ public class IIRecipes
 
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidEtchingAcid, 1000),
 				new FluidStack(IIContent.gasChlorine, 500), new Object[]{"dustIron"}, 4800);
-
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
-				new FluidStack(FluidRegistry.WATER, 1000), new Object[]{"dustSulfur"}, 4800);
-
+		
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 500),
 				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustFluorite"}, 5600);
 
