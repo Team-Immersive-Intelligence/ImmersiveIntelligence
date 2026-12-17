@@ -173,7 +173,6 @@ public class IIRecipes
 		addUpgradeRecipes();
 
 		addRDXProductionRecipes();
-		addHMXProductionRecipes();
 
 		addConcreteRecipes();
 		addChemicalBathCleaningRecipes();
@@ -198,6 +197,7 @@ public class IIRecipes
 				new FluidStack(FluidRegistry.WATER, 500), null, null,
 				new FluidStack(IIContent.fluidSulfuricAcid, 1000), ItemStack.EMPTY, 1600, 100);
 
+		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 500),
 				new FluidStack(IEContent.fluidEthanol, 500), null,
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
@@ -245,7 +245,10 @@ public class IIRecipes
 			new IngredientStack("dustPotassiumHydroxide"), null, null,
 			OreDictionary.getOres("dustSaltpeter").get(0).copy(), 1600, 100);
 
-
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500), null,
+				new IngredientStack("materialRDX"), null, null,
+				IIContent.itemMaterial.getStack(Materials.DUST_HMX), 1600, 100);
 
 		addInkRecipes();
 
@@ -1025,12 +1028,6 @@ public class IIRecipes
 				new ItemStack(Items.ROTTEN_FLESH), 1000);
 	}
 
-	public static void addHMXProductionRecipes()
-	{
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_HMX),
-				new IngredientStack("materialHexogen"),
-				new FluidStack(IIContent.fluidNitricAcid, 500));
-	}
 
 	public static void addConcreteRecipes()
 	{
