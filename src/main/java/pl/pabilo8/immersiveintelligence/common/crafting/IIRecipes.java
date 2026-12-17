@@ -298,6 +298,11 @@ public class IIRecipes
 				new FluidStack(FluidRegistry.WATER, 500), null, null,
 				null, OreDictionary.getOres("dustSulfur").get(0).copy(), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 500),
+				new FluidStack(IIContent.gasHydrogen, 500), null,
+				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+				new FluidStack(IIContent.fluidHydrogenPeroxide, 1000), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
