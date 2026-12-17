@@ -202,6 +202,11 @@ public class IIRecipes
 				new IngredientStack("dustFormaldehyde"), null, null,
 				IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 320),
+				new FluidStack(IIContent.gasOxygen, 320), null,
+				new IngredientStack("nuggetSilver"), null,
+				IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
@@ -993,11 +998,6 @@ public class IIRecipes
 				new IngredientStack("listAllMeatRaw"), 1600);
 		FermenterRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 160), ItemStack.EMPTY,
 				new ItemStack(Items.ROTTEN_FLESH), 1000);
-
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2),
-				new IngredientStack("nuggetSilver"),
-				new FluidStack(IIContent.fluidMethanol, 1000)
-		);
 	}
 
 	public static void addHMXProductionRecipes()
