@@ -290,6 +290,10 @@ public class IIRecipes
 				new FluidStack(IIContent.fluidMethanol, 500), null, null,
 				new FluidStack(IIContent.fluidAceticAcid, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 100), null,
+				new IngredientStack("plateSilicon"), null,
+				null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
