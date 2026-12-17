@@ -207,6 +207,12 @@ public class IIRecipes
 				new IngredientStack("nuggetSilver"), null,
 				IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasNitrogen, 100),
+				new FluidStack(IIContent.gasHydrogen, 300), null,
+				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+				new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
+
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
