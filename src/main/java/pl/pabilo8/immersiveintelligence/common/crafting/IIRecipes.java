@@ -260,6 +260,12 @@ public class IIRecipes
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
 				new FluidStack(IIContent.gasButadiene, 200), ItemStack.EMPTY, 1600, 100);
 
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 1000),
+				new FluidStack(IEContent.fluidEthanol, 1000),
+				new IngredientStack(new ItemStack(Items.POISONOUS_POTATO)), null,
+				new FluidStack(IIContent.fluidAtropine, 1000), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
