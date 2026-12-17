@@ -221,9 +221,15 @@ public class IIRecipes
 				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
 				new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
 
-		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 100),
-				new FluidStack(IIContent.gasCO, 100), new IngredientStack("dustSodiumHydroxide"), null,
-				new FluidStack(IIContent.fluidFormicAcid, 200), ItemStack.EMPTY, 1600, 100);
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 1000),
+				new FluidStack(IIContent.gasCO, 1000), new IngredientStack("dustSodiumHydroxide"), null,
+				new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
+				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
+				new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
+
+
 
 		addInkRecipes();
 
