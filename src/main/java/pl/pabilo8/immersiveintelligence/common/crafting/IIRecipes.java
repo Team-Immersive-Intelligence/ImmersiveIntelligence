@@ -250,6 +250,10 @@ public class IIRecipes
 				new IngredientStack("materialRDX"), null, null,
 				IIContent.itemMaterial.getStack(Materials.DUST_HMX), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
+				new FluidStack(IIContent.fluidAmmonia, 100), null, null, null,
+				IIContent.itemMaterial.getStack(Materials.AMMONIUM_NITRATE), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
