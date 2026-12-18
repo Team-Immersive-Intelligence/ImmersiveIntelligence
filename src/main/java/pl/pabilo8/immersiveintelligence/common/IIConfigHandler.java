@@ -832,6 +832,10 @@ public class IIConfigHandler
 			@Comment("Config for the Diesel Engine fuel capacity and rotary output.")
 			public static DieselEngine dieselEngine;
 			@SubConfig
+			@LangKey("tile.immersiveintelligence.metal_multiblock1.decontaminator.name")
+			@Comment("Decontaminator storage, flight and treatment settings.")
+			public static Decontaminator decontaminator;
+			@SubConfig
 			@LangKey("tile.immersiveintelligence.data_connector.alarm_siren.name")
 			@Comment("Config for the Alarm Siren, allows for changes to default volume")
 			public static AlarmSiren alarmSiren;
@@ -1541,6 +1545,53 @@ public class IIConfigHandler
 				@RangeInt(min = 1, max = 4096)
 				@Comment({"Amount of data packets the machine can store."})
 				public static int packetCapacity = 64;
+			}
+
+			public static class Decontaminator
+			{
+				@RangeInt(min = 1)
+				@Comment("Energy capacity of the station in IF.")
+				public static int energyCapacity = 2000000;
+
+				@RangeInt(min = 1)
+				@Comment("Fluid capacity of the station in mB.")
+				public static int fluidCapacity = 64000;
+
+				@RangeInt(min = 1)
+				@Comment("Energy capacity of each drone in IF.")
+				public static int droneEnergy = 400000;
+
+				@RangeInt(min = 1)
+				@Comment("Fluid capacity of each drone in mB.")
+				public static int droneTank = 4000;
+
+				@RangeInt(min = 1)
+				@Comment("Energy used per airborne tick in IF.")
+				public static int flightCost = 250;
+
+				@RangeInt(min = 1)
+				@Comment("Spray time for one block in ticks.")
+				public static int sprayTicks = 80;
+
+				@RangeInt(min = 1)
+				@Comment("Fluid used per treated block in mB.")
+				public static int dose = 100;
+
+				@RangeInt(min = 1)
+				@Comment("Maximum drone hit points.")
+				public static int droneHealth = 40;
+
+				@RangeInt(min = 1, max = 96)
+				@Comment("Horizontal treatment radius in blocks.")
+				public static int radius = 32;
+
+				@RangeInt(min = 1)
+				@Comment("Time to replace a destroyed drone in ticks.")
+				public static int replacementTicks = 1200;
+
+				@RangeDouble(min = 0)
+				@Comment("Radiation strength removed from each affected source per block treated with Decontamination Agent.")
+				public static float radiationReduction = 0.001f;
 			}
 
 			public static class FuelStation

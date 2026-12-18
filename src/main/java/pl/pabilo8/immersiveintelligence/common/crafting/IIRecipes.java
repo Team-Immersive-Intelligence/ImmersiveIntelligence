@@ -16,7 +16,9 @@ import blusunrize.immersiveengineering.common.util.EnergyHelper;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Utils;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockCrops;
 import net.minecraft.block.BlockShulkerBox;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -27,7 +29,10 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.DimensionType;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -39,6 +44,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.IForgeRegistryModifiable;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
+import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler;
+import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler.Treatment;
 import pl.pabilo8.immersiveintelligence.api.LogisticTag;
 import pl.pabilo8.immersiveintelligence.api.PackerHandler;
 import pl.pabilo8.immersiveintelligence.api.PackerHandler.CapacitorChargeHandler;
@@ -50,6 +57,7 @@ import pl.pabilo8.immersiveintelligence.api.ammo.parts.IAmmoTypeItem;
 import pl.pabilo8.immersiveintelligence.api.crafting.*;
 import pl.pabilo8.immersiveintelligence.api.crafting.PrintingRecipe.PrintFunction;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
+import pl.pabilo8.immersiveintelligence.api.protection.protection.RadiationHandler;
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.AtmosphericCondenser;
@@ -182,6 +190,7 @@ public class IIRecipes
 
 		addPackerHandling();
 
+		addDecontaminatorRecipes();
 		addElectrolyzerRecipes();
 		addAtmosphericCondenserRecipes();
 
@@ -537,6 +546,65 @@ public class IIRecipes
 				return new int[]{0, 0, 0, PrintingPress.printInkUsageLogiTag};
 			}
 		});
+	}
+
+	private static void addDecontaminatorRecipes()
+	{
+		class WastelandTreatment implements Treatment
+		{
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return world.getBiome(pos)==IIContent.biomeWasteland;
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			{
+				DecontaminatorHandler.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
+				RadiationHandler.INSTANCE.reduceRadiationAt(world.provider.getDimension(), pos,
+						IIConfig.Machines.Decontaminator.radiationReduction);
+				return true;
+			}
+		}
+		DecontaminatorHandler.register(IIContent.fluidDecontaminant.getName(), new WastelandTreatment());
+
+		Treatment fertilise = new Treatment()
+		{
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return state.getBlock()==Blocks.DIRT||
+						state.getBlock() instanceof BlockCrops&&!((BlockCrops)state.getBlock()).isMaxAge(state);
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			{
+				if(state.getBlock()==Blocks.DIRT)
+					return world.setBlockState(pos, Blocks.GRASS.getDefaultState(), 3);
+				BlockCrops crop = (BlockCrops)state.getBlock();
+				crop.grow(world, pos, state);
+				return world.getBlockState(pos)!=state;
+			}
+		};
+		DecontaminatorHandler.register(IIContent.fluidFertilizer.getName(), fertilise);
+
+		Treatment herbicide = new Treatment()
+		{
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return state.getBlock()==Blocks.GRASS||state.getBlock()==Blocks.TALLGRASS||state.getBlock() instanceof BlockCrops;
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			{
+				return world.setBlockState(pos, (state.getBlock()==Blocks.GRASS?Blocks.DIRT: Blocks.AIR).getDefaultState(), 3);
+			}
+		};
+		DecontaminatorHandler.register(IIContent.fluidHerbicide.getName(), herbicide);
 	}
 
 	private static void addAtmosphericCondenserRecipes()

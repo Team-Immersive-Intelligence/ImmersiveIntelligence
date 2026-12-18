@@ -83,6 +83,8 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 	@Getter
 	private EntityLivingBase shooter;
 	private int stoppedTicks;
+	@SyncNBT
+	public boolean visualOnly;
 
 	public EntityIIChemthrowerShot(World world)
 	{
@@ -274,6 +276,8 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			return false;
 		}
 
+		if(visualOnly)
+			return false;
 		if(!ignited&&canIgnite()&&target.isBurning())
 			setFire(3);
 		handleFluidImpact(hit, fluidStack);
@@ -299,7 +303,7 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			hitPosition = hitPosition.subtract(direction.scale(0.05d/length));
 
 		stopAt(hitPosition);
-		if(state.getMaterial()!=Material.AIR)
+		if(!visualOnly&&state.getMaterial()!=Material.AIR)
 			state.getBlock().onEntityCollidedWithBlock(world, pos, state, this);
 		return true;
 	}
@@ -412,7 +416,7 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 	 */
 	public boolean canIgnite()
 	{
-		return ChemthrowerHandler.isFlammable(fluidStack==null?null: fluidStack.getFluid());
+		return !visualOnly&&ChemthrowerHandler.isFlammable(fluidStack==null?null: fluidStack.getFluid());
 	}
 
 	@Override
@@ -433,7 +437,7 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 
 	private void handleFluidImpact(RayTraceResult hit, FluidStack fluidStack)
 	{
-		if(fluidStack==null||fluidStack.getFluid()==null)
+		if(visualOnly||fluidStack==null||fluidStack.getFluid()==null)
 			return;
 
 		Fluid fluid = fluidStack.getFluid();

@@ -124,6 +124,7 @@ import pl.pabilo8.immersiveintelligence.common.entity.mounted_weapon.EntityMorta
 import pl.pabilo8.immersiveintelligence.common.entity.mounted_weapon.EntityTripodPeriscope;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.EntityAMTTactile;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.EntityTactileLivingBase;
+import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityDecontaminationDrone;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityDrone;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityMotorbike;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityTrackedMotorbike;
@@ -903,7 +904,8 @@ public class CommonProxy implements IGuiHandler
 		registerEntity(i++, EntityIIChemthrowerShot.class, "chemthrower_shot", 64, 1, true);
 		registerEntity(i++, EntityAMTTactile.class, "tactile", 64, 1, true);
 		registerEntity(i++, EntityTactileLivingBase.class, "tactile_living", 64, 1, true);
-		registerEntity(i, EntityEmplacementSmoke.class, "emplacement_smoke", 64, 1, false);
+		registerEntity(i++, EntityEmplacementSmoke.class, "emplacement_smoke", 64, 1, false);
+		registerEntity(i, EntityDecontaminationDrone.class, "decontamination_drone", 64, 1, true);
 
 		for(IMultiblock mb : IIContent.MULTIBLOCKS)
 			if(mb instanceof MultiblockStuctureBase)

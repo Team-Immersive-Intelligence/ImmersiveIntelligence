@@ -1,0 +1,261 @@
+{
+  "comment": "Made by Pabilo8 with Blockbench",
+  "groups": {
+    "drone1": {
+      "scale": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "door_right1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [-22.29906, 82.52046, 19.67934]
+        },
+        {
+          "time": 0.83335,
+          "transform": [-22.29906, 82.52046, 19.67934]
+        },
+        {
+          "time": 0.875,
+          "transform": [-21.08602, 67.48136, 13.1049]
+        },
+        {
+          "time": 0.91665,
+          "transform": [-16.04894, 49.1879, 7.44209]
+        },
+        {
+          "time": 0.95835,
+          "transform": [-9.31099, 25.18441, 1.56229]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0.56, 0.21, 0.6]
+        },
+        {
+          "time": 0.83335,
+          "transform": [0.56382, 0.20521, 0.6]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "door_left1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [22.29906, -82.52046, 19.67934]
+        },
+        {
+          "time": 0.83335,
+          "transform": [22.29906, -82.52046, 19.67934]
+        },
+        {
+          "time": 0.875,
+          "transform": [21.08602, -67.48136, 13.1049]
+        },
+        {
+          "time": 0.91665,
+          "transform": [16.04894, -49.1879, 7.44209]
+        },
+        {
+          "time": 0.95835,
+          "transform": [9.31099, -25.18441, 1.56229]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0.56, -0.21, -0.6]
+        },
+        {
+          "time": 0.83335,
+          "transform": [0.56382, -0.20521, -0.6]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "propeller_left1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 1260, 0]
+        }
+      ]
+    },
+    "propeller_right1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, -1260, 0]
+        }
+      ]
+    },
+    "launch_pad1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [11, 0, 0]
+        },
+        {
+          "time": 0.0625,
+          "transform": [9.17, 0, 0]
+        },
+        {
+          "time": 0.125,
+          "transform": [9.37, 0, 0]
+        },
+        {
+          "time": 0.14585,
+          "transform": [9.37, 0, 0]
+        },
+        {
+          "time": 0.29165,
+          "transform": [-0.5, 0, 0]
+        },
+        {
+          "time": 0.33335,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "frame1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.20835,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.29165,
+          "transform": [0, 0, -7.5]
+        },
+        {
+          "time": 0.33335,
+          "transform": [0, 0, -5]
+        },
+        {
+          "time": 0.39585,
+          "transform": [0, 0, -5]
+        },
+        {
+          "time": 0.45835,
+          "transform": [0, 0, -1.5]
+        },
+        {
+          "time": 0.5,
+          "transform": [0, 0, -1.5]
+        },
+        {
+          "time": 0.95835,
+          "transform": [0, 0, -92.5]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, -90]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.20835,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "open1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "load_big1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [-10, 0, 0]
+        }
+      ]
+    },
+    "load_mini1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "load_medium1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [-6, 0, 0]
+        }
+      ]
+    },
+    "drone_maket1": {
+      "scale": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    }
+  }
+}
