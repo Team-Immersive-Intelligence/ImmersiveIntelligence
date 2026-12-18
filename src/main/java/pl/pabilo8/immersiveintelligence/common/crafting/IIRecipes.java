@@ -333,6 +333,33 @@ public class IIRecipes
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)), null,
 				IIContent.itemMaterial.getStack(Materials.SYNTHETIC_RUBBER_CRUMBS, 10), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidEthanol, 1000),
+			new FluidStack(IIContent.gasChlorine, 1000), null, null,
+			new FluidStack(IIContent.gasTearGas, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 1000),
+			new FluidStack(IEContent.fluidEthanol, 1000),
+			new IngredientStack("dustSalt"), null,
+			new FluidStack(IIContent.gasMustardGas, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000),
+			new FluidStack(IIContent.gasCO, 1000), null, null,
+			new FluidStack(IIContent.gasPhosgene, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidEthanol, 1000),
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
+			new FluidStack(IIContent.gasSarin, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000),
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
+			new FluidStack(IIContent.gastabun, 1000), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
