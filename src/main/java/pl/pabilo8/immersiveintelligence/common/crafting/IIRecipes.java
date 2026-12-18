@@ -321,6 +321,11 @@ public class IIRecipes
 			new IngredientStack("dustSulfur"), null,
 			new FluidStack(IIContent.gasHydrogenSulfide, 1000), ItemStack.EMPTY, 1600, 100);
 
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrogenPeroxide, 100),
+			new FluidStack(IIContent.fluidAmmonia, 100), null	, null,
+			new FluidStack(IIContent.fluidHydrazine, 150), ItemStack.EMPTY, 1600, 100);
+
 
 		addInkRecipes();
 
