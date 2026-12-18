@@ -360,6 +360,11 @@ public class IIRecipes
 			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
 			new FluidStack(IIContent.gastabun, 1000), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 1000),
+			new FluidStack(IIContent.gasNitrogen, 1000), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
+			new FluidStack(IIContent.fluidNitricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
