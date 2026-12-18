@@ -186,59 +186,60 @@ public class IIRecipes
 		addAtmosphericCondenserRecipes();
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 1000), null,
-				new IngredientStack("dustSulfur"), null, new FluidStack(IIContent.gasSulfurDioxide, 1000),
+			new IngredientStack("dustSulfur"), null, new FluidStack(IIContent.gasSulfurDioxide, 1000),
 				ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurDioxide, 500),
-				new FluidStack(IIContent.gasOxygen, 500), null, null,
-				new FluidStack(IIContent.gasSulfurTrioxide, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasOxygen, 500), null, null,
+			new FluidStack(IIContent.gasSulfurTrioxide, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurTrioxide, 500),
-				new FluidStack(FluidRegistry.WATER, 500), null, null,
-				new FluidStack(IIContent.fluidSulfuricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(FluidRegistry.WATER, 500), null, null,
+			new FluidStack(IIContent.fluidSulfuricAcid, 1000), ItemStack.EMPTY, 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 500),
-				new FluidStack(IEContent.fluidEthanol, 500), null,
-				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
-				new FluidStack(IIContent.fluidAcetaldol, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IEContent.fluidEthanol, 500), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
+			new FluidStack(IIContent.fluidAcetaldol, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 320), null,
-				new IngredientStack("dustFormaldehyde"), null, null,
+			new IngredientStack("dustFormaldehyde"), null, null,
 				IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 320),
-				new FluidStack(IIContent.gasOxygen, 320), null,
-				new IngredientStack("nuggetSilver"), null,
+			new FluidStack(IIContent.gasOxygen, 320), null,
+			new IngredientStack("nuggetSilver"), null,
 				IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasNitrogen, 100),
-				new FluidStack(IIContent.gasHydrogen, 300), null,
-				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
-				new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasHydrogen, 300), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+			new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
-				new FluidStack(IIContent.gasCO, 100), null,
-				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
-				new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasCO, 100), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+			new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 1000),
-				new FluidStack(IIContent.gasCO, 1000),
-				new IngredientStack("dustSodiumHydroxide"), null,
-				new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasCO, 1000),
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
+
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
-				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
-				new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
+			new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
-				new FluidStack(IIContent.fluidSulfuricAcid, 100),
-				new IngredientStack("dustHexamine"), null, null,
+			new FluidStack(IIContent.fluidSulfuricAcid, 100),
+			new IngredientStack("dustHexamine"), null, null,
 				IIContent.itemMaterial.getStack(Materials.DUST_RDX), 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 1000), null,
-				new IngredientStack("dustFluorite"), null,
-				new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
+			new IngredientStack("dustFluorite"), null,
+			new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200), null,
 			new IngredientStack("dustPotassiumHydroxide"), null, null,
@@ -246,75 +247,75 @@ public class IIRecipes
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500), null,
-				new IngredientStack("materialRDX"), null, null,
-				IIContent.itemMaterial.getStack(Materials.DUST_HMX), 1600, 100);
+			new IngredientStack("materialRDX"), null, null,
+			IIContent.itemMaterial.getStack(Materials.DUST_HMX), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
-				new FluidStack(IIContent.fluidAmmonia, 100), null, null, null,
-				IIContent.itemMaterial.getStack(Materials.AMMONIUM_NITRATE), 1600, 100);
+			new FluidStack(IIContent.fluidAmmonia, 100), null, null, null,
+			IIContent.itemMaterial.getStack(Materials.AMMONIUM_NITRATE), 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAcetaldol, 100),
-				new FluidStack(IIContent.fluidSulfuricAcid, 100), null,
-				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
-				new FluidStack(IIContent.gasButadiene, 200), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.fluidSulfuricAcid, 100), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+			new FluidStack(IIContent.gasButadiene, 200), ItemStack.EMPTY, 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 1000),
-				new FluidStack(IEContent.fluidEthanol, 1000),
-				new IngredientStack(new ItemStack(Items.POISONOUS_POTATO)), null,
-				new FluidStack(IIContent.fluidAtropine, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IEContent.fluidEthanol, 1000),
+			new IngredientStack(new ItemStack(Items.POISONOUS_POTATO)), null,
+			new FluidStack(IIContent.fluidAtropine, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidPlantoil, 1000), null,
-				new IngredientStack("dustSodiumHydroxide"), null,
-				new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
-				new IngredientStack("dustSodium"), null,
-				null, IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
+			new IngredientStack("dustSodium"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
-				new IngredientStack("dustPotassium"), null,
-				null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_HYDROXIDE), 1600, 100);
+			new IngredientStack("dustPotassium"), null,
+			null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_HYDROXIDE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000),
-				new FluidStack(IIContent.fluidAmmonia, 1000),
-				new IngredientStack("dustSodiumHydroxide"), null,
-				null, IIContent.itemMaterial.getStack(Materials.SODIUM_CARBONATE), 1600, 100);
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack("dustSodiumHydroxide"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SODIUM_CARBONATE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000), null,
-				new IngredientStack("dustPotassiumHydroxide"), null,
-				null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_CARBONATE), 1600, 100);
+			new IngredientStack("dustPotassiumHydroxide"), null,
+			null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_CARBONATE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO, 500),
-				new FluidStack(IIContent.fluidMethanol, 500), null, null,
-				new FluidStack(IIContent.fluidAceticAcid, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.fluidMethanol, 500), null, null,
+			new FluidStack(IIContent.fluidAceticAcid, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 100), null,
-				new IngredientStack("plateSilicon"), null,
-				null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
+			new IngredientStack("plateSilicon"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
-				new FluidStack(FluidRegistry.WATER, 500), null, null,
-				null, OreDictionary.getOres("dustSulfur").get(0).copy(), 1600, 100);
+			new FluidStack(FluidRegistry.WATER, 500), null, null,
+			null, OreDictionary.getOres("dustSulfur").get(0).copy(), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 500),
-				new FluidStack(IIContent.gasHydrogen, 500), null,
-				new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
-				new FluidStack(IIContent.fluidHydrogenPeroxide, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasHydrogen, 500), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+			new FluidStack(IIContent.fluidHydrogenPeroxide, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogenSulfide, 200), null,
-				new IngredientStack("dustZinc"), null,
-				null, IIContent.itemMaterial.getStack(Materials.ZINC_SULFIDE), 1600, 100);
+			new IngredientStack("dustZinc"), null, null,
+				IIContent.itemMaterial.getStack(Materials.ZINC_SULFIDE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000), null,
-				new IngredientStack("dustSodiumHydroxide"), null,
-				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), ItemStack.EMPTY, 1600, 100);
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), ItemStack.EMPTY, 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500),
-				new FluidStack(IIContent.fluidGlycerin, 500), null, null,
-				new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.fluidGlycerin, 500), null, null,
+			new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 1000), null,
@@ -323,9 +324,14 @@ public class IIRecipes
 
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrogenPeroxide, 100),
-			new FluidStack(IIContent.fluidAmmonia, 100), null	, null,
+			new FluidStack(IIContent.fluidAmmonia, 100), null, null,
 			new FluidStack(IIContent.fluidHydrazine, 150), ItemStack.EMPTY, 1600, 100);
 
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasButadiene, 1000), null,
+			new IngredientStack("dustSulfur"),
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)), null,
+				IIContent.itemMaterial.getStack(Materials.SYNTHETIC_RUBBER_CRUMBS, 10), 1600, 100);
 
 		addInkRecipes();
 
