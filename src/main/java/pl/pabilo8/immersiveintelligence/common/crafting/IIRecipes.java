@@ -307,6 +307,12 @@ public class IIRecipes
 				new IngredientStack("dustZinc"), null,
 				null, IIContent.itemMaterial.getStack(Materials.ZINC_SULFIDE), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000), null,
+				new IngredientStack("dustSodiumHydroxide"), null,
+				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), ItemStack.EMPTY, 1600, 100);
+
+
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
