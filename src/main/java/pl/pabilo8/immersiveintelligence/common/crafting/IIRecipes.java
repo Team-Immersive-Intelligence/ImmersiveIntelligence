@@ -311,7 +311,10 @@ public class IIRecipes
 				new IngredientStack("dustSodiumHydroxide"), null,
 				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), ItemStack.EMPTY, 1600, 100);
 
-
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500),
+				new FluidStack(IIContent.fluidGlycerin, 500), null, null,
+				new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 
