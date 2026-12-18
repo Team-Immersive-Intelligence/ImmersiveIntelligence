@@ -440,6 +440,7 @@ public class IIContent
 	public static BlockIIFluid blockGasHydrogen, blockGasOxygen, blockGasChlorine, blockGasCO2, blockGasCO;
 	public static BlockIIFluid blockGasMustardGas;
 	public static BlockIIFluid blockFluidLatex;
+	public static BlockIIFluid blockFluidPanzerConcrete, blockFluidUberConcrete;
 	public static BlockIIFluid blockAcetaldol, blockAtropine, blockGlycerin, blockAceticAcid, blockHydrazine, blockMonomethylHydrazine, blockNitroglycerin, blockHydrogenPeroxide, blockNitrogenTetroxide, blockSodiumHypochlorite;
 	public static BlockIIFluid blockButadiene, blockSulfurDioxide, blockSulfurTrioxide, blockHydrogenSulfide, blockArgon, blockNitrogen, blockTearGas, blockPhosgene, blockSarin, blocktabun;
 	//fluids
@@ -451,6 +452,7 @@ public class IIContent
 	public static Fluid gasHydrogen, gasOxygen, gasChlorine, gasCO2, gasCO;
 	public static Fluid gasMustardGas;
 	public static Fluid fluidLatex, fluidMilk;
+	public static Fluid fluidPanzerConcrete, fluidUberConcrete;
 	public static Fluid fluidAcetaldol, fluidAtropine, fluidGlycerin, fluidAceticAcid, fluidHydrazine, fluidMonomethylHydrazine, fluidNitroglycerin, fluidHydrogenPeroxide, fluidNitrogenTetroxide, fluidSodiumHypochlorite;
 	public static Fluid gasButadiene, gasSulfurDioxide, gasSulfurTrioxide, gasHydrogenSulfide, gasArgon, gasNitrogen, gasTearGas, gasPhosgene, gasSarin, gastabun;
 	//biomes
@@ -478,6 +480,8 @@ public class IIContent
 		IIContent.fluidMethanol = makeFluid("methanol", IIColor.fromHex("806d94"), false, 792, 553);
 		IIContent.fluidRocketPropellant = makeFluid("rocket_propellant", IIColor.fromHex("c98461"), false, 860, 1450);
 		IIContent.fluidLatex = makeFluid("latex", IIColor.fromHex("cccccc"), false, 4300, 3500);
+		IIContent.fluidPanzerConcrete = makeFluid("liquid_panzerconcrete", IIColor.fromHex("777777"), false, 2400, 3000);
+		IIContent.fluidUberConcrete = makeFluid("liquid_uberconcrete", IIColor.fromHex("555555"), false, 3000, 3500);
 		IIContent.gasMustardGas = makeFluid("mustard_gas", IIColor.fromHex("e6e6e6"), true, 127, 340);
 		IIContent.gasPhosgene = makeFluid("phosgene", IIColor.fromHex("e6e6e6"), true, -200+100, 120);
 		IIContent.gastabun = makeFluid("tabun", IIColor.fromHex("e6e6e6"), false, 250, 140);
@@ -514,6 +518,8 @@ public class IIContent
 		IIContent.blockFluidFormicAcid = new BlockIIFluid("formic_acid", IIContent.fluidFormicAcid, Material.WATER);
 		IIContent.blockFluidBrine = new BlockIIFluid("brine", IIContent.fluidBrine, Material.WATER);
 		IIContent.blockFluidLatex = new BlockIIFluid("latex", IIContent.fluidLatex, Material.WATER);
+		IIContent.blockFluidPanzerConcrete = new BlockIIFluid("liquid_panzerconcrete", IIContent.fluidPanzerConcrete, Material.WATER);
+		IIContent.blockFluidUberConcrete = new BlockIIFluid("liquid_uberconcrete", IIContent.fluidUberConcrete, Material.WATER);
 
 		IIContent.blockFluidAmmonia = new BlockIIFluid("ammonia", IIContent.fluidAmmonia, Material.WATER);
 		IIContent.blockFluidMethanol = new BlockIIFluid("methanol", IIContent.fluidMethanol, Material.WATER);
@@ -582,6 +588,8 @@ public class IIContent
 		IIContent.fluidMethanol = FluidRegistry.getFluid("methanol");
 		IIContent.fluidRocketPropellant = FluidRegistry.getFluid("rocket_propellant");
 		IIContent.fluidLatex = FluidRegistry.getFluid("latex");
+		IIContent.fluidPanzerConcrete = FluidRegistry.getFluid("liquid_panzerconcrete");
+		IIContent.fluidUberConcrete = FluidRegistry.getFluid("liquid_uberconcrete");
 		IIContent.gasMustardGas = FluidRegistry.getFluid("mustard_gas");
 		IIContent.gasPhosgene = FluidRegistry.getFluid("phosgene");
 		IIContent.gasSarin = FluidRegistry.getFluid("sarin");

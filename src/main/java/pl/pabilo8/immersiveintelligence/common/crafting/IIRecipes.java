@@ -1108,19 +1108,10 @@ public class IIRecipes
 
 	public static void addConcreteRecipes()
 	{
-		//Concrete Bricks / Volksbeton
-		new ChemicalBathRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.CONCRETE_BRICKS),
-				new IngredientStack(new ItemStack(Blocks.BRICK_BLOCK)),
-				new FluidStack(FluidRegistry.getFluid("concrete"), 500), 1600, 120, false);
-		//Panzerconcrete / Panzerbeton
-		ArcFurnaceRecipe.addRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.STURDY_CONCRETE_BRICKS),
-				IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.CONCRETE_BRICKS), ItemStack.EMPTY, 200, 2400,
-				new IngredientStack("stickSteel", 2));
-		//Uberconcrete / Uberbeton
-		ArcFurnaceRecipe.addRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.UBERCONCRETE, 2),
-				IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.STURDY_CONCRETE_BRICKS),
-				ItemStack.EMPTY, 200, 3600,
-				new ItemStack(IEContent.blockStoneDecoration, 1, BlockTypes_StoneDecoration.CONCRETE_LEADED.getMeta()));
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidPanzerConcrete, 1000),
+				new FluidStack(FluidRegistry.getFluid("concrete"), 1000), new Object[]{"dustSteel"}, 2400);
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidUberConcrete, 1000),
+				new FluidStack(IIContent.fluidPanzerConcrete, 1000), new Object[]{"dustLead"}, 3600);
 
 	}
 
