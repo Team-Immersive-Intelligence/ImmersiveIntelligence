@@ -316,6 +316,12 @@ public class IIRecipes
 				new FluidStack(IIContent.fluidGlycerin, 500), null, null,
 				new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 1000), null,
+			new IngredientStack("dustSulfur"), null,
+			new FluidStack(IIContent.gasHydrogenSulfide, 1000), ItemStack.EMPTY, 1600, 100);
+
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
