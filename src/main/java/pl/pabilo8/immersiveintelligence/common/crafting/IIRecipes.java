@@ -94,7 +94,7 @@ import pl.pabilo8.immersiveintelligence.common.item.tools.backpack.ItemIIAdvance
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.item.ItemIIUpgradeableArmor;
-import scala.reflect.internal.Trees.New;
+
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
