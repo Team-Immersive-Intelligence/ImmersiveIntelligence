@@ -872,6 +872,12 @@ tile.immersiveintelligence.metal_multiblock1.vulcanizer.name=Vulcanizer
 tile.immersiveintelligence.metal_multiblock1.coagulator.name=Coagulator
 
 tile.immersiveintelligence.metal_multiblock1.fuel_station.name=Fuel Station
+tile.immersiveintelligence.metal_multiblock1.decontaminator.name=Decontaminator
+entity.decontamination_drone.name=Decontamination Drone
+gui.immersiveintelligence.decontaminator.drone=Drone %s
+ii.gui_tooltip.decontaminator.fluid=Spray fluid: %s/%s mB
+ii.gui_tooltip.decontaminator.building=Building drone: %s%%
+ii.gui_tooltip.decontaminator.condition=Drone armour: %s%%
 tile.immersiveintelligence.metal_multiblock1.emplacement.name=Emplacement
 tile.immersiveintelligence.metal_multiblock1.radar.name=Radar
 
@@ -990,6 +996,11 @@ fluid.sarin=Sarin
 fluid.tabun=tabun
 
 fluid.brine=Brine
+fluid.fertilizer=Fertilizer
+fluid.herbicide=Herbicide
+fluid.decontaminant=Decontamination Agent
+fluid.purifying_agent=Purifying Agent
+
 fluid.liquid_panzerconcrete=Liquid Panzerconcrete
 fluid.liquid_uberconcrete=Liquid Uberconcrete
 
@@ -1192,6 +1203,7 @@ entity.field_howitzer.name=Field Howitzer
 entity.field_flak.name=Field Flak
 entity.field_gun.name=Field Gun
 entity.tripod_periscope.name=Tripod Periscope
+entity.decontaminator_drone.name=Decontaminator Drone
 
 entity.hans.name=Hans
 entity.parachute.name=Parachute

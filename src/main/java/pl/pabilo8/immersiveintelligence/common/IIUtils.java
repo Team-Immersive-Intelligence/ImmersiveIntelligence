@@ -19,6 +19,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Biomes;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
@@ -30,6 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
@@ -47,6 +49,7 @@ import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.common.compat.BaublesHelper;
 import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
+import pl.pabilo8.immersiveintelligence.common.network.messages.MessageBiomeSync;
 import pl.pabilo8.immersiveintelligence.common.util.ISerializableEnum;
 
 import javax.annotation.Nonnull;
@@ -572,4 +575,15 @@ public class IIUtils
 		return Sets.newHashSet(set);
 	}
 
+	/**
+	 * Restores the generated biome unless it would immediately require another treatment.
+	 */
+	public static void restoreBiome(WorldServer world, BlockPos pos, Predicate<Biome> contaminated)
+	{
+		Biome original = world.getBiomeProvider().getBiome(pos, Biomes.PLAINS);
+		int id = Biome.getIdForBiome(original);
+		if(id < 0||id >= 255||contaminated.test(original))
+			id = Biome.getIdForBiome(Biomes.PLAINS);
+		MessageBiomeSync.setBiome(world, pos, id);
+	}
 }

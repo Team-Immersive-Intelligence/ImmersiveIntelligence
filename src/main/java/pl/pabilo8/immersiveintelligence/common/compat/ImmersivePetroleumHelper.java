@@ -11,12 +11,16 @@ import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.models.ModelConveyor;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.blocks.ItemBlockIESlabs;
+import blusunrize.immersiveengineering.common.blocks.TileEntityMultiblockPart;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityConveyorBelt;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.chickenbones.Matrix4;
 import blusunrize.lib.manual.IManualPage;
 import blusunrize.lib.manual.ManualInstance.ManualEntry;
 import blusunrize.lib.manual.ManualInstance.ManualLink;
+import flaxbeard.immersivepetroleum.api.crafting.LubricantHandler;
+import flaxbeard.immersivepetroleum.api.crafting.LubricatedHandler;
+import flaxbeard.immersivepetroleum.api.crafting.LubricatedHandler.LubricatedTileInfo;
 import flaxbeard.immersivepetroleum.api.energy.FuelHandler;
 import flaxbeard.immersivepetroleum.api.event.SchematicPlaceBlockPostEvent;
 import flaxbeard.immersivepetroleum.api.event.SchematicRenderBlockEvent;
@@ -26,6 +30,7 @@ import flaxbeard.immersivepetroleum.common.blocks.metal.BlockTypes_Dummy;
 import flaxbeard.immersivepetroleum.common.entity.EntitySpeedboat;
 import flaxbeard.immersivepetroleum.common.items.ItemProjector;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -38,7 +43,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Tuple;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -56,6 +65,7 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
+import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler;
 import pl.pabilo8.immersiveintelligence.api.VehicleFuelHandler;
 import pl.pabilo8.immersiveintelligence.client.manual.IIManualPage;
 import pl.pabilo8.immersiveintelligence.client.util.amt.AMTUtils;
@@ -91,8 +101,98 @@ public class ImmersivePetroleumHelper extends IICompatModule
 	@Override
 	public void registerRecipes()
 	{
-
+		//Await lubricant registration
 	}
+
+	//--- Machine Lubrication ---//
+
+	@Override
+	public void loadComplete()
+	{
+		for(Fluid fluid : FluidRegistry.getRegisteredFluids().values())
+		{
+			int amount = LubricantHandler.getLubeAmount(fluid);
+			if(amount > 0)
+				DecontaminatorHandler.register(fluid.getName(), new LubricationTreatment(amount));
+		}
+	}
+
+	/**
+	 * Uses the drone's entire lubricant supply to service one machine.
+	 *
+	 * @author Pabilo8 (pabilo@iiteam.net)
+	 * @since 19.12.2026
+	 */
+	private static class LubricationTreatment implements DecontaminatorHandler.Treatment
+	{
+		private final int amount;
+
+		private LubricationTreatment(int amount)
+		{
+			this.amount = amount;
+		}
+
+		@Override
+		public BlockPos getSurface(World world, BlockPos column)
+		{
+			//Include transparent machines
+			return world.getPrecipitationHeight(column).down();
+		}
+
+		@Nullable
+		private TileEntity getMachine(World world, BlockPos pos, IBlockState state)
+		{
+			if(!state.getBlock().hasTileEntity(state)||!world.isBlockLoaded(pos))
+				return null;
+			TileEntity tile = world.getTileEntity(pos);
+			if(tile instanceof TileEntityMultiblockPart<?> part)
+			{
+				TileEntityMultiblockPart<?> master = part.master();
+				if(!part.formed||master==null||!master.formed||master.isDummy())
+					return null;
+				//Select the master column
+				if(master.getPos().getX()!=pos.getX()||master.getPos().getZ()!=pos.getZ())
+					return null;
+				tile = master;
+			}
+			if(tile==null||tile.isInvalid()||LubricatedHandler.getHandlerForTile(tile)==null||!pos.equals(getSurface(world, pos)))
+				return null;
+
+			//Skip lubricated machines
+			int dimension = world.provider.getDimension();
+			for(LubricatedTileInfo info : LubricatedHandler.lubricatedTiles)
+				if(info.world==dimension&&info.pos.equals(tile.getPos())&&info.ticks > 0)
+					return null;
+			return tile;
+		}
+
+		@Override
+		public boolean matches(World world, BlockPos pos, IBlockState state)
+		{
+			return getMachine(world, pos, state)!=null;
+		}
+
+		@Override
+		public int getDose(int available)
+		{
+			return available;
+		}
+
+		@Override
+		public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
+		{
+			if(dose <= 0)
+				return false;
+			TileEntity machine = getMachine(world, pos, state);
+			if(machine==null)
+				return false;
+			//Four ticks per unit
+			int ticks = (int)MathHelper.clamp(4d*dose/amount, 1, Integer.MAX_VALUE);
+			return LubricatedHandler.lubricateTile(machine, ticks);
+		}
+	}
+
+	//--- Module Initialisation ---//
 
 	@Override
 	public void init()

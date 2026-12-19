@@ -75,6 +75,34 @@
         }
       }
     ],
+    "fertilizer": [
+      {
+        "custom": {
+          "fluid": "fertilizer"
+        }
+      }
+    ],
+    "herbicide": [
+      {
+        "custom": {
+          "fluid": "herbicide"
+        }
+      }
+    ],
+    "decontaminant": [
+      {
+        "custom": {
+          "fluid": "decontaminant"
+        }
+      }
+    ],
+    "purifying_agent": [
+      {
+        "custom": {
+          "fluid": "purifying_agent"
+        }
+      }
+    ],
     "hydrogen": [
       {
         "custom": {
