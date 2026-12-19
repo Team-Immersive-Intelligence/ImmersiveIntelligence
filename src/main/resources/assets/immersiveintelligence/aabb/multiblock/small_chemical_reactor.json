@@ -155,7 +155,7 @@
     "fluid_input_2": "clockwise_90",
     "item_input": "counterclockwise_90",
     "catalyst_input": "clockwise_90",
-    "item_output": "clockwise_180",
+    "item_output": "none",
     "fluid_output": "clockwise_180",
     "fumes": "clockwise_90"
   },

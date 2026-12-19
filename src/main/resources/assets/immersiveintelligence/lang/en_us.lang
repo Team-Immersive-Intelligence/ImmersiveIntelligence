@@ -990,6 +990,8 @@ fluid.sarin=Sarin
 fluid.tabun=tabun
 
 fluid.brine=Brine
+fluid.liquid_panzerconcrete=Liquid Panzerconcrete
+fluid.liquid_uberconcrete=Liquid Uberconcrete
 
 fluid.ammonia=Ammonia
 fluid.hexamine=Hexamine
