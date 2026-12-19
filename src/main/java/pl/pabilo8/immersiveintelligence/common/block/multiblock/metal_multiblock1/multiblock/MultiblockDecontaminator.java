@@ -26,11 +26,14 @@ public class MultiblockDecontaminator extends MultiblockStuctureBase<TileEntityD
 		offset = new Vec3i(1, 0, 0);
 		INSTANCE = this;
 
+		//Register machine connections
 		addPOI(MultiblockPOI.ENERGY_INPUT, "input_energy");
 		addPOI(MultiblockPOI.FLUID_INPUT, "input_liquid");
 		addPOI(MultiblockPOI.REDSTONE_INPUT, "input_redstone");
 		addPOI(MultiblockPOI.DATA_INPUT, "input_data");
 	}
+
+	//--- Multiblock Components ---//
 
 	@Override
 	protected BlockIIMultiblock<MetalMultiblocks1> getBlock()

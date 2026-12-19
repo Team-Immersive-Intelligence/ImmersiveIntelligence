@@ -17,6 +17,7 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.TileEntityDecontaminator;
 import pl.pabilo8.immersiveintelligence.common.gui.ContainerDecontaminator;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIPlaceholderIcon.Icons;
+import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 
 import java.util.Collections;
@@ -39,15 +40,17 @@ public class GuiDecontaminator extends DecoTileGui<TileEntityDecontaminator, Con
 	public void onInit()
 	{
 		//Background
+		IIColor dural = IIColor.fromHex("b8bbc5");
 		startBackground()
-				.withBox(DecoTextures.BG_STEEL_ROUGH, 0, 0, 232, 128+12-8)
+				.withBox(DecoTextures.BG_STEEL_ROUGH, 0, 0, 232, 132)
 				.withInventorySlots(SlotStyle.IE_INPUT, container.inputFluidSlot)
 				.withInventorySlots(SlotStyle.IE_OUTPUT, container.outputFluidSlot)
 				.withTitleBar(tile)
+				.withStandaloneFrame(0, 88, 232, 16, DecoTextures.FRAME_WARNING_STRIPE, 6, false, new boolean[]{false, true, true, true}, IIColor.MC_GRAY)
 				.withNextLayer()
-				.withBox(DecoTextures.BG_STEEL, DecoTextures.TEMPLATE_SQUARE, 0, 128+12-32, 232, 32)
+				.withBox(DecoTextures.BG_STEEL, DecoTextures.TEMPLATE_SQUARE, 0, 108, 232, 32, dural)
 				.withNextLayer()
-				.withBox(DecoTextures.BG_WOODEN, DecoTextures.TEMPLATE_ROUND_WOODEN, 28, 128+12, 176, 92)
+				.withBox(DecoTextures.BG_WOODEN, DecoTextures.TEMPLATE_ROUND_WOODEN, 28, 140, 176, 92)
 				.withInventorySlots(SlotStyle.VANILLA, container.playerInventory)
 				.withInventoryTitleBar()
 				.build();
@@ -56,21 +59,21 @@ public class GuiDecontaminator extends DecoTileGui<TileEntityDecontaminator, Con
 		for(int i = 0; i < tile.hangar.bays.length; i++)
 		{
 			Bay bay = tile.hangar.bays[i];
-			int x = -3+i*60;
-
-			DecoPanel panel = addComponent(new DecoPanel(x, 16)
-							.withSize(58, 86)
-							.withBackground(DecoTextures.BG_SHEETMETAL)
-							.withBackgroundMask(DecoTextures.TEMPLATE_SQUARE)
-//					.withBackgroundColor(IIColor.fromHex("b2b9df"))
+			DecoPanel panel = addComponent(new DecoPanel(i*60-3, 16)
+					.withSize(58, 86)
+					.withBackground(DecoTextures.BG_SHEETMETAL)
+					.withBackgroundMask(DecoTextures.TEMPLATE_SQUARE)
+					.withBackgroundColor(dural)
 			);
+
+			//Drone number
 			panel.addComponents(
-					new DecoItemStackDisplay(13-4+4, -5)
+					new DecoItemStackDisplay(13, -5)
 							.withSize(32, 28)
 							.withStack(IIContent.itemPlaceholderIcon.getStack(Icons.DECONTAMINATOR_DRONE))
 							.withBackgroundTexture(DecoSprite.atlasSprite(DecoTextures.SLOT_IE, 32, true))
 							.withTranslatedTooltip("entity.decontaminator_drone.name"),
-					new DecoButton(22-1, 32-16+2)
+					new DecoButton(21, 18)
 							.withSize(16, 16)
 							.withText(Integer.toString(i+1))
 							.withIconAlignment(DecoAlignment.CENTER)
@@ -78,7 +81,8 @@ public class GuiDecontaminator extends DecoTileGui<TileEntityDecontaminator, Con
 							.withPadding(1, 3, 0, 0)
 							.withTextColor(IIReference.COLOR_IMMERSIVE_ORANGE_DARK, IIReference.COLOR_IMMERSIVE_ORANGE_DARK),
 
-					new DecoBarGroup(3, 44+10-4-16)
+					//Supply bar group
+					new DecoBarGroup(3, 34)
 							.withHorizontalMode(true)
 							.withSpacing()
 							.withBar(bar -> bar.withSize(52, 10).withTemplate(DecoTemplates.BAR_ARMOR_INTEGRITY)
@@ -99,7 +103,8 @@ public class GuiDecontaminator extends DecoTileGui<TileEntityDecontaminator, Con
 							)
 							.withVisibility(() -> bay.health==Decontaminator.droneHealth),
 
-					new DecoProgressRing(17+4-4, 55+4-4-16)
+					//Show service progress
+					new DecoProgressRing(17, 39)
 							.withSize(24, 24)
 							.withColor(IIReference.COLOR_GOLD)
 							.withLimits(0, 100, () -> bay.state==DecontaminatorDroneState.REPLACING?
@@ -110,22 +115,19 @@ public class GuiDecontaminator extends DecoTileGui<TileEntityDecontaminator, Con
 											(bay.state==DecontaminatorDroneState.REPLACING?"decontaminator.building": "decontaminator.condition"),
 									(int)(ring.getProgress()*100)))
 							),
-					new DecoImage(17+4, 55+4-16)
+					new DecoImage(21, 43)
 							.withSize(16, 16)
 							.withImageLocation(IIReference.RES_TEXTURES_ITEM.with("tools/wrench.png"))
 							.withVisibility(() -> bay.health < Decontaminator.droneHealth)
 			);
-			/*panel.addLabel("Deploying", 0, 55+4-16+32-8)
-					.withSize(panel.width, 12)
-					.withAlign(DecoAlignment.CENTER);*/
 		}
 
-		//Bottom panel elements
+		//Station Supplies
 		addComponents(
-				new DecoFluidTank(31-2, 101+12+1-2)
-						.withSize(56+4, 24-2)
+				new DecoFluidTank(29, 112)
+						.withSize(60, 22)
 						.withFluidTank(tile.tank),
-				new DecoBarGroup(128+6, 105+12+1-6-1)
+				new DecoBarGroup(134, 111)
 						.withHorizontalMode(true)
 						.withBar(decoBar -> decoBar
 								.withSize(92, 12)

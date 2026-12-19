@@ -24,6 +24,8 @@ public class DecontaminationFlightPath
 	private BlockPos destination;
 	private int nextSearch;
 
+	//--- Drone Separation ---//
+
 	/**
 	 * Selects a collision-free step towards the next waypoint or spray sample.
 	 */
@@ -36,6 +38,7 @@ public class DecontaminationFlightPath
 		List<EntityDecontaminationDrone> traffic = drone.world.getEntitiesWithinAABB(EntityDecontaminationDrone.class,
 				drone.getEntityBoundingBox().grow(5, 3, 5));
 
+		//Find the highest crossing
 		EntityDecontaminationDrone below = null;
 		for(EntityDecontaminationDrone other : traffic)
 		{
@@ -50,11 +53,12 @@ public class DecontaminationFlightPath
 			double rise = below.posY+PASS_HEIGHT-here.y;
 			if(rise > 0.0001)
 			{
-				// Climb before crossing. Under a low ceiling, pass to one side instead.
+				//Climb before crossing
 				if(clear(drone, here, here.addVector(0, rise, 0), 3))
 					step = new Vec3d(0, Math.min(speed, rise), 0);
 				else
 				{
+					//Pass beneath low ceilings
 					step = new Vec3d(below.posZ-here.z, 0, here.x-below.posX).normalize().scale(speed);
 					if(!clear(drone, here, here.add(step), 1))
 						step = step.scale(-1);
@@ -64,7 +68,7 @@ public class DecontaminationFlightPath
 				step = new Vec3d(step.x, rise, step.z);
 		}
 
-		// Do not enter the crossing until the other drone has cleared our flight level.
+		//Wait for vertical clearance
 		AxisAlignedBB box = drone.getEntityBoundingBox();
 		AxisAlignedBB swept = box.expand(step.x, step.y, step.z);
 		for(EntityDecontaminationDrone other : traffic)
@@ -82,12 +86,11 @@ public class DecontaminationFlightPath
 
 	private static boolean passesAbove(EntityDecontaminationDrone drone, EntityDecontaminationDrone other)
 	{
-		// Keep an established vertical order. Otherwise give returning drones the direct route.
+		//Preserve vertical order
 		if(Math.abs(drone.posY-other.posY) >= drone.height)
 			return drone.posY > other.posY;
-		if(drone.returning!=other.returning)
-			return other.returning;
-		return drone.getEntityId() > other.getEntityId();
+		//Prioritise returning drones
+		return drone.returning!=other.returning?other.returning: drone.getEntityId() > other.getEntityId();
 	}
 
 	private static boolean crossing(EntityDecontaminationDrone drone, Vec3d step, EntityDecontaminationDrone other)
@@ -99,6 +102,8 @@ public class DecontaminationFlightPath
 		double margin = (drone.width+other.width)*0.5+0.1;
 		return Math.abs(dx+vx*time) < margin&&Math.abs(dz+vz*time) < margin;
 	}
+
+	//--- Route Planning ---//
 
 	public Vec3d waypoint(Entity drone, Vec3d goal)
 	{
@@ -112,6 +117,8 @@ public class DecontaminationFlightPath
 			nextSearch = 0;
 			destination = target;
 		}
+
+		//Discard reached waypoints
 		while(!path.isEmpty()&&here.squareDistanceTo(path.peek()) < 0.06)
 			path.pop();
 		if(!path.isEmpty())
@@ -119,18 +126,18 @@ public class DecontaminationFlightPath
 			Vec3d step = path.peek().subtract(here);
 			if(step.lengthSquared() > 1)
 				step = step.normalize();
-			if(!clear(drone, here, here.add(step), 2))
-				path.clear();
+			if(clear(drone, here, here.add(step), 2))
+				return path.peek();
+			path.clear();
 		}
-		if(path.isEmpty())
+
+		//Limit repeated searches
+		if(drone.ticksExisted < nextSearch)
+			return here;
+		if(clear(drone, here, goal, 96))
+			path.push(goal);
+		else
 		{
-			if(drone.ticksExisted < nextSearch)
-				return here;
-			if(clear(drone, here, goal, 96))
-			{
-				path.push(goal);
-				return goal;
-			}
 			nextSearch = drone.ticksExisted+20;
 			search(drone, here, goal);
 		}
@@ -152,9 +159,10 @@ public class DecontaminationFlightPath
 			if(visited.get(flightNode.pos)!=flightNode)
 				continue;
 			Vec3d from = flightNode.parent==null?here: centre(flightNode.pos);
-			if(from.squareDistanceTo(goal) < centre(best.pos).squareDistanceTo(goal))
+			double distanceSq = from.squareDistanceTo(goal);
+			if(distanceSq < centre(best.pos).squareDistanceTo(goal))
 				best = flightNode;
-			if(from.squareDistanceTo(goal) < 4&&clear(drone, from, goal, 2))
+			if(distanceSq < 4&&clear(drone, from, goal, 2))
 			{
 				best = flightNode;
 				break;
@@ -172,6 +180,8 @@ public class DecontaminationFlightPath
 				open.add(next);
 			}
 		}
+
+		//Reconstruct the route
 		while(best.parent!=null)
 		{
 			path.push(centre(best.pos));
@@ -184,6 +194,8 @@ public class DecontaminationFlightPath
 		return new Vec3d(pos).addVector(0.5, 0.1, 0.5);
 	}
 
+	//--- Obstacle Clearance ---//
+
 	public static boolean clear(Entity drone, Vec3d from, Vec3d to, double limit)
 	{
 		Vec3d delta = to.subtract(from);
@@ -191,7 +203,7 @@ public class DecontaminationFlightPath
 		if(distance > limit||to.y < 0||to.y+drone.height >= drone.world.getHeight())
 			return false;
 
-		// Check the swept box in short sections so diagonal routes do not include distant obstacles.
+		//Check short flight segments
 		int sections = Math.max(1, MathHelper.ceil(distance));
 		Vec3d step = delta.scale(1d/sections);
 		AxisAlignedBB box = drone.getEntityBoundingBox().offset(from.x-drone.posX, from.y-drone.posY, from.z-drone.posZ)

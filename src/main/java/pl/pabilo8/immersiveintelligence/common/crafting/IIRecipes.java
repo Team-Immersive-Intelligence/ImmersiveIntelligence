@@ -67,6 +67,7 @@ import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Override
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides.Chemthrower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides.Railgun;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
+import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.BlockIIDataDevice.IIBlockTypes_Connector;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDecoration.IIBlockTypes_MetalDecoration;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice.IIBlockTypes_MetalDevice;
@@ -550,7 +551,8 @@ public class IIRecipes
 
 	private static void addDecontaminatorRecipes()
 	{
-		class WastelandTreatment implements Treatment
+		//Decontaminate wasteland
+		DecontaminatorHandler.register(IIContent.fluidDecontaminant.getName(), new Treatment()
 		{
 			@Override
 			public boolean matches(World world, BlockPos pos, IBlockState state)
@@ -559,27 +561,27 @@ public class IIRecipes
 			}
 
 			@Override
-			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
-				DecontaminatorHandler.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
+				IIUtils.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
 				RadiationHandler.INSTANCE.reduceRadiationAt(world.provider.getDimension(), pos,
 						IIConfig.Machines.Decontaminator.radiationReduction);
 				return true;
 			}
-		}
-		DecontaminatorHandler.register(IIContent.fluidDecontaminant.getName(), new WastelandTreatment());
+		});
 
-		Treatment fertilise = new Treatment()
+		//Fertilise soil and crops
+		DecontaminatorHandler.register(IIContent.fluidFertilizer.getName(), new Treatment()
 		{
 			@Override
 			public boolean matches(World world, BlockPos pos, IBlockState state)
 			{
 				return state.getBlock()==Blocks.DIRT||
-						state.getBlock() instanceof BlockCrops&&!((BlockCrops)state.getBlock()).isMaxAge(state);
+						state.getBlock() instanceof BlockCrops crop&&!crop.isMaxAge(state);
 			}
 
 			@Override
-			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
 				if(state.getBlock()==Blocks.DIRT)
 					return world.setBlockState(pos, Blocks.GRASS.getDefaultState(), 3);
@@ -587,10 +589,10 @@ public class IIRecipes
 				crop.grow(world, pos, state);
 				return world.getBlockState(pos)!=state;
 			}
-		};
-		DecontaminatorHandler.register(IIContent.fluidFertilizer.getName(), fertilise);
+		});
 
-		Treatment herbicide = new Treatment()
+		//Remove unwanted vegetation
+		DecontaminatorHandler.register(IIContent.fluidHerbicide.getName(), new Treatment()
 		{
 			@Override
 			public boolean matches(World world, BlockPos pos, IBlockState state)
@@ -599,12 +601,11 @@ public class IIRecipes
 			}
 
 			@Override
-			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
 				return world.setBlockState(pos, (state.getBlock()==Blocks.GRASS?Blocks.DIRT: Blocks.AIR).getDefaultState(), 3);
 			}
-		};
-		DecontaminatorHandler.register(IIContent.fluidHerbicide.getName(), herbicide);
+		});
 	}
 
 	private static void addAtmosphericCondenserRecipes()

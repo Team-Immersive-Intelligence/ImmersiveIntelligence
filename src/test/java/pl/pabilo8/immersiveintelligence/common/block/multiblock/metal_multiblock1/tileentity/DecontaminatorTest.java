@@ -1,11 +1,19 @@
 package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity;
 
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityCrusher;
+import flaxbeard.immersivepetroleum.api.crafting.LubricantHandler;
+import flaxbeard.immersivepetroleum.api.crafting.LubricatedHandler;
+import flaxbeard.immersivepetroleum.api.crafting.LubricatedHandler.LubricatedTileInfo;
+import flaxbeard.immersivepetroleum.common.blocks.metal.TileEntityAutoLubricator.CrusherLubricationHandler;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -20,12 +28,15 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.DroneHangar;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.DroneHangar.Bay;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.DroneHangar.DecontaminatorDroneState;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.TileEntityDecontaminator;
+import pl.pabilo8.immersiveintelligence.common.compat.ImmersivePetroleumHelper;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityDecontaminationDrone;
 import pl.pabilo8.immersiveintelligence.common.util.DecontaminatorEffectMatrix;
 import pl.pabilo8.immersiveintelligence.common.util.DecontaminatorEffectMatrix.SprayLine;
 import pl.pabilo8.immersiveintelligence.common.util.fluid.FilteredMultiFluidTank;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -69,6 +80,23 @@ class DecontaminatorTest extends GameTestBasic
 			}
 		};
 	}
+
+	//--- Surface Treatments ---//
+
+	@Test
+	void blockConversionsUseTheStandardDose()
+	{
+		BlockPos target = BlockPos.ORIGIN;
+		IBlockState state = world.getBlockState(target);
+		DecontaminatorHandler.Treatment treatment = DecontaminatorHandler.getTreatment(world, target, fluid);
+		assertNotNull(treatment);
+		assertEquals(Decontaminator.dose, treatment.getDose(Decontaminator.droneTank));
+		WorldServer server = mock(WorldServer.class);
+		when(server.setBlockState(target, state, 3)).thenReturn(true);
+		assertTrue(treatment.apply(server, target, state, Decontaminator.dose));
+	}
+
+	//--- Target Selection ---//
 
 	@Test
 	void startsAtFourDistinctCentres()
@@ -115,6 +143,8 @@ class DecontaminatorTest extends GameTestBasic
 			assertNull(matrix.getTarget(world, BlockPos.ORIGIN, fluid, 0, pos -> true));
 		assertFalse(matrix.isSearching(fluid, 0));
 	}
+
+	//--- Drone Separation ---//
 
 	@Test
 	void outboundDroneClimbsOverReturningDroneInEitherTickOrder()
@@ -199,6 +229,8 @@ class DecontaminatorTest extends GameTestBasic
 			}
 	}
 
+	//--- Hangar State ---//
+
 	@Test
 	void keepsTheEntireSprayLineClearOfOtherBays()
 	{
@@ -241,6 +273,8 @@ class DecontaminatorTest extends GameTestBasic
 		assertEquals(Decontaminator.droneHealth, restored.bays[1].health);
 	}
 
+	//--- Radiation and Lubrication ---//
+
 	@Test
 	void reducesOnlyOverlappingRadiationSourcesInTheTreatedDimension()
 	{
@@ -267,6 +301,118 @@ class DecontaminatorTest extends GameTestBasic
 			handler.removeRadiationCenter(dimension+1, source);
 		}
 	}
+
+	@Test
+	void lubricatesOnlyTheMasterThroughItsExposedPart() throws ReflectiveOperationException
+	{
+		Fluid oil = new Fluid("ii_test_drone_oil", FluidRegistry.WATER.getStill(), FluidRegistry.WATER.getFlowing());
+		Fluid plantOil = new Fluid("ii_test_drone_plant_oil", FluidRegistry.WATER.getStill(), FluidRegistry.WATER.getFlowing());
+		FluidRegistry.registerFluid(oil);
+		FluidRegistry.registerFluid(plantOil);
+		LubricantHandler.registerLubricant(oil, 3);
+		LubricantHandler.registerLubricant(plantOil, 12);
+		LubricatedHandler.registerLubricatedTile(TileEntityCrusher.class, new CrusherLubricationHandler());
+		new ImmersivePetroleumHelper().loadComplete();
+		assertTrue(DecontaminatorHandler.accepts(oil));
+		assertTrue(DecontaminatorHandler.accepts(plantOil));
+
+		WorldServer server = mock(WorldServer.class);
+		Field provider = World.class.getField("provider");
+		provider.setAccessible(true);
+		provider.set(server, mock(WorldProvider.class));
+		int dimension = -7654322;
+		when(server.provider.getDimension()).thenReturn(dimension);
+		BlockPos centre = new BlockPos(-8, 70, 8);
+		BlockPos top = centre.up();
+		TileEntityCrusher master = mock(TileEntityCrusher.class);
+		master.formed = true;
+		when(master.master()).thenReturn(master);
+		when(master.getWorld()).thenReturn(server);
+		when(master.getPos()).thenReturn(centre);
+		TileEntityCrusher part = mock(TileEntityCrusher.class);
+		part.formed = true;
+		when(part.master()).thenReturn(master);
+		when(server.getTileEntity(centre)).thenReturn(master);
+		when(server.getTileEntity(top)).thenReturn(part);
+		when(server.getTileEntity(top.east())).thenReturn(part);
+		when(server.isBlockLoaded(any(BlockPos.class))).thenReturn(true);
+		when(server.getPrecipitationHeight(any(BlockPos.class))).thenAnswer(call -> {
+			BlockPos column = call.getArgument(0);
+			return new BlockPos(column.getX(), top.getY()+1, column.getZ());
+		});
+		assertNotNull(Blocks.CHEST);
+		IBlockState state = Blocks.CHEST.getDefaultState();
+		when(server.getBlockState(any(BlockPos.class))).thenReturn(state);
+		LubricatedTileInfo other = new LubricatedTileInfo(dimension+1, centre, 200);
+		LubricatedHandler.lubricatedTiles.add(other);
+		try
+		{
+			assertNull(DecontaminatorHandler.getTreatment(server, centre, oil));
+			assertNull(DecontaminatorHandler.getTreatment(server, top.east(), oil));
+			SprayLine line = matrix().getTarget(server, BlockPos.ORIGIN, oil, 0, pos -> false);
+			assertNotNull(line);
+			assertEquals(top, line.first);
+			assertEquals(1, line.length);
+			DecontaminatorHandler.Treatment treatment = DecontaminatorHandler.getTreatment(server, top, oil);
+			assertNotNull(treatment);
+			master.formed = false;
+			assertFalse(treatment.apply(server, top, state, Decontaminator.droneTank));
+			master.formed = true;
+			sprayMachine(server, line, oil, Decontaminator.droneTank);
+			LubricatedTileInfo active = LubricatedHandler.lubricatedTiles.get(LubricatedHandler.lubricatedTiles.size()-1);
+			assertEquals(centre, active.pos);
+			assertEquals(dimension, active.world);
+			assertEquals(4*Decontaminator.droneTank/3, active.ticks);
+			assertNull(DecontaminatorHandler.getTreatment(server, top, plantOil));
+			LubricatedHandler.lubricatedTiles.remove(active);
+			int partialLoad = 2251;
+			sprayMachine(server, line, plantOil, partialLoad);
+			active = LubricatedHandler.lubricatedTiles.get(LubricatedHandler.lubricatedTiles.size()-1);
+			assertEquals(4*partialLoad/12, active.ticks);
+		} finally
+		{
+			LubricatedHandler.lubricatedTiles.remove(other);
+			LubricatedHandler.lubricatedTiles.removeIf(info -> info.world==dimension&&info.pos.equals(centre));
+		}
+	}
+
+	private void sprayMachine(WorldServer server, SprayLine line, Fluid lubricant, int volume)
+	{
+		TileEntityDecontaminator station = mock(TileEntityDecontaminator.class);
+		station.formed = true;
+		station.hangar = new DroneHangar();
+		when(station.getMatrix()).thenReturn(matrix());
+		when(station.getSpawnPoint(0)).thenReturn(new Vec3d(0, 72, 0));
+		when(server.getTileEntity(BlockPos.ORIGIN)).thenReturn(station);
+		when(server.getHeight()).thenReturn(256);
+		when(server.isAreaLoaded(any(BlockPos.class), any(BlockPos.class))).thenReturn(true);
+
+		EntityDecontaminationDrone drone = new EntityDecontaminationDrone(server)
+		{
+			@Override
+			public void onEntityUpdate()
+			{
+				//Skip vanilla environment checks
+			}
+		};
+		drone.noClip = true;
+		drone.energy = Decontaminator.droneEnergy;
+		drone.tank.fill(new FluidStack(lubricant, volume), true);
+		station.hangar.bays[0].aircraft = drone.getUniqueID();
+		station.hangar.bays[0].line = line;
+		Vec3d start = new Vec3d(line.first).addVector(0.5, 1+line.height, 0.5)
+				.subtract(new Vec3d(line.direction.getDirectionVec()).scale(0.5));
+		drone.setPosition(start.x, start.y, start.z);
+		for(int tick = 1; tick <= Decontaminator.sprayTicks; tick++)
+		{
+			drone.onUpdate();
+			assertEquals(volume-volume*tick/Decontaminator.sprayTicks, drone.tank.getFluidAmount());
+		}
+		drone.onUpdate();
+		assertTrue(drone.returning);
+	}
+
+	//--- Drone Service ---//
 
 	@Test
 	void progressRingUsesLiveLimitsAndClampsTheValue()

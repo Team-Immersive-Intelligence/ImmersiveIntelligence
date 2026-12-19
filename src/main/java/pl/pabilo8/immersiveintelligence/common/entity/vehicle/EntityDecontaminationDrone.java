@@ -50,7 +50,7 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	@SyncNBT
 	public FluidTank tank = new FluidTank(Decontaminator.droneTank);
 	@SyncNBT
-	public int energy, slot, blockIndex, sprayTicks;
+	public int energy, slot, blockIndex, sprayTicks, sprayDose;
 	@SyncNBT
 	public long home;
 	@SyncNBT
@@ -83,6 +83,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 		setLocationAndAngles(point.x, point.y, point.z, dockYaw(point), 0);
 	}
 
+	//--- Entity Data ---//
+
 	@Override
 	protected void entityInit()
 	{
@@ -99,6 +101,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	{
 		ISyncNBTEntity.super.writeEntityToNBT(tag);
 	}
+
+	//--- Flight Control ---//
 
 	public boolean canLaunch()
 	{
@@ -127,6 +131,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			updateEffects();
 			return;
 		}
+
+		//Verify the loaded station
 		BlockPos homePos = BlockPos.fromLong(home);
 		boolean loaded = world.isBlockLoaded(homePos);
 		TileEntityDecontaminator station = loaded?station(homePos): null;
@@ -135,16 +141,18 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			orphanTicks = loaded?orphanTicks+1: 0;
 			if(orphanTicks >= 100)
 				setDead();
-			stopMoving();
+			setMotion(Vec3d.ZERO);
 			return;
 		}
 		orphanTicks = 0;
 		Vec3d dock = station.getSpawnPoint(slot);
 		if(dock==null)
 		{
-			stopMoving();
+			setMotion(Vec3d.ZERO);
 			return;
 		}
+
+		//Reserve return energy
 		if(energy < Decontaminator.flightCost)
 		{
 			destroy(station);
@@ -160,6 +168,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			work(station, bay);
 		if(returning&&returnToBay(station, bay, dock))
 			return;
+
+		//Report position and supplies
 		if(ticksExisted%10==0||bay.lastPosition==null||bay.lastPosition.getX()>>4!=MathHelper.floor(posX)>>4
 				||bay.lastPosition.getZ()>>4!=MathHelper.floor(posZ)>>4)
 			station.record(this, bay);
@@ -168,9 +178,7 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	private boolean returnToBay(TileEntityDecontaminator station, Bay bay, Vec3d dock)
 	{
 		bay.line = null;
-		if(!flyTo(dock))
-			return false;
-		if(Math.abs(turnTowards(dockYaw(dock))) > 1||bay.state!=DecontaminatorDroneState.AIRBORNE)
+		if(!flyTo(dock)||Math.abs(turnTowards(dockYaw(dock))) > 1||bay.state!=DecontaminatorDroneState.AIRBORNE)
 			return false;
 		station.land(this, bay);
 		return true;
@@ -189,9 +197,11 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 		return turn;
 	}
 
-	private void stopMoving()
+	private void setMotion(Vec3d step)
 	{
-		motionX = motionY = motionZ = 0;
+		motionX = step.x;
+		motionY = step.y;
+		motionZ = step.z;
 	}
 
 	@Nullable
@@ -200,6 +210,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	{
 		return getEntityBoundingBox();
 	}
+
+	//--- Client Interpolation ---//
 
 	@Override
 	@SideOnly(Side.CLIENT)
@@ -221,20 +233,21 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	{
 		if(clientSteps <= 0)
 		{
-			stopMoving();
+			setMotion(Vec3d.ZERO);
 			return;
 		}
 		Vec3d step = clientGoal.subtract(getPositionVector()).scale(1d/clientSteps);
-		motionX = step.x;
-		motionY = step.y;
-		motionZ = step.z;
+		setMotion(step);
 		setPosition(posX+motionX, posY+motionY, posZ+motionZ);
 		rotationYaw += MathHelper.wrapDegrees(clientYaw-rotationYaw)/clientSteps;
 		clientSteps--;
 	}
 
+	//--- Spray Passes ---//
+
 	private void work(TileEntityDecontaminator station, Bay bay)
 	{
+		//Request another line
 		SprayLine line = bay.line;
 		if(line==null||blockIndex >= line.length)
 		{
@@ -249,6 +262,7 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			}
 			line = bay.line;
 		}
+
 		BlockPos target = line.first.offset(line.direction, blockIndex);
 		FluidStack fluid = tank.getFluid();
 		if(fluid==null||!world.isBlockLoaded(target))
@@ -256,41 +270,50 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			returning = true;
 			return;
 		}
+
+		//Approach the spray line
+		int duration = Decontaminator.sprayTicks;
 		Vec3d direction = new Vec3d(line.direction.getDirectionVec());
 		Vec3d middle = new Vec3d(target).addVector(0.5, 1+line.height, 0.5);
-		Vec3d sample = middle.add(direction.scale(sprayTicks/(double)Decontaminator.sprayTicks-0.5));
-		if(getPositionVector().squareDistanceTo(sample) > 0.008)
+		Vec3d sample = middle.add(direction.scale(sprayTicks/(double)duration-0.5));
+		Vec3d before = getPositionVector();
+		if(before.squareDistanceTo(sample) > 0.008)
 		{
-			Vec3d before = getPositionVector();
 			flyTo(sample);
 			blockedTicks = before.squareDistanceTo(getPositionVector()) < 0.0001?blockedTicks+1: 0;
 			if(blockedTicks >= 100)
 				finishTarget();
 			return;
 		}
+
+		//Recheck target and clearance
 		Treatment treatment = DecontaminatorHandler.getTreatment(world, target, fluid.getFluid());
-		if(treatment==null||(sprayTicks%8==0||sprayTicks+1==Decontaminator.sprayTicks)
+		if(treatment==null||(sprayTicks%8==0||sprayTicks+1==duration)
 				&&!station.getMatrix().canSpray(world, target, line.height))
 		{
-			stopMoving();
+			setMotion(Vec3d.ZERO);
 			finishTarget();
 			return;
 		}
 
-		Vec3d next = sample.add(direction.scale(1d/Decontaminator.sprayTicks));
-		if(!moveTowards(next, Math.max(0.035, 1d/Decontaminator.sprayTicks)))
+		double step = 1d/duration;
+		if(!moveTowards(sample.add(direction.scale(step)), Math.max(0.035, step)))
 			return;
-		int duration = Decontaminator.sprayTicks;
+
+		//Distribute the exact dose
+		if(sprayTicks==0)
+			sprayDose = treatment.getDose(tank.getFluidAmount());
 		int nextTick = sprayTicks+1;
-		int amount = (int)((long)nextTick*Decontaminator.dose/duration-(long)sprayTicks*Decontaminator.dose/duration);
-		int available = tank.getFluidAmount();
-		if(amount > 0)
-			tank.drain(amount, true);
-		if(available < amount)
+		int amount = (int)((long)nextTick*sprayDose/duration-(long)sprayTicks*sprayDose/duration);
+		if(sprayDose <= 0||tank.getFluidAmount() < amount)
 		{
 			finishTarget();
 			return;
 		}
+		if(amount > 0)
+			tank.drain(amount, true);
+
+		//Show the spray
 		if(sprayTicks%2==0)
 		{
 			EntityIIChemthrowerShot shot = new EntityIIChemthrowerShot(world, posX, posY-0.05, posZ,
@@ -298,10 +321,12 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			shot.visualOnly = true;
 			world.spawnEntity(shot);
 		}
+
+		//Apply the completed dose
 		sprayTicks = nextTick;
 		if(sprayTicks==duration)
 		{
-			treatment.apply((WorldServer)world, target, world.getBlockState(target));
+			treatment.apply((WorldServer)world, target, world.getBlockState(target), sprayDose);
 			finishTarget();
 		}
 	}
@@ -309,8 +334,10 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	private void finishTarget()
 	{
 		blockIndex++;
-		sprayTicks = blockedTicks = 0;
+		sprayTicks = sprayDose = blockedTicks = 0;
 	}
+
+	//--- Navigation ---//
 
 	private boolean flyTo(Vec3d goal)
 	{
@@ -321,14 +348,14 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 	private boolean moveTowards(Vec3d goal, double speed)
 	{
 		Vec3d step = navigation.nextStep(this, goal, speed);
-		motionX = step.x;
-		motionY = step.y;
-		motionZ = step.z;
+		setMotion(step);
 		move(MoverType.SELF, motionX, motionY, motionZ);
 		if(motionX*motionX+motionZ*motionZ > 0.00001)
 			turnTowards((float)Math.toDegrees(Math.atan2(-motionX, motionZ)));
 		return getPositionVector().squareDistanceTo(goal) < 0.0001;
 	}
+
+	//--- Collision and Damage ---//
 
 	@Override
 	public boolean canBeCollidedWith()
@@ -367,6 +394,8 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 		setDead();
 	}
 
+	//--- Client Effects ---//
+
 	@SideOnly(Side.CLIENT)
 	private void updateEffects()
 	{
@@ -395,9 +424,10 @@ public class EntityDecontaminationDrone extends Entity implements ISyncNBTEntity
 			damageParticles();
 		else if(id==3)
 		{
-			ParticleRegistry.spawnParticle("explosion/small_main", getPositionVector(), Vec3d.ZERO, new Vector2f());
+			Vec3d point = getPositionVector();
+			ParticleRegistry.spawnParticle("explosion/small_main", point, Vec3d.ZERO, new Vector2f());
 			for(int i = 0; i < 10; i++)
-				ParticleRegistry.spawnParticle("decontaminator/debris", getPositionVector(),
+				ParticleRegistry.spawnParticle("decontaminator/debris", point,
 						new Vec3d(rand.nextGaussian()*0.16, rand.nextDouble()*0.2, rand.nextGaussian()*0.16), new Vector2f(rotationYaw, 0));
 		}
 		else

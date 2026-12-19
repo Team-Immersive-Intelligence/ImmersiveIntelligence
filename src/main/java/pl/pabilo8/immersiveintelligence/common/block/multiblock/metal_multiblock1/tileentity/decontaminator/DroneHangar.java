@@ -9,6 +9,7 @@ import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Decontaminator;
+import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.util.DecontaminatorEffectMatrix.SprayLine;
 import pl.pabilo8.immersiveintelligence.common.util.fluid.FilteredMultiFluidTank;
 
@@ -22,6 +23,8 @@ import java.util.UUID;
  */
 public class DroneHangar implements INBTSerializable<NBTTagList>
 {
+	//--- Bay States ---//
+
 	public enum DecontaminatorDroneState
 	{
 		DOCKED(0),
@@ -37,7 +40,14 @@ public class DroneHangar implements INBTSerializable<NBTTagList>
 		{
 			this.ticks = ticks;
 		}
+
+		int duration()
+		{
+			return this==REPLACING?Decontaminator.replacementTicks: ticks;
+		}
 	}
+
+	//--- Drone Service ---//
 
 	public static final class Bay
 	{
@@ -60,6 +70,7 @@ public class DroneHangar implements INBTSerializable<NBTTagList>
 			{
 				if(cargo!=null&&!cargo.isFluidEqual(supply))
 					continue;
+				//Avoid mixing partial loads
 				if(cargo==null&&supply.amount < space&&station.fluids.size() > 1)
 					continue;
 				FluidStack loaded = station.drain(new FluidStack(supply, space), true);
@@ -83,7 +94,7 @@ public class DroneHangar implements INBTSerializable<NBTTagList>
 		{
 			if(line==null)
 				return false;
-			// Keep the eight neighbouring columns clear, also on uneven ground.
+			//Reserve neighbouring columns
 			int dx = target.getX()-line.first.getX(), dz = target.getZ()-line.first.getZ();
 			for(int i = 0; i < line.length; i++)
 			{
@@ -97,12 +108,14 @@ public class DroneHangar implements INBTSerializable<NBTTagList>
 
 		public float progress(long time, float partialTicks)
 		{
-			int ticks = state==DecontaminatorDroneState.REPLACING?Decontaminator.replacementTicks: state.ticks;
+			int ticks = state.duration();
 			return ticks==0||until==0?0: MathHelper.clamp(1-(until-time-partialTicks)/ticks, 0, 1);
 		}
 	}
 
 	public final Bay[] bays = {new Bay(), new Bay(), new Bay(), new Bay()};
+
+	//--- NBT Serialisation ---//
 
 	@Override
 	public NBTTagList serializeNBT()
@@ -139,14 +152,10 @@ public class DroneHangar implements INBTSerializable<NBTTagList>
 		{
 			NBTTagCompound tag = list.getCompoundTagAt(i);
 			Bay bay = bays[i];
-			bay.state = DecontaminatorDroneState.DOCKED;
-			for(DecontaminatorDroneState phase : DecontaminatorDroneState.values())
-				if(phase.name().equals(tag.getString("state")))
-					bay.state = phase;
+			bay.state = IIUtils.enumValue(DecontaminatorDroneState.class, tag.getString("state"));
 			bay.until = tag.getLong("until");
 			bay.health = MathHelper.clamp(tag.getInteger("health"), 0, Decontaminator.droneHealth);
 			bay.energy = MathHelper.clamp(tag.getInteger("energy"), 0, Decontaminator.droneEnergy);
-			bay.tank.setFluid(null);
 			bay.tank.readFromNBT(tag.getCompoundTag("tank"));
 			bay.aircraft = tag.hasUniqueId("aircraft")?tag.getUniqueId("aircraft"): null;
 			bay.lastPosition = tag.hasKey("last")?BlockPos.fromLong(tag.getLong("last")): null;

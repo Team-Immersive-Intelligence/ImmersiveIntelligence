@@ -1,5 +1,6 @@
 package pl.pabilo8.immersiveintelligence.common.util;
 
+import lombok.RequiredArgsConstructor;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -33,6 +34,7 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 				if(x*x+z*z <= this.radius*this.radius)
 					columns.add(new BlockPos(x, 0, z));
 
+		//Sort by quadrant centre
 		double centre = this.radius/2d;
 		columns.sort(Comparator.comparingInt((BlockPos pos) -> quadrant(pos.getX(), pos.getZ()))
 				.thenComparingDouble(pos -> pos.distanceSq(pos.getX() < 0?-centre: centre, 0, pos.getZ() < 0?-centre: centre)));
@@ -45,7 +47,7 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 		}
 	}
 
-	// Each exit covers the quadrant clockwise from its outward direction (S, W, N, E).
+	//Count clockwise from south
 	private static int quadrant(int x, int z)
 	{
 		if(x < 0)
@@ -55,8 +57,10 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 		return z >= 0?0: 2;
 	}
 
+	//--- Target Selection ---//
+
 	/**
-	 * Scans from the centre of the home quadrant. Continue on the next tick if the survey is incomplete.
+	 * Scans from the centre of the home quadrant and resumes incomplete surveys on the next tick.
 	 */
 	@Nullable
 	public SprayLine getTarget(World world, BlockPos base, Fluid fluid, int home, Predicate<BlockPos> reserved)
@@ -66,13 +70,8 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 		while(offsets[home] < end)
 		{
 			BlockPos offset = columns.get((starts[home]+offsets[home]++)%columns.size());
-			BlockPos column = base.add(offset);
-			if(!world.isBlockLoaded(column))
-				continue;
-			BlockPos surface = world.getHeight(column);
-			if(world.isAirBlock(surface))
-				surface = surface.down();
-			if(!eligible(world, surface, fluid, reserved))
+			BlockPos surface = DecontaminatorHandler.findTarget(world, base.add(offset), fluid, reserved);
+			if(surface==null)
 				continue;
 			int hover = hoverHeight(world, surface);
 			if(hover==0)
@@ -94,6 +93,7 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 	private SprayLine planLine(World world, BlockPos base, BlockPos surface, Fluid fluid, int area, int hover,
 							   Predicate<BlockPos> reserved)
 	{
+		//Prefer longer passes
 		SprayLine longest = new SprayLine(surface, EnumFacing.EAST, 1, hover);
 		for(EnumFacing direction : EnumFacing.Plane.HORIZONTAL)
 		{
@@ -117,6 +117,8 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 		return pos.getY() >= 0&&!reserved.test(pos)&&world.isBlockLoaded(pos)&&!world.isAirBlock(pos)
 				&&DecontaminatorHandler.getTreatment(world, pos, fluid)!=null;
 	}
+
+	//--- Flight Clearance ---//
 
 	public int hoverHeight(World world, BlockPos target)
 	{
@@ -147,18 +149,13 @@ public class DecontaminatorEffectMatrix extends TerrainVisibilityMatrix
 				&&world.rayTraceBlocks(origin, hover, false, true, false)==null;
 	}
 
+	//--- Spray Line ---//
+
+	@RequiredArgsConstructor
 	public static final class SprayLine
 	{
 		public final BlockPos first;
 		public final EnumFacing direction;
 		public final int length, height;
-
-		public SprayLine(BlockPos first, EnumFacing direction, int length, int height)
-		{
-			this.first = first;
-			this.direction = direction;
-			this.length = length;
-			this.height = height;
-		}
 	}
 }

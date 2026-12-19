@@ -1,13 +1,11 @@
 package pl.pabilo8.immersiveintelligence.api;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
-import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fluids.Fluid;
-import pl.pabilo8.immersiveintelligence.common.network.messages.MessageBiomeSync;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Decontaminator;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -30,12 +28,33 @@ public final class DecontaminatorHandler
 	{
 	}
 
+	//--- Surface Treatments ---//
+
 	public interface Treatment
 	{
+		default BlockPos getSurface(World world, BlockPos column)
+		{
+			BlockPos surface = world.getHeight(column);
+			return world.isAirBlock(surface)?surface.down(): surface;
+		}
+
 		boolean matches(World world, BlockPos pos, IBlockState state);
 
-		boolean apply(WorldServer world, BlockPos pos, IBlockState state);
+		/**
+		 * Returns the volume in mB for one pass, before spraying starts.
+		 */
+		default int getDose(int available)
+		{
+			return Decontaminator.dose;
+		}
+
+		/**
+		 * Applies a completed pass using the volume dispensed in mB.
+		 */
+		boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose);
 	}
+
+	//--- Treatment Registration ---//
 
 	public static void register(String fluidName, Treatment treatment)
 	{
@@ -46,33 +65,42 @@ public final class DecontaminatorHandler
 	{
 		register(fluid.getName(), new Treatment()
 		{
+			@Override
 			public boolean matches(World world, BlockPos pos, IBlockState state)
 			{
 				return state.equals(from);
 			}
 
-			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
 				return world.setBlockState(pos, to, 3);
 			}
 		});
 	}
 
-	/**
-	 * Restores the generated biome unless it would immediately require another treatment.
-	 */
-	public static void restoreBiome(WorldServer world, BlockPos pos, Predicate<Biome> contaminated)
-	{
-		Biome original = world.getBiomeProvider().getBiome(pos, Biomes.PLAINS);
-		int id = Biome.getIdForBiome(original);
-		if(id < 0||id >= 255||contaminated.test(original))
-			id = Biome.getIdForBiome(Biomes.PLAINS);
-		MessageBiomeSync.setBiome(world, pos, id);
-	}
+	//--- Target Selection ---//
 
 	public static boolean accepts(Fluid fluid)
 	{
 		return treatments.containsKey(fluid.getName());
+	}
+
+	@Nullable
+	public static BlockPos findTarget(World world, BlockPos column, Fluid fluid, Predicate<BlockPos> reserved)
+	{
+		List<Treatment> candidates = treatments.get(fluid.getName());
+		if(candidates==null||!world.isBlockLoaded(column))
+			return null;
+		for(Treatment treatment : candidates)
+		{
+			//Check the treatment surface
+			BlockPos pos = treatment.getSurface(world, column);
+			if(pos.getY() >= 0&&!reserved.test(pos)&&world.isBlockLoaded(pos)&&!world.isAirBlock(pos)
+					&&treatment.matches(world, pos, world.getBlockState(pos)))
+				return pos;
+		}
+		return null;
 	}
 
 	@Nullable

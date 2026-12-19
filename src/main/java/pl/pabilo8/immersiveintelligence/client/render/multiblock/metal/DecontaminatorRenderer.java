@@ -26,14 +26,19 @@ public class DecontaminatorRenderer extends IIMultiblockRenderer<TileEntityDecon
 	private AMTCachedModel<TileEntityDecontaminator> model;
 	private final IIAnimationCachedMap[] begin = new IIAnimationCachedMap[4], end = new IIAnimationCachedMap[4], land = new IIAnimationCachedMap[4];
 
+	//--- Hangar Animation ---//
+
 	@Override
 	public void drawAnimated(TileEntityDecontaminator tile, BufferBuilder buf, float partialTicks, Tessellator tes)
 	{
 		model.getVariant(tile).defaultize();
+		long time = tile.getWorld().getTotalWorldTime();
+
+		//Animate each drone bay
 		for(int i = 0; i < begin.length; i++)
 		{
 			Bay bay = tile.hangar.bays[i];
-			float progress = bay.progress(tile.getWorld().getTotalWorldTime(), partialTicks);
+			float progress = bay.progress(time, partialTicks);
 			switch(bay.state)
 			{
 				case DEPLOY_BEGIN -> begin[i].apply(progress);
@@ -51,11 +56,14 @@ public class DecontaminatorRenderer extends IIMultiblockRenderer<TileEntityDecon
 	@Override
 	public void drawSimple(BufferBuilder buf, float partialTicks, Tessellator tes)
 	{
+		//Display docked drones
 		model.getVariant(null).defaultize();
 		for(IIAnimationCachedMap animation : begin)
 			animation.apply(0);
 		model.render(tes, buf);
 	}
+
+	//--- Model Loading ---//
 
 	@Override
 	public void compileModels(IBlockState state, OBJModel obj)
@@ -64,9 +72,9 @@ public class DecontaminatorRenderer extends IIMultiblockRenderer<TileEntityDecon
 				.withModel(obj).withHeader(IIReference.RES_BLOCK_MODEL.with("multiblock/decontaminator/decontaminator.obj.amt")).build();
 		for(int i = 0; i < begin.length; i++)
 		{
-			begin[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/deploy_begin"+(i+1)));
-			end[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/deploy_end"+(i+1)));
-			land[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/land"+(i+1)));
+			begin[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/deploy_begin", i+1));
+			end[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/deploy_end", i+1));
+			land[i] = IIAnimationCachedMap.create(model, IIReference.RES_II.with("decontaminator/land", i+1));
 		}
 	}
 

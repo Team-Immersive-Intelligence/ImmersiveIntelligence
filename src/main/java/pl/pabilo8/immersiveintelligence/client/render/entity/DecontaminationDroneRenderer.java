@@ -48,7 +48,7 @@ public class DecontaminationDroneRenderer extends IIEntityRenderer<EntityDeconta
 		float yaw = drone.prevRotationYaw+partialTicks*turn;
 		GlStateManager.rotate(-yaw-90, 0, 1, 0);
 
-		//Set propeller animation
+		//Animate rotors and sprinkler
 		rotors.apply(((drone.ticksExisted%4)+partialTicks)/4f);
 		sprinkler.apply(AMTUtils.getAnimationProgress(drone.sprayTicks, Decontaminator.sprayTicks, false, partialTicks));
 
@@ -68,19 +68,24 @@ public class DecontaminationDroneRenderer extends IIEntityRenderer<EntityDeconta
 	@Override
 	public void compileModels()
 	{
-		//Model
+		//Load drone model
 		this.model = new AMTModel(DefaultVertexFormats.BLOCK, MODEL.withExtension(ResLoc.EXT_OBJ), header -> new AMT[]{
 				new AMTLocator("bank", header)
 		});
 
-		//Animations
-		this.rotors = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/rotors"));
-		this.forward = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/forward"));
-		this.ascend = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/ascend"));
-		this.descend = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/descend"));
-		this.left = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/turn_left"));
-		this.right = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/turn_right"));
-		this.sprinkler = IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/sprinkler"));
+		//Bind flight animations
+		rotors = animation("rotors");
+		forward = animation("forward");
+		ascend = animation("ascend");
+		descend = animation("descend");
+		left = animation("turn_left");
+		right = animation("turn_right");
+		sprinkler = animation("sprinkler");
+	}
+
+	private IIAnimationCompiledMap animation(String name)
+	{
+		return IIAnimationCompiledMap.create(model, IIReference.RES_II.with("decontaminator_drone/", name));
 	}
 
 	@Override

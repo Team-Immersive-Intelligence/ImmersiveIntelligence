@@ -17,6 +17,7 @@ import net.minecraft.world.WorldServer;
 import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler;
 import pl.pabilo8.immersiveintelligence.common.CommonProxy;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
+import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIIFluid;
 
@@ -96,6 +97,7 @@ public class ParasitesHelper extends IICompatModule
 		replacements.put(SRPBlocks.AssimilatedSugarCane, Blocks.REEDS);
 		replacements.put(SRPBlocks.ParasiteCactus, Blocks.CACTUS);
 
+		//Register parasite purification
 		DecontaminatorHandler.register(IIContent.fluidPurifyingAgent.getName(), new DecontaminatorHandler.Treatment()
 		{
 			@Override
@@ -107,11 +109,14 @@ public class ParasitesHelper extends IICompatModule
 			}
 
 			@Override
-			public boolean apply(WorldServer world, BlockPos pos, IBlockState state)
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
+				//Restore the biome
 				boolean restored = world.getBiome(pos) instanceof BiomeParasiteBase;
 				if(restored)
-					DecontaminatorHandler.restoreBiome(world, pos, BiomeParasiteBase.class::isInstance);
+					IIUtils.restoreBiome(world, pos, BiomeParasiteBase.class::isInstance);
+
+				//Replace infested blocks
 				Block replacement = replacements.get(state.getBlock());
 				if(state.getBlock()==SRPBlocks.InfestedOre)
 					replacement = switch(state.getValue(BlockInfestedOre.VARIANT))
@@ -127,6 +132,8 @@ public class ParasitesHelper extends IICompatModule
 					};
 				if(replacement!=null)
 					restored |= world.setBlockState(pos, restoredState(state, replacement), 3);
+
+				//Kill nearby parasites
 				List<Entity> victims = parasites(world, pos);
 				victims.forEach(Entity::onKillCommand);
 				return restored||!victims.isEmpty();

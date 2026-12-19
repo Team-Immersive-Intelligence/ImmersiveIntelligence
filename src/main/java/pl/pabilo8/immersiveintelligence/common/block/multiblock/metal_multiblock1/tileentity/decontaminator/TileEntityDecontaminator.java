@@ -63,19 +63,24 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 		hangar = null;
 	}
 
+	//--- Hangar Updates ---//
+
 	@Override
 	protected void onUpdate()
 	{
 		if(world.isRemote||!formed)
 			return;
+
+		//Service drone bays
 		changed |= IIUtils.handleBucketTankInteraction(tank, inventory, 0, 1, true);
 		long time = world.getTotalWorldTime();
 		for(int i = 0; i < hangar.bays.length; i++)
 			updateBay(i, hangar.bays[i], time);
-		boolean dirty = changed||lastFluidAmount!=tank.getFluidAmount()||lastEnergy!=energyStorage.getEnergyStored();
-		if(dirty)
-			markDirty();
-		if(time%20==0&&dirty)
+
+		//Sync changed supplies
+		if(!changed&&lastFluidAmount==tank.getFluidAmount()&&lastEnergy==energyStorage.getEnergyStored())
+			return;
+		if(time%20==0)
 		{
 			updateTileForEvent(SyncEvents.TILE_GUI_OPENED);
 			lastFluidAmount = tank.getFluidAmount();
@@ -89,7 +94,7 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 		switch(bay.state)
 		{
 			case DOCKED:
-				service(bay);
+				service(bay, time);
 				if((time+slot)%5==0&&bay.isServiced()&&getSpawnPoint(slot)!=null&&provision(slot, bay))
 					setState(bay, DecontaminatorDroneState.DEPLOY_BEGIN);
 				break;
@@ -128,12 +133,12 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 			replace(bay);
 	}
 
-	private void service(Bay bay)
+	private void service(Bay bay, long time)
 	{
 		int charge = energyStorage.extractEnergy(Math.min(4000, Decontaminator.droneEnergy-bay.energy), false);
 		bay.energy += charge;
 
-		if(bay.health < Decontaminator.droneHealth&&world.getTotalWorldTime()%10==0)
+		if(bay.health < Decontaminator.droneHealth&&time%10==0)
 		{
 			bay.health++;
 			changed = true;
@@ -142,6 +147,8 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 		changed |= bay.refill(tank);
 	}
 
+	//--- Target Selection ---//
+
 	private boolean provision(int slot, Bay bay)
 	{
 		if(getRedstoneAtPos(0))
@@ -149,7 +156,7 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 		if(bay.canDepart(tank.getFluidAmount())&&assignLine(slot, bay))
 			return true;
 
-		// Exchange incompatible cargo only if the station can store all of it.
+		//Exchange incompatible cargo
 		FluidStack cargo = bay.tank.getFluid();
 		int capacity = bay.tank.getCapacity();
 		for(FluidStack supply : tank.fluids)
@@ -176,6 +183,7 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 
 	private int quadrant(int slot)
 	{
+		//Follow the hangar orientation
 		Vec3d exit = getSpawnPoint(slot);
 		if(exit==null)
 			return slot;
@@ -216,6 +224,8 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 		return false;
 	}
 
+	//--- Flight Control ---//
+
 	@Nullable
 	public Vec3d getSpawnPoint(int slot)
 	{
@@ -238,6 +248,7 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 				return;
 			}
 		}
+		//Cancel failed launch
 		bay.aircraft = null;
 		bay.line = null;
 		setState(bay, DecontaminatorDroneState.DOCKED);
@@ -275,7 +286,7 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 	private void setState(Bay bay, DecontaminatorDroneState state)
 	{
 		bay.state = state;
-		bay.until = world.getTotalWorldTime()+(state==DecontaminatorDroneState.REPLACING?Decontaminator.replacementTicks: state.ticks);
+		bay.until = world.getTotalWorldTime()+state.duration();
 		changed = true;
 		markDirty();
 		updateTileForEvent(SyncEvents.TILE_CUSTOM1);
@@ -285,17 +296,19 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 	public void disassemble()
 	{
 		TileEntityDecontaminator master = master();
-		if(world instanceof WorldServer&&master!=null&&master.hangar!=null)
+		if(world instanceof WorldServer server&&master!=null&&master.hangar!=null)
 			for(Bay bay : master.hangar.bays)
 				if(bay.aircraft!=null)
 				{
-					Entity drone = ((WorldServer)world).getEntityFromUuid(bay.aircraft);
+					Entity drone = server.getEntityFromUuid(bay.aircraft);
 					if(drone instanceof EntityDecontaminationDrone)
 						drone.setDead();
 					bay.aircraft = null;
 				}
 		super.disassemble();
 	}
+
+	//--- Item and Fluid Handling ---//
 
 	@Override
 	public boolean isStackValid(int slot, ItemStack stack)
@@ -311,6 +324,8 @@ public class TileEntityDecontaminator extends TileEntityMultiblockIIGeneric<Tile
 	{
 		return new IFluidTank[]{tank};
 	}
+
+	//--- IIIGuiMultiblockTile ---//
 
 	@Override
 	public boolean canOpenGui()

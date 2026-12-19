@@ -19,11 +19,11 @@ public class ContainerDecontaminator extends ContainerIITileBase<TileEntityDecon
 	{
 		super(player, tile);
 
-		//Fluid Container Slots
-		inputFluidSlot = addSlot(8, 103+12-1, 0);
-		outputFluidSlot = addSlot(94, 103+12-1, 1);
+		//Fluid container slots
+		inputFluidSlot = addSlot(8, 115, 0);
+		outputFluidSlot = addSlot(94, 115, 1);
 
-		//Player Inventory
-		addPlayerInventory(player.inventory, 36, 141+12);
+		//Player inventory
+		addPlayerInventory(player.inventory, 36, 153);
 	}
 }
