@@ -271,8 +271,9 @@ public class IIRecipes
 			new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
-			new IngredientStack("dustSodium"), null,
-			null, IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
+				new IngredientStack("dustSodium"), null,
+				new FluidStack(IIContent.gasHydrogen, 200),
+				IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
 			new IngredientStack("dustPotassium"), null,
