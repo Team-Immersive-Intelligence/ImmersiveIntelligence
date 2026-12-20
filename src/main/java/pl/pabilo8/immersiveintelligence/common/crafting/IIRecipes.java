@@ -217,6 +217,9 @@ public class IIRecipes
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
 			new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
 
+		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 200),
+			new FluidStack(IIContent.gasHydrogen, 300), new FluidStack(IIContent.gasNitrogen, 100), 1024);
+
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
 			new FluidStack(IIContent.gasCO, 100), null,
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
