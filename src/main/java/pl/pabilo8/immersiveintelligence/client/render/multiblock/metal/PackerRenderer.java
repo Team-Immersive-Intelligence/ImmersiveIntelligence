@@ -3,7 +3,6 @@ package pl.pabilo8.immersiveintelligence.client.render.multiblock.metal;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.client.model.obj.OBJModel;
 import pl.pabilo8.immersiveintelligence.api.upgrade.UpgradeTechTree;
 import pl.pabilo8.immersiveintelligence.client.util.amt.AMTUtils;
@@ -14,7 +13,6 @@ import pl.pabilo8.immersiveintelligence.client.util.amt.models.AMTUpgradeModel;
 import pl.pabilo8.immersiveintelligence.client.util.amt.models.AMTUpgradeModel.UpgradeStage;
 import pl.pabilo8.immersiveintelligence.client.util.amt.parts.AMT;
 import pl.pabilo8.immersiveintelligence.client.util.amt.parts.AMTItem;
-import pl.pabilo8.immersiveintelligence.client.util.amt.parts.AMTLocator;
 import pl.pabilo8.immersiveintelligence.client.util.amt.renderer.IIMultiblockRenderer;
 import pl.pabilo8.immersiveintelligence.client.util.amt.renderer.IITileRenderer.RegisteredTileRenderer;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Packer;
@@ -30,7 +28,7 @@ import pl.pabilo8.immersiveintelligence.common.util.ResLoc;
 @RegisteredTileRenderer(name = "multiblock/packer", clazz = TileEntityPacker.class)
 public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 {
-	AMTModel model, upgradeParts;
+	AMTModel model;
 
 	IIBooleanAnimation conveyor;
 	AMTUpgradeModel fluidUpgrade, energyUpgrade, railwayUpgrade, namingUpgrade;
@@ -42,14 +40,12 @@ public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 	{
 		//reset model to default state
 		model.defaultize();
-		upgradeParts.setVisible(false);
 
 		//Render
 		model.render(tes, buf);
 
 		//Render container
 		animationDefault.apply(0);
-		upgradeParts.render(tes, buf);
 	}
 
 	@Override
@@ -57,7 +53,6 @@ public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 	{
 		//reset model to default state
 		model.defaultize();
-		upgradeParts.setVisible(false);
 
 		//loading progress
 		boolean active = !te.getRedstoneAtPos(0);
@@ -80,13 +75,21 @@ public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 		UpgradeStage railway = railwayUpgrade.renderProgress(te, tes, buf, partialTicks);
 		if(railway!=UpgradeStage.NOT_INSTALLED)
 			conveyor.applyVisibility(false);
+
+		//hide the item container
+		animationDefault.apply(1);
+
 		if(railway==UpgradeStage.INSTALLED)
 		{
 			railwayUpgrade.defaultize();
 			railwayUpgrade.render(tes, buf);
 		}
 
-		namingUpgrade.renderProgress(te, tes, buf, partialTicks);
+		if(namingUpgrade.renderProgress(te, tes, buf, partialTicks)==UpgradeStage.INSTALLED)
+		{
+			namingUpgrade.defaultize();
+			namingUpgrade.render(tes, buf);
+		}
 
 		if(fluidUpgrade.renderProgress(te, tes, buf, partialTicks)==UpgradeStage.INSTALLED)
 		{
@@ -98,16 +101,12 @@ public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 			energyUpgrade.defaultize();
 			energyUpgrade.render(tes, buf);
 		}
-		else if(te.getCurrentUpgrade()!=IIContent.UPGRADE_PACKER_FLUID&&te.getCurrentUpgrade()!=IIContent.UPGRADE_PACKER_ENERGY)
-		{
-			//show item packer (default mode) elements
-			animationDefault.apply(0);
-			upgradeParts.render(tes, buf);
-		}
+		else //show item packer (default mode) elements
+			if(te.getCurrentUpgrade()!=IIContent.UPGRADE_PACKER_FLUID&&te.getCurrentUpgrade()!=IIContent.UPGRADE_PACKER_ENERGY)
+				animationDefault.apply(0);
 
 		//render
 		model.render(tes, buf);
-
 		applyStandardMirroring(te, false);
 	}
 
@@ -130,30 +129,25 @@ public class PackerRenderer extends IIMultiblockRenderer<TileEntityPacker>
 
 		//upgrade models
 		ResLoc modelDir = IIReference.RES_BLOCK_MODEL.with("multiblock/packer/");
-		this.upgradeParts = new AMTModel(DefaultVertexFormats.BLOCK,
-				modelDir.with("packer_construction").withExtension(ResLoc.EXT_OBJ_IE),
-				header -> new AMT[]{
-						new AMTLocator("item", header),
-						new AMTLocator("fluid", header),
-						new AMTLocator("energy", header),
-						new AMTLocator("railway", header)
-				}
-		);
-		animationDefault = IIAnimationCompiledMap.create(upgradeParts, IIReference.RES_II.with("packer/default"));
+		animationDefault = IIAnimationCompiledMap.create(this.model, IIReference.RES_II.with("packer/default"));
 
-		railwayUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_RAILWAY, upgradeParts,
+		railwayUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_RAILWAY,
+				modelDir.with("upgrade_railway").withExtension(ResLoc.EXT_OBJ),
 				IIReference.RES_II.with("packer/upgrade_railway"));
-		namingUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_NAMING, upgradeParts,
+		namingUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_NAMING,
+				modelDir.with("upgrade_naming").withExtension(ResLoc.EXT_OBJ),
 				IIReference.RES_II.with("packer/upgrade_naming"));
 
-		fluidUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_FLUID, upgradeParts,
+		fluidUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_FLUID,
+				modelDir.with("upgrade_fluid").withExtension(ResLoc.EXT_OBJ),
 				IIReference.RES_II.with("packer/upgrade_fluid"));
-		energyUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_ENERGY, upgradeParts,
+		energyUpgrade = new AMTUpgradeModel(IIContent.UPGRADE_PACKER_ENERGY,
+				modelDir.with("upgrade_energy").withExtension(ResLoc.EXT_OBJ),
 				IIReference.RES_II.with("packer/upgrade_energy"));
 
 
 		UpgradeTechTree.getTreeFor(TileEntityPacker.class)
-				.withBaseModelLocation(modelDir.with("packer_base", ResLoc.EXT_OBJ))
+				.withBaseModelLocation(modelDir.with("packer_preview", ResLoc.EXT_OBJ))
 				//.withUpgradeModelLocation(IIContent.UPGRADE_PACKER_FLUID, modelDir.with("upgrade_item", ResLoc.EXT_OBJ))
 				.withUpgradeModelLocation(IIContent.UPGRADE_PACKER_FLUID, modelDir.with("upgrade_fluid", ResLoc.EXT_OBJ))
 				.withUpgradeModelLocation(IIContent.UPGRADE_PACKER_ENERGY, modelDir.with("upgrade_energy", ResLoc.EXT_OBJ))
