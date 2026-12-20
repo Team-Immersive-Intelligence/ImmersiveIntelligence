@@ -223,6 +223,10 @@ public class IIRecipes
 		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
 			new FluidStack(IIContent.gasCO, 500), new FluidStack(IIContent.fluidMethanol, 500), 1024);
 
+		RefineryRecipe.addRecipe(new FluidStack(IIContent.gasChlorine, 2000),
+			new FluidStack(IIContent.fluidAceticAcid, 1000),
+			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), 1024);
+
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
 			new FluidStack(IIContent.gasCO, 100), null,
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
@@ -232,10 +236,6 @@ public class IIRecipes
 			new FluidStack(IIContent.gasCO, 1000),
 			new IngredientStack("dustSodiumHydroxide"), null,
 			new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
-
-		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
-			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
-			new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
 			new FluidStack(IIContent.fluidSulfuricAcid, 100),
