@@ -14,7 +14,6 @@ import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.client.event.GuiOpenEvent;
@@ -28,10 +27,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
-import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.client.IIClientUtils;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoProgressRing;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.clipboard.ManualPageReference;
-import pl.pabilo8.immersiveintelligence.client.util.IIDrawUtils;
 import pl.pabilo8.immersiveintelligence.client.util.IIKeybind;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides;
 import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
@@ -54,7 +52,6 @@ import java.util.Collections;
 @SideOnly(Side.CLIENT)
 public class IEManualInventoryHandler
 {
-	private static final ResourceLocation RING_TEXTURE = new ResourceLocation(ImmersiveIntelligence.MODID, "textures/gui/manual/manual_lookup.png");
 	private final KeyBinding keybind = new IIKeybind("manualLookup", Keyboard.KEY_Z, "key.categories.inventory")
 			.withContext(KeyConflictContext.GUI).register();
 	private ItemStack targetStack = ItemStack.EMPTY, sourceStack = ItemStack.EMPTY;
@@ -223,29 +220,7 @@ public class IEManualInventoryHandler
 
 		float progress = (float)MathHelper.clamp((now-holdStart)/Math.max(1, Overrides.manualLookupTime), 0, 1);
 
-		IIClientUtils.bindTexture(RING_TEXTURE);
-
-		//Draw the ring
-		float length = progress*80;
-		float topRight = MathHelper.clamp(length, 0, 11);
-		float right = MathHelper.clamp(length-11, 0, 20);
-		float bottom = MathHelper.clamp(length-31, 0, 20);
-		float left = MathHelper.clamp(length-51, 0, 20);
-		float topLeft = MathHelper.clamp(length-71, 0, 9);
-		IIDrawUtils.startTexturedColored()
-				//Background
-				.drawTexColorRect(0, 0, 22, 22, IIColor.MC_DARK_GRAY, 0, .6875f, 0, .6875f)
-				//Top-Right
-				.drawTexColorRect(11, 0, topRight, 2, IIReference.COLOR_IMMERSIVE_ORANGE, .34375f, (11+topRight)/32, 0, .0625f)
-				//Right
-				.drawTexColorRect(20, 2, 2, right, IIReference.COLOR_IMMERSIVE_ORANGE, .625f, .6875f, .0625f, (2+right)/32)
-				//Bottom
-				.drawTexColorRect(20-bottom, 20, bottom, 2, IIReference.COLOR_IMMERSIVE_ORANGE, (20-bottom)/32, .625f, .625f, .6875f)
-				//Left
-				.drawTexColorRect(0, 20-left, 2, left, IIReference.COLOR_IMMERSIVE_ORANGE, 0, .0625f, (20-left)/32, .625f)
-				//Top-Left
-				.drawTexColorRect(2, 0, topLeft, 2, IIReference.COLOR_IMMERSIVE_ORANGE, .0625f, (2+topLeft)/32, 0, .0625f)
-				.finish();
+		DecoProgressRing.drawRing(progress);
 
 
 		//Load previous GL state

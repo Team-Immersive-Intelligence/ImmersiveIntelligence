@@ -43,6 +43,7 @@ public class DecoPanel extends DecoComponent<DecoPanel>
 	private DecoFrame frame = null;
 	private ResLoc background = DecoTextures.BG_STEEL;
 	private ResLoc backgroundMask = DecoTextures.TEMPLATE_SQUARE;
+	private IIColor backgroundColor = IIColor.WHITE;
 	private int xPadding = 0;
 	private int yPadding = 0;
 
@@ -144,6 +145,12 @@ public class DecoPanel extends DecoComponent<DecoPanel>
 		return this;
 	}
 
+	public DecoPanel withBackgroundColor(IIColor backgroundColor)
+	{
+		this.backgroundColor = backgroundColor;
+		return this;
+	}
+
 	public DecoPanel withFrame(@Nullable DecoFrame frame)
 	{
 		this.frame = frame;
@@ -214,7 +221,7 @@ public class DecoPanel extends DecoComponent<DecoPanel>
 		draw = IIDrawUtils.startTexturedColored();
 		GL11.glStencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
 		GL11.glStencilFunc(GL11.GL_EQUAL, 1, 0xFF);
-		draw.drawConnectedTexColorRect(x, y, width, height, IIColor.WHITE, background, 32, 32, 0, 0);
+		draw.drawConnectedTexColorRect(x, y, width, height, backgroundColor, background, 32, 32, 0, 0);
 		draw.finish();
 
 		//Overlay

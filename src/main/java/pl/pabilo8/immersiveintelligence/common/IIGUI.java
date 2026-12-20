@@ -64,6 +64,7 @@ import pl.pabilo8.immersiveintelligence.common.block.metal_device.tileentity.ins
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.tileentity.nixie.TileEntityNixieDisplayBase;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.*;
+import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.decontaminator.TileEntityDecontaminator;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.emplacement.TileEntityEmplacement;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityElectricEngine;
@@ -215,7 +216,8 @@ public enum IIGUI implements ISerializableEnum
 	BACKPACK((player, stack, hand) -> stack.getItem()==IIContent.itemBackpack?new ContainerBackpack(player, stack, hand): null),
 	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new),
 	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new),
-	ELECTRIC_ENGINE(TileEntityElectricEngine.class, ContainerElectricEngine::new);
+	ELECTRIC_ENGINE(TileEntityElectricEngine.class, ContainerElectricEngine::new),
+	DECONTAMINATOR(TileEntityDecontaminator.class, ContainerDecontaminator::new);
 
 	public final Class<? extends TileEntity> teClass;
 	public final Class<? extends Entity> entityClass;
@@ -335,6 +337,7 @@ public enum IIGUI implements ISerializableEnum
 		IIGUI.ELECTROLYZER.setClientTileGui(GuiElectrolyzer::new);
 		IIGUI.PRECISION_ASSEMBLER.setClientTileGui(GuiPrecisionAssembler::new);
 		IIGUI.FUEL_STATION.setClientTileGui(GuiFuelStation::new);
+		IIGUI.DECONTAMINATOR.setClientTileGui(GuiDecontaminator::new);
 		IIGUI.DATA_MERGER.setClientTileGui(GuiDataMerger::new);
 		IIGUI.DATA_MERGER_EDIT.setClientTileGui(GuiDataMergerEdit::new);
 		IIGUI.DATA_ROUTER.setClientTileGui(GuiDataRouter::new);

@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Conn
 import blusunrize.immersiveengineering.api.energy.wires.WireApi;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.IEDefaultColourHandlers;
+import blusunrize.immersiveengineering.client.ImmersiveModelRegistry;
 import blusunrize.immersiveengineering.client.models.obj.IEOBJLoader;
 import blusunrize.immersiveengineering.client.render.EntityRenderNone;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IColouredBlock;
@@ -13,8 +14,10 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IGuiTile;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.items.IEItemInterfaces.IColouredItem;
 import blusunrize.immersiveengineering.common.items.ItemIEBase;
+import blusunrize.immersiveengineering.common.util.chickenbones.Matrix4;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.entity.Render;
@@ -77,10 +80,7 @@ import pl.pabilo8.immersiveintelligence.client.render.IReloadableModelContainer;
 import pl.pabilo8.immersiveintelligence.client.render.ammunition.*;
 import pl.pabilo8.immersiveintelligence.client.render.ammunition.NavalMineRenderer.NavalMineItemstackRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.armor.*;
-import pl.pabilo8.immersiveintelligence.client.render.entity.DroneRenderer;
-import pl.pabilo8.immersiveintelligence.client.render.entity.MineSignRenderer;
-import pl.pabilo8.immersiveintelligence.client.render.entity.ParachuteRenderer;
-import pl.pabilo8.immersiveintelligence.client.render.entity.SkyCrateRenderer;
+import pl.pabilo8.immersiveintelligence.client.render.entity.*;
 import pl.pabilo8.immersiveintelligence.client.render.entity.hans.HansRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.entity.vehicle.*;
 import pl.pabilo8.immersiveintelligence.client.render.entity.weapon.MachinegunRenderer;
@@ -120,8 +120,6 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockSteelFenceGate.TileEntitySteelFenceGate;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockWoodenChainFenceGate.TileEntityWoodenChainFenceGate;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockWoodenFenceGate.TileEntityWoodenFenceGate;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.TileEntityChemicalBath;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.tileentity.TileEntityPrecisionAssembler;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.BlockIIMetalMultiblock1.MetalMultiblocks1;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityVulcanizer;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCartStation;
@@ -139,6 +137,7 @@ import pl.pabilo8.immersiveintelligence.common.entity.mounted_weapon.EntityMorta
 import pl.pabilo8.immersiveintelligence.common.entity.mounted_weapon.EntityTripodPeriscope;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.EntityAMTTactile;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.EntityTactileLivingBase;
+import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityDecontaminationDrone;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityDrone;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityMotorbike;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.EntityTrackedMotorbike;
@@ -146,6 +145,7 @@ import pl.pabilo8.immersiveintelligence.common.entity.vehicle.towable.gun.Entity
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.towable.gun.EntityFieldGun;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.towable.gun.EntityFieldHowitzer;
 import pl.pabilo8.immersiveintelligence.common.entity.vehicle.utils.part.EntityVehicleSeat;
+import pl.pabilo8.immersiveintelligence.common.item.ItemIIPlaceholderIcon.Icons;
 import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIIAmmoBase;
 import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIINavalMine;
 import pl.pabilo8.immersiveintelligence.common.item.ammo.gun.ItemIIAmmoRevolver;
@@ -269,27 +269,24 @@ public class ClientProxy extends CommonProxy
 		{
 			if(item instanceof ItemBlock)
 				continue;
-			if(item instanceof ItemIIBase)
+			if(item instanceof ItemIIBase ieMetaItem)
 			{
-				ItemIIBase ieMetaItem = (ItemIIBase)item;
-				if(ieMetaItem instanceof ItemIISubItemsBase)
-					for(IIItemEnum subItem : ((ItemIISubItemsBase<?>)ieMetaItem).getSubItems())
+				if(ieMetaItem instanceof ItemIISubItemsBase<?> base)
+					for(IIItemEnum subItem : base.getSubItems())
 					{
-						ResourceLocation loc = new ResourceLocation(ImmersiveIntelligence.MODID, ieMetaItem.itemName+"/"+subItem.getName());
+						final ResourceLocation loc = IIReference.RES_II.with(ieMetaItem.itemName+"/"+subItem.getName());
 						ModelBakery.registerItemVariants(ieMetaItem, loc);
-						ModelLoader.setCustomModelResourceLocation(ieMetaItem, subItem.getMeta(), new ModelResourceLocation(loc, "inventory"));
+						ModelLoader.setCustomModelResourceLocation(ieMetaItem, subItem.getMeta(), ieMetaItem.getItemModel(subItem));
 					}
 				else
 				{
-					final ResourceLocation loc = new ResourceLocation(ImmersiveIntelligence.MODID, ieMetaItem.itemName);
+					final ResourceLocation loc = IIReference.RES_II.with(ieMetaItem.itemName);
 					ModelBakery.registerItemVariants(ieMetaItem, loc);
-					ModelLoader.setCustomMeshDefinition(ieMetaItem, stack -> new ModelResourceLocation(loc, "inventory"));
+					ModelLoader.setCustomMeshDefinition(ieMetaItem, stack -> ieMetaItem.getItemModel(null));
 				}
 			}
-			else if(item instanceof ItemIEBase&&item.getHasSubtypes())
+			else if(item instanceof ItemIEBase ieBase&&item.getHasSubtypes())
 			{
-				ItemIEBase ieBase = (ItemIEBase)item;
-
 				String[] subNames = ieBase.getSubNames();
 				for(int i = 0, subNamesLength = subNames.length; i < subNamesLength; i++)
 				{
@@ -404,6 +401,7 @@ public class ClientProxy extends CommonProxy
 		registerEntityRenderer(EntityMotorbike.class, MotorbikeRenderer::new);
 		registerEntityRenderer(EntityTrackedMotorbike.class, TrackedMotorbikeRenderer::new);
 		registerEntityRenderer(EntityDrone.class, DroneRenderer::new);
+		registerEntityRenderer(EntityDecontaminationDrone.class, DecontaminationDroneRenderer::new);
 		//Towables
 		registerEntityRenderer(EntityFieldHowitzer.class, FieldHowitzerRenderer::new);
 		registerEntityRenderer(EntityFieldFlak.class, FieldFlakRenderer::new);
@@ -468,6 +466,15 @@ public class ClientProxy extends CommonProxy
 		IIModelRegistry.INSTANCE.registerCustomItemModel(IIContent.itemFluidPack);
 		IIModelRegistry.INSTANCE.registerCustomItemModel(IIContent.itemRadioPack);
 		IIModelRegistry.INSTANCE.registerCustomItemModel(IIContent.itemParachutePack);
+		IIModelRegistry.INSTANCE.registerCustomItemModel(IIContent.itemPlaceholderIcon.getStack(Icons.DECONTAMINATOR_DRONE),
+				new ImmersiveModelRegistry.ItemModelReplacement_OBJ("immersiveintelligence:models/entity/decontaminator_drone/decontaminator_drone_inv.obj", false)
+						.setTransformations(TransformType.GUI, new Matrix4()
+								.translate(0.5, 0, 0)
+								.rotate(Math.toRadians(-153.25+35), 0, 1, 0)
+								.translate(0, 0.125, 1.25)
+								.rotate(Math.toRadians(12.5), 0, 0, 1)
+								.scale(0.85, 0.85, 0.85)
+						));
 
 		//Mechanical
 		registerTileRenderer(SawmillRenderer.class);
@@ -532,10 +539,10 @@ public class ClientProxy extends CommonProxy
 		registerTileRenderer(ScanningConveyorRenderer.class);
 
 		//Production multiblocks renderers
-		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityChemicalBath.class, new ChemicalBathRenderer().subscribeToList("multiblock/chemical_bath"));
+		registerTileRenderer(ChemicalBathRenderer.class);
 		registerTileRenderer(ElectrolyzerRenderer.class);
 		registerTileRenderer(ChemicalPainterRenderer.class);
-		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPrecisionAssembler.class, new PrecisionAssemblerRenderer().subscribeToList("multiblock/precision_assembler"));
+		registerTileRenderer(PrecisionAssemblerRenderer.class);
 		registerTileRenderer(FillerRenderer.class);
 
 		//Ammunition production multiblocks renderers
@@ -566,6 +573,7 @@ public class ClientProxy extends CommonProxy
 
 		//Vehicle multiblocks renderers
 		registerTileRenderer(FuelStationRenderer.class);
+		registerTileRenderer(DecontaminatorRenderer.class);
 
 		//Rubber processing machines renderers
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityVulcanizer.class, new VulcanizerRenderer().subscribeToList("multiblock/vulcanizer"));

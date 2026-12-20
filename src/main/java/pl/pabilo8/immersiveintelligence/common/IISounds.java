@@ -547,11 +547,19 @@ public class IISounds
 	@ModSound(sounds = {"vehicle/engine_light/engine"}, subtitle = "*")
 	public static SoundEvent engineLight = registerSound("engine_light");
 	public static MultiSound engineLightLoop = new MultiSound(engineLight);
-
 	//--- Aircraft ---//
 	@ModSound(sounds = {"vehicle/drone/drone_propeller"}, subtitle = "*")
 	public static SoundEvent dronePropeller = registerSound("drone_propeller");
 	public static MultiSound dronePropellerLoop = new MultiSound(dronePropeller);
+
+	@ModSound(sounds = {"vehicle/electric_aircraft/start"}, subtitle = "*")
+	public static SoundEvent electricAircraftStart = registerSound("electric_aircraft_start");
+	@ModSound(sounds = {"vehicle/electric_aircraft/mid"}, subtitle = "*")
+	public static SoundEvent electricAircraft = registerSound("electric_aircraft");
+	@ModSound(sounds = {"vehicle/electric_aircraft/end"}, subtitle = "*")
+	public static SoundEvent electricAircraftEnd = registerSound("electric_aircraft_end");
+	public static MultiSound electricAircraftLoop = new MultiSound("electric_drone_engine_loop", electricAircraftStart, electricAircraft, electricAircraftEnd);
+
 
 	//--- Hans ---//
 	//public static SoundEvent hans_test_pl = registerSound("hans_test_pl");

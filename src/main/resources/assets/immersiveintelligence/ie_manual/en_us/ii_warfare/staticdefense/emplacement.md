@@ -20,7 +20,7 @@ During repair, it will hide inside the Emplacement and will not react to command
 # 4
 **Decision Tree Target Selection**
 The [Targets] tab stores up to [16 presets], each with its own decision tree. Select an active preset to control automatic targeting.
-Each node has a [condition] and a [weight]. A target must match the root condition. Matching nodes add their weights; a failed condition skips that node and its children.
+Each flightNode has a [condition] and a [weight]. A target must match the root condition. Matching nodes add their weights; a failed condition skips that flightNode and its children.
 # 4_1
 Weights from all matching branches are added together. A [negative final weight] excludes a target from automatic selection and the shared target list; zero remains eligible.
 The weapon selects the highest-scoring target it can engage. Equal scores favour its current target. Detection, terrain visibility, weapon angle limits and attack range still apply.
