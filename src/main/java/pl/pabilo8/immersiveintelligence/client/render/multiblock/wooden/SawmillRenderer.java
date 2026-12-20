@@ -47,6 +47,8 @@ public class SawmillRenderer extends IIMultiblockRenderer<TileEntitySawmill>
 	private AMTCrossVariantReference<AMTQuads> partSawblade;
 	private AMTCrossVariantReference<AMTItem> partItemInput, partItemOutput, partItemInserter;
 
+	//--- Rendering ---//
+
 	@Override
 	protected boolean shouldNotRender(TileEntitySawmill te)
 	{
@@ -79,7 +81,7 @@ public class SawmillRenderer extends IIMultiblockRenderer<TileEntitySawmill>
 		partSawblade.get().setVisible(!te.getInventory().get(MultiblockSawmill.SLOT_SAWBLADE).isEmpty());
 
 		//Rotation
-		animationRotate.apply(IIRotaryUtils.getDisplayRotation(te, te.rotation, partialTicks));
+		animationRotate.apply(IIRotaryUtils.getDisplayRotation(te, te.rotary.getStorage(), partialTicks));
 
 		//Production animation
 		if(progress > 0)
@@ -137,6 +139,8 @@ public class SawmillRenderer extends IIMultiblockRenderer<TileEntitySawmill>
 		animationInteract.apply(0f);
 		model.render(tes, buf);
 	}
+
+	//--- Models ---//
 
 	@Override
 	public void compileModels(IBlockState state, OBJModel model)

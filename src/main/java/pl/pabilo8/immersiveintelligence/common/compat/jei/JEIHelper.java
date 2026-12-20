@@ -129,8 +129,12 @@ public class JEIHelper implements IModPlugin
 				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.CHEMICAL_BATH)));
 		categories.put(ChemicalBathRecipe.class, new IIRecipeJEICategory<>(ChemicalBathRecipe.class,
 				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.CHEMICAL_BATH), "washing"));
+		categories.put(AtmosphericCondenserRecipe.class, new IIRecipeJEICategory<>(AtmosphericCondenserRecipe.class,
+				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.ATMOSPHERIC_CONDENSER)));
 		categories.put(ElectrolyzerRecipe.class, new IIRecipeJEICategory<>(ElectrolyzerRecipe.class,
 				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.ELECTROLYZER)));
+		categories.put(SmallChemicalReactorRecipe.class, new IIRecipeJEICategory<>(SmallChemicalReactorRecipe.class,
+				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.SMALL_CHEMICAL_REACTOR)));
 		categories.put(PrecisionAssemblerRecipe.class, new IIRecipeJEICategory<>(PrecisionAssemblerRecipe.class,
 				IIContent.blockMetalMultiblock0.getStack(MetalMultiblocks0.PRECISION_ASSEMBLER)));
 		categories.put(SawmillRecipe.class, new IIRecipeJEICategory<>(SawmillRecipe.class,

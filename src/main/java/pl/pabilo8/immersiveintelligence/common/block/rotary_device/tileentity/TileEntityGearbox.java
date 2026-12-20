@@ -7,7 +7,6 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IComparat
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IConfigurableSides;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IGuiTile;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ITileDrop;
-import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.inventory.IIEInventory;
@@ -27,28 +26,56 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import pl.pabilo8.immersiveintelligence.api.rotary.*;
+import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.IMotorGear;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryManager;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.api.utils.tools.IAdvancedTextOverlay;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
-import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
-import pl.pabilo8.immersiveintelligence.common.network.messages.MessageRotaryPowerSync;
+import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
+import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIBase;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IAdvancedTextOverlay, IConfigurableSides,
-		IComparatorOverride, ITileDrop, IGuiTile, IIEInventory, IRotationalEnergyBlock
+/**
+ * Device used to split, merge, and regulate the rotary power of many inputs and outputs
+ *
+ * @author Pabilo8 (pabilo@iiteam.net)
+ * @updated 10.12.2026
+ * @ii-approved 0.3.2
+ * @since 29.12.2019
+ */
+public class TileEntityGearbox extends TileEntityIIBase implements ITickable, IAdvancedTextOverlay, IConfigurableSides,
+		IComparatorOverride, ITileDrop, IGuiTile, IIEInventory
 {
 	public static final int GEAR_SLOTS = 3;
 
 	public SideConfig[] sideConfig = {SideConfig.NONE, SideConfig.INPUT, SideConfig.NONE, SideConfig.NONE, SideConfig.NONE, SideConfig.NONE};
-	@SyncNBT
-	public GearboxRotaryStorage rotation = new GearboxRotaryStorage();
-	@SyncNBT
+	@SyncNBT(name = "rotation", time = 0, events = SyncEvents.TILE_ENERGY_CHANGED)
+	public RotaryManager rotary = new RotaryManager(this, new GearboxRotaryStorage(), () -> updateTileForEvent(SyncEvents.TILE_ENERGY_CHANGED));
 	public NonNullList<ItemStack> inventory = NonNullList.withSize(GEAR_SLOTS, ItemStack.EMPTY);
 
+	//--- Handling ---//
+
 	@Override
-	public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
+	public void update()
+	{
+		if(!world.isRemote)
+		{
+			RotaryPower input = rotary.readInputs();
+			rotary.publishOutput(input, rotary.getStorage().transmitRotaryPower(input));
+		}
+	}
+
+	//--- Capabilities ---//
+
+	@Override
+	public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
 		{
@@ -60,108 +87,23 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 		return super.hasCapability(capability, facing);
 	}
 
+	@Nonnull
 	@Override
-	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
+	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityRotaryEnergy.ROTARY_ENERGY)
 		{
 			if(facing==null)
-				return (T)rotation;
+				return (T)rotary.getStorage();
 			if(sideConfig[facing.getIndex()]!=SideConfig.NONE)
-				return (T)rotation;
+				return (T)rotary.getStorage();
 		}
 		return super.getCapability(capability, facing);
 	}
 
-	/**
-	 * Like the old updateEntity(), except more generic.
-	 */
-	@Override
-	public void update()
-	{
-		if(world.isRemote)
-			return;
+	//--- IConfigurableSides ---//
 
-		//Do not output power if redstone is supplied
-		if(world.isBlockPowered(pos))
-		{
-			rotation.grow(0, 0, 0.98f);
-			return;
-		}
-
-		//Update and calculate rotary power
-		if(world.getTotalWorldTime()%10==0)
-		{
-			rotation.setRotationSpeed(0);
-			rotation.setTorque(0);
-			float totalTorque = 0;
-			float totalSpeed = Float.POSITIVE_INFINITY;
-			int inputs = 0, outputs = 0;
-
-			for(EnumFacing facing : EnumFacing.values())
-			{
-				//Get the side config
-				SideConfig config = sideConfig[facing.getIndex()];
-				if(config==SideConfig.NONE)
-					continue;
-				TileEntity tile = world.getTileEntity(pos.offset(facing));
-
-				//Skip non-existant or non-rotary capable tiles
-				if(tile==null||!(tile.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing.getOpposite())))
-					continue;
-
-				//Get the rotary energy capability
-				IRotaryEnergy energy = tile.getCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, facing.getOpposite());
-				assert energy!=null;
-
-				//Calculate the energy components
-				if(config==SideConfig.INPUT)
-				{
-					totalTorque += energy.getOutputTorque();
-					totalSpeed = Math.min(totalSpeed, energy.getOutputRotationSpeed());
-					inputs++;
-				}
-				else
-					outputs++;
-			}
-
-			//Prevents division by zero, while maintaining a good GUI torque display value
-			if(outputs==0)
-				outputs = 1;
-
-			//Set input values
-			rotation.setTorque(totalTorque/inputs);
-			rotation.setRotationSpeed(totalSpeed);
-
-			//Set output values
-			float torqueRatio = IIRotaryUtils.getGearTorqueRatio(inventory);
-			if(inputs==0||torqueRatio==0)
-				rotation.setOutput(0, 0);
-			else
-			{
-				//Calculate the efficiency and torque ratio
-				rotation.setOutput(
-						rotation.getTorque()/outputs*torqueRatio,
-						(rotation.getRotationSpeed()*IIRotaryUtils.getGearEfficiency(inventory))/torqueRatio
-				);
-			}
-
-			//Sync with clients
-			IIPacketHandler.sendToClient(new MessageRotaryPowerSync(world, getPos(), 0, rotation));
-		}
-	}
-
-	@Override
-	public void updateRotationStorage(float speed, float torque, int partID)
-	{
-		if(world.isRemote)
-			if(partID==0)
-			{
-				rotation.setRotationSpeed(speed);
-				rotation.setTorque(torque);
-			}
-	}
-
+	@Nonnull
 	@Override
 	public SideConfig getSideConfig(int side)
 	{
@@ -169,9 +111,11 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 	}
 
 	@Override
-	public boolean toggleSide(int side, EntityPlayer player)
+	public boolean toggleSide(int side, @Nonnull EntityPlayer player)
 	{
 		sideConfig[side] = SideConfig.next(sideConfig[side]);
+		if(!world.isRemote)
+			RotaryConnections.invalidate(world);
 		this.markDirty();
 		this.markContainingBlockForUpdate(null);
 		world.addBlockEvent(getPos(), this.getBlockType(), 0, 0);
@@ -193,35 +137,7 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 		return false;
 	}
 
-	@Override
-	public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
-	{
-		if(!descPacket)
-			nbt.setTag("inventory", Utils.writeInventory(inventory));
-		for(int i = 0; i < 6; i++)
-			nbt.setInteger("sideConfig_"+i, sideConfig[i].ordinal());
-		nbt.setTag("rotation", rotation.serializeNBT());
-
-	}
-
-	@Override
-	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
-	{
-		if(!descPacket&&nbt.hasKey("inventory"))
-			inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
-
-		if(nbt.hasKey("sideConfig"))//old NBT style
-		{
-			int[] old = nbt.getIntArray("sideConfig");
-			for(int i = 0; i < old.length; i++)
-				sideConfig[i] = SideConfig.values()[old[i]+1];
-		}
-		else
-			for(int i = 0; i < 6; i++)
-				sideConfig[i] = SideConfig.values()[nbt.getInteger("sideConfig_"+i)];
-		if(nbt.hasKey("rotation"))
-			rotation.deserializeNBT(nbt.getCompoundTag("rotation"));
-	}
+	//--- IAdvancedTextOverlay ---//
 
 	@SideOnly(Side.CLIENT)
 	@Override
@@ -241,6 +157,8 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 		return null;
 	}
 
+	//--- IComparatorOverride ---//
+
 	@Override
 	public int getComparatorInputOverride()
 	{
@@ -248,6 +166,9 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 		return 0;
 	}
 
+	//--- ITileDrop ---//
+
+	@Nonnull
 	@Override
 	public ItemStack getTileDrop(EntityPlayer player, IBlockState state)
 	{
@@ -258,12 +179,14 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 	}
 
 	@Override
-	public void readOnPlacement(EntityLivingBase placer, ItemStack stack)
+	public void readOnPlacement(EntityLivingBase placer, @Nonnull ItemStack stack)
 	{
 		for(int i = 0; i < 6; i++)
 			if(ItemNBTHelper.hasKey(stack, "sideConfig_"+i))
 				sideConfig[i] = SideConfig.values()[ItemNBTHelper.getInt(stack, "sideConfig_"+i)];
 	}
+
+	//--- IGuiTile ---//
 
 	@Override
 	public boolean canOpenGui()
@@ -283,6 +206,8 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 	{
 		return this;
 	}
+
+	//--- IIEInventory ---//
 
 	@Override
 	public NonNullList<ItemStack> getInventory()
@@ -308,9 +233,65 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 
 	}
 
+	//--- NBT ---//
+
+	@Override
+	public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
+	{
+		super.readCustomNBT(nbt, descPacket);
+		if(!descPacket&&nbt.hasKey("inventory"))
+			inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
+
+		if(nbt.hasKey("sideConfig"))//old NBT style
+		{
+			int[] old = nbt.getIntArray("sideConfig");
+			for(int i = 0; i < old.length; i++)
+				sideConfig[i] = SideConfig.values()[old[i]+1];
+		}
+		else
+			for(int i = 0; i < 6; i++)
+				sideConfig[i] = SideConfig.values()[nbt.getInteger("sideConfig_"+i)];
+	}
+
+	@Override
+	public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
+	{
+		super.writeCustomNBT(nbt, descPacket);
+		if(!descPacket)
+			nbt.setTag("inventory", Utils.writeInventory(inventory));
+		for(int i = 0; i < 6; i++)
+			nbt.setInteger("sideConfig_"+i, sideConfig[i].ordinal());
+
+	}
+
+	@Override
+	public void receiveMessageFromClient(@Nonnull NBTTagCompound message)
+	{
+		//Keep rotary readings server-side
+	}
+
+	//--- Rotary Storage ---//
+
 	public class GearboxRotaryStorage extends RotaryStorage
 	{
 		private float outputTorque = 0, outputSpeed = 0;
+
+		@Override
+		public RotaryPower transmitRotaryPower(RotaryPower input)
+		{
+			if(world.isBlockPowered(pos)||input==RotaryPower.STOPPED)
+				return RotaryPower.STOPPED;
+			return input.gear(IIRotaryUtils.getGearTorqueRatio(inventory), 1)
+					.slow(IIRotaryUtils.getGearEfficiency(inventory));
+		}
+
+		@Override
+		public void receiveRotaryPower(@Nullable RotaryPower input, RotaryPower output)
+		{
+			(input==null?RotaryPower.STOPPED: input).applyTo(this);
+			setOutput(output.torque, output.speed);
+			rotary.syncIfChanged();
+		}
 
 		public void setOutput(float torque, float speed)
 		{
@@ -321,15 +302,14 @@ public class TileEntityGearbox extends TileEntityIEBase implements ITickable, IA
 		@Override
 		public RotationSide getSide(@Nullable EnumFacing facing)
 		{
-			switch(sideConfig[facing.getIndex()])
+			if(facing==null)
+				return RotationSide.NONE;
+			return switch(sideConfig[facing.getIndex()])
 			{
-				case INPUT:
-					return RotationSide.INPUT;
-				case OUTPUT:
-					return RotationSide.OUTPUT;
-				default:
-					return RotationSide.NONE;
-			}
+				case INPUT -> RotationSide.INPUT;
+				case OUTPUT -> RotationSide.OUTPUT;
+				default -> RotationSide.NONE;
+			};
 		}
 
 		@Override

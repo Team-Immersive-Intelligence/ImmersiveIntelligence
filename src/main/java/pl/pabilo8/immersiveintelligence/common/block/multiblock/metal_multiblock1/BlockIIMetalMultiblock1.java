@@ -84,6 +84,6 @@ public class BlockIIMetalMultiblock1 extends BlockIIMultiblock<MetalMultiblocks1
 		VULCANIZER,
 
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
-		HEAVY_AMMUNITION_ASSEMBLER,
+		HEAVY_AMMUNITION_ASSEMBLER
 	}
 }

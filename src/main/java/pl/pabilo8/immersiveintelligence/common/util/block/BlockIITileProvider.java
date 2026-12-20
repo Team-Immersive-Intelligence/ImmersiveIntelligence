@@ -57,6 +57,7 @@ import pl.pabilo8.immersiveintelligence.api.upgrade.IUpgradableDevice;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.ICustomBlockBounds;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.IITileProviderEnum;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemUtils;
@@ -288,7 +289,8 @@ public abstract class BlockIITileProvider<E extends Enum<E> & IITileProviderEnum
 			IDamageResistantMultiblock mb = (IDamageResistantMultiblock)te;
 			if(te instanceof TileEntityMultiblockPart)
 				mb = (IDamageResistantMultiblock)((TileEntityMultiblockPart<?>)te).master();
-			assert mb!=null;
+			if(mb==null)
+					return super.getExplosionResistance(world, pos, exploder, explosion);
 			//float damageDealt = explosion instanceof IIExplosion?(float)(((IIExplosion)explosion).getPower()/3f): explosion.size;
 			boolean dead = mb.damageHealth(Math.max(explosion.size-mb.getExplosionResistance(), 0));
 			if(!dead&&mb instanceof TileEntityMultiblockIIBase)
@@ -654,6 +656,8 @@ public abstract class BlockIITileProvider<E extends Enum<E> & IITileProviderEnum
 		else
 		{
 			TileEntity te = world.getTileEntity(pos);
+			if(te instanceof ICustomBlockBounds)
+				return ((ICustomBlockBounds)te).getBoundingBox();
 			if(te instanceof IBlockBounds)
 			{
 				float[] bounds = ((IBlockBounds)te).getBlockBounds();

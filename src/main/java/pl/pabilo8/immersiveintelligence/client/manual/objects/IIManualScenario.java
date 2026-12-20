@@ -7,117 +7,109 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.Vec3d;
 import pl.pabilo8.immersiveintelligence.client.manual.IIManualObject;
 import pl.pabilo8.immersiveintelligence.client.manual.IIManualPage;
+import pl.pabilo8.immersiveintelligence.client.util.amt.AMTLoader;
 import pl.pabilo8.immersiveintelligence.client.util.amt.animation.IIAnimationCompiledMap;
 import pl.pabilo8.immersiveintelligence.client.util.amt.models.AMTModel;
-import pl.pabilo8.immersiveintelligence.client.util.amt.parts.*;
+import pl.pabilo8.immersiveintelligence.client.util.amt.parts.AMT;
+import pl.pabilo8.immersiveintelligence.client.util.amt.parts.AMTLocator;
 import pl.pabilo8.immersiveintelligence.common.util.IIMath;
+import pl.pabilo8.immersiveintelligence.common.util.amt.AMTModelHeader;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 
-import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Displays a scene using 3D models. Very useful for showing practical in-world examples.
+ * Displays animated manual scenes from AMT model headers.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
+ * @updated 27.10.2026
  * @since 04.11.2022
  */
 public class IIManualScenario extends IIManualObject
 {
-	//--- Setup ---//
-	private int animationTime = 0, maxAnimationTime;
-	private float displayScale;
+	//--- Scene Data ---//
+	private int maxAnimationTime;
+	private long animationStart;
+	private float displayScale, displayOffsetY;
 	private float ww, hh;
 	private AMTModel objects, overlay;
-	private AMTModel joined;
 	private IIAnimationCompiledMap animation;
 	private HoverBox[] hovers;
-
-	private String hoveredText = null;
+	private boolean displayBase = true;
 
 	public IIManualScenario(ManualObjectInfo info, EasyNBT nbt)
 	{
 		super(info, nbt);
 	}
 
+	//--- Scene Setup ---//
+
 	@Override
 	public void postInit(IIManualPage page)
 	{
 		super.postInit(page);
 
-		this.objects = new AMTModel(dataSource.getList("elements", 10).tagList.stream()
-				.map(this::createAMT)
-				.toArray(AMT[]::new));
-		this.overlay = new AMTModel(dataSource.getList("overlay", 10).tagList.stream()
-				.map(this::createAMT)
-				.toArray(AMT[]::new));
-		this.hovers = dataSource.getList("hovers", 10).tagList.stream()
-				.map(n -> EasyNBT.wrapNBT((NBTTagCompound)n))
+		AMTModel scene = new AMTModel();
+		if(dataSource.hasKey("header"))
+		{
+			AMTModelHeader header = AMTLoader.loadHeader(new ResourceLocation(dataSource.getString("header")));
+			AMT[] parts = header.createParts((name, properties) -> createModel(name, header, properties));
+			header.applyHierarchy(Arrays.asList(parts));
+			scene = new AMTModel(Arrays.stream(parts).filter(part -> !part.isChild()).toArray(AMT[]::new));
+		}
+		this.objects = new AMTModel(scene.stream()
+				.filter(part -> !part.getName().equals("overlay")).toArray(AMT[]::new));
+		this.overlay = new AMTModel(scene.stream()
+				.filter(part -> part.getName().equals("overlay")).toArray(AMT[]::new));
+		this.hovers = dataSource.streamList(NBTTagCompound.class, "hovers")
+				.map(EasyNBT::wrapNBT)
 				.map(HoverBox::new)
 				.toArray(HoverBox[]::new);
 
-		this.joined = new AMTModel(this.objects, this.overlay);
-		this.animation = IIAnimationCompiledMap.create(this.joined, new ResourceLocation(dataSource.getString("animation")));
+		this.animation = dataSource.hasKey("animation")?
+				IIAnimationCompiledMap.create(scene, new ResourceLocation(dataSource.getString("animation"))): null;
 		this.maxAnimationTime = dataSource.getInt("duration");
+		this.animationStart = Minecraft.getSystemTime();
+		this.displayBase = !dataSource.hasKey("display_base")||dataSource.getBoolean("display_base");
 
 		ww = width/2f;
 		hh = height/2f;
 		dataSource.checkSetFloat("scale", f -> displayScale = 20*f, 1f);
-
+		dataSource.checkSetFloat("offset_y", f -> displayOffsetY = f, 15f);
 	}
 
-	@Nonnull
-	private AMT createAMT(NBTBase tag)
+	@Nullable
+	private static AMT createModel(String name, AMTModelHeader header, EasyNBT nbt)
 	{
-		// TODO: 25.11.2022 IMPROVE
-		EasyNBT nbt = EasyNBT.wrapNBT((NBTTagCompound)tag);
+		if(!nbt.hasKey("model")&&!nbt.hasKey("models"))
+			return null;
 
-		//create a main node for the model
-		AMT amt;
-
-		switch(nbt.getString("type"))
+		AMTLocator part = new AMTLocator(name, header);
+		List<AMT> children = new ArrayList<>();
+		List<String> models = new ArrayList<>();
+		nbt.checkSetString("model", models::add);
+		nbt.streamList(NBTTagString.class, "models").map(NBTTagString::getString).forEach(models::add);
+		for(String model : models)
 		{
-			case "item":
-				amt = new AMTItem(nbt.getString("name"), Vec3d.ZERO);
-				((AMTItem)amt).setStack(nbt.getItemStack("stack"));
-				break;
-			case "text":
-				amt = new AMTText(nbt.getString("name"), Vec3d.ZERO);
-				((AMTText)amt).setText(getText(nbt));
-				((AMTText)amt).setFontSize(0.0625f);
-				nbt.checkSetString("font_size", ((AMTText)amt)::setText);
-				nbt.checkSetColor("color", ((AMTText)amt)::setColor);
-				nbt.checkSetFloat("font_size", ((AMTText)amt)::setFontSize);
-				break;
-			case "wire":
-				amt = new AMTWire(nbt.getString("name"), Vec3d.ZERO,
-						nbt.getVec3d("start"),
-						nbt.getVec3d("end"),
-						nbt.getColor("color"),
-						nbt.getFloat("diameter")
-				);
-				break;
-			default:
-			case "model":
-			{
-				amt = new AMTLocator(nbt.getString("name"), Vec3d.ZERO);
-				AMTModel model = new AMTModel(DefaultVertexFormats.BLOCK, new ResourceLocation(nbt.getString("model")));
-				//load the model and add the parts as main node's children
-				amt.setChildren(model.getParts());
-			}
-			break;
+			//Apply scene transforms to the parent
+			AMTModel embedded = new AMTModel(DefaultVertexFormats.BLOCK, new ResourceLocation(model),
+					new AMTModelHeader(), null);
+			int index = children.size();
+			for(AMT child : embedded.getChildrenRecursive())
+				child.rename(name+"/"+index+"/"+child.getName());
+			Collections.addAll(children, embedded.getParts());
 		}
-
-		amt.setPosition(nbt.getVec3d("pos"));
-		amt.setRotation(nbt.getVec3d("rot"));
-		return amt;
+		part.setChildren(children.toArray(new AMT[0]));
+		return part;
 	}
 
 	@Override
@@ -126,7 +118,7 @@ public class IIManualScenario extends IIManualObject
 		return 64;
 	}
 
-	//--- Rendering, Reaction ---//
+	//--- Rendering ---//
 
 	@Override
 	public void drawButton(Minecraft mc, int mx, int my, float partialTicks)
@@ -138,8 +130,8 @@ public class IIManualScenario extends IIManualObject
 
 		if(animation!=null&&maxAnimationTime > 0)
 		{
-			this.animationTime = (this.animationTime+1)%maxAnimationTime;
-			animation.apply((this.animationTime+partialTicks)/(float)maxAnimationTime);
+			float animationTime = ((Minecraft.getSystemTime()-animationStart)/50f)%maxAnimationTime;
+			animation.apply(animationTime/maxAnimationTime);
 		}
 
 		GlStateManager.enableOutlineMode(0xff000000);
@@ -148,11 +140,10 @@ public class IIManualScenario extends IIManualObject
 
 		GlStateManager.pushMatrix();
 		GlStateManager.enableDepth();
-		//center at the image's middle
-		GlStateManager.translate(x+ww, y+hh, 100);
-		GlStateManager.translate(0, 15, 0);
+		//Centre the scene
+		GlStateManager.translate(x+ww, y+hh+displayOffsetY, 100);
 
-		//rotation for the base plane
+		//Tilt the base plane
 		GlStateManager.rotate(-35, 0, 0, 1);
 		GlStateManager.rotate(55, 0, 1, 0);
 		GlStateManager.rotate(55, 1, 0, 0);
@@ -161,9 +152,9 @@ public class IIManualScenario extends IIManualObject
 		GlStateManager.enableRescaleNormal();
 		RenderHelper.enableStandardItemLighting();
 
-		//draw the base plane
-		//yes, height * height, it should be a square
-		ClientUtils.drawColouredRect(0, 0, height, height, 0x2c000000);
+		//Draw the base plane
+		if(this.displayBase)
+			ClientUtils.drawColouredRect(0, 0, height, height, 0x2c000000);
 		GlStateManager.translate(hh, hh, 0);
 		GlStateManager.rotate(-90, 1, 0, 0);
 		GlStateManager.rotate(90, 0, 1, 0);
@@ -172,11 +163,11 @@ public class IIManualScenario extends IIManualObject
 		GlStateManager.enableBlend();
 		GlStateManager.enableAlpha();
 
-		//apply scale
+		//Scale the scene
 		GlStateManager.scale(displayScale, -displayScale, displayScale);
 		GlStateManager.translate(-0.5, 0, -0.5);
 
-		//draw the scene
+		//Draw the models
 		this.objects.render(tes, buf);
 
 		RenderHelper.disableStandardItemLighting();
@@ -186,24 +177,17 @@ public class IIManualScenario extends IIManualObject
 		GlStateManager.popMatrix();
 		GlStateManager.color(1f, 1f, 1f, 1f);
 
+		GlStateManager.disableDepth();
 		GlStateManager.pushMatrix();
-		GlStateManager.translate(x+8, y+8, 0);
-		GlStateManager.scale(-16, 16, -16);
-		GlStateManager.rotate(180, 0, 1, 0);
+		GlStateManager.translate(x, y, 0);
+		GlStateManager.scale(16, -16, 16);
 		this.overlay.render(tes, buf);
 		GlStateManager.popMatrix();
 
-		this.hoveredText = null;
-		for(HoverBox hover : hovers)
-			if(IIMath.isPointInRectangle(hover.x, hover.y, hover.xx, hover.yy, mx, my))
-			{
-				this.hoveredText = hover.text;
-				break;
-			}
 		GlStateManager.color(1f, 1f, 1f, 1f);
-
-
 	}
+
+	//--- Interaction ---//
 
 	@Override
 	public void mouseDragged(int x, int y, int clickX, int clickY, int mx, int my, int lastX, int lastY, int button)
@@ -214,7 +198,10 @@ public class IIManualScenario extends IIManualObject
 	@Override
 	public List<String> getTooltip(Minecraft mc, int mx, int my)
 	{
-		return hoveredText==null?null: Collections.singletonList(hoveredText);
+		for(HoverBox hover : hovers)
+			if(IIMath.isPointInRectangle(hover.x, hover.y, hover.xx, hover.yy, mx, my))
+				return Collections.singletonList(hover.text);
+		return null;
 	}
 
 	private class HoverBox

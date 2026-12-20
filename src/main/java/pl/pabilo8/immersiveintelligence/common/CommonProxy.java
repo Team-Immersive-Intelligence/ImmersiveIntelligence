@@ -30,7 +30,6 @@ import net.minecraft.block.BlockTNT;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -45,6 +44,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Tuple;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -81,10 +81,11 @@ import pl.pabilo8.immersiveintelligence.api.ammocrate.AmmunitionCrateHandler;
 import pl.pabilo8.immersiveintelligence.api.crafting.DustUtils;
 import pl.pabilo8.immersiveintelligence.api.data.IIDataOperationUtils;
 import pl.pabilo8.immersiveintelligence.api.data.IIDataTypeUtils;
+import pl.pabilo8.immersiveintelligence.api.data.radio.RadioNetwork;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.CorrosionHandler;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.capability.ProtectionCapabilities;
-import pl.pabilo8.immersiveintelligence.api.rotary.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.CapabilityRotaryEnergy;
 import pl.pabilo8.immersiveintelligence.api.upgrade.IUpgradableDevice;
 import pl.pabilo8.immersiveintelligence.api.utils.MinecartBlockHelper;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
@@ -97,7 +98,8 @@ import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIOre.Ores;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIISmallCrate;
 import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
 import pl.pabilo8.immersiveintelligence.common.crafting.IIRecipes;
-import pl.pabilo8.immersiveintelligence.common.crafting.RecipePowerpackAdvanced;
+import pl.pabilo8.immersiveintelligence.common.crafting.RecipeBackpackArmor;
+import pl.pabilo8.immersiveintelligence.common.crafting.RecipeParachuteRefill;
 import pl.pabilo8.immersiveintelligence.common.crafting.RecipeSkinCraftingHandler;
 import pl.pabilo8.immersiveintelligence.common.entity.EntityHans;
 import pl.pabilo8.immersiveintelligence.common.entity.EntityParachute;
@@ -133,6 +135,7 @@ import pl.pabilo8.immersiveintelligence.common.gui.ContainerEntityUpgrade;
 import pl.pabilo8.immersiveintelligence.common.gui.ContainerTileUpgrade;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialDust.MaterialsDust;
+import pl.pabilo8.immersiveintelligence.common.item.tools.backpack.ItemIIBackpackBase;
 import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
 import pl.pabilo8.immersiveintelligence.common.util.IBatchOredictRegister;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
@@ -220,7 +223,6 @@ public class CommonProxy implements IGuiHandler
 
 		IIPotions.init();
 		for(Block block : IIContent.BLOCKS)
-		{
 			if(block instanceof BlockIIFluid)
 			{
 				BlockIIFluid b = (BlockIIFluid)block;
@@ -228,7 +230,6 @@ public class CommonProxy implements IGuiHandler
 					b.setPotionEffects(new PotionEffect(IIPotions.corrosion, 40, 1));
 				b.addToChemthrower();
 			}
-		}
 	}
 
 	@SubscribeEvent
@@ -278,7 +279,6 @@ public class CommonProxy implements IGuiHandler
 			}
 
 		for(Block block : IIContent.BLOCKS)
-		{
 			if(block instanceof BlockIIBase<?>)
 			{
 				String[] ores = getAnnotatedOreDict(block);
@@ -299,11 +299,9 @@ public class CommonProxy implements IGuiHandler
 							OreDictionary.registerOre(ore, new ItemStack(block, 1, meta));
 				}
 			}
-		}
 
 		//for fields only
 		for(Field field : IIContent.class.getFields())
-		{
 			if(field.isAnnotationPresent(IBatchOredictRegister.class))
 			{
 				IBatchOredictRegister annotation = field.getAnnotation(IBatchOredictRegister.class);
@@ -331,10 +329,9 @@ public class CommonProxy implements IGuiHandler
 
 				} catch(IllegalAccessException ignored) {}
 			}
-		}
 
-		OreDictionary.registerOre("sandRed", new ItemStack(Blocks.SAND, 1, 1));
-		OreDictionary.registerOre("sandstoneRed", Blocks.RED_SANDSTONE);
+		OreDictionary.registerOre("paintedSheetmetalTin", new ItemStack(IIContent.blockPaintedTinSheetmetal, 1, OreDictionary.WILDCARD_VALUE));
+		OreDictionary.registerOre("slabPaintedSheetmetalTin", new ItemStack(IIContent.blockPaintedTinSheetmetalSlabs, 1, OreDictionary.WILDCARD_VALUE));
 	}
 
 	@SubscribeEvent
@@ -363,8 +360,10 @@ public class CommonProxy implements IGuiHandler
 
 		MineralMix mineralFluorite = ExcavatorHandler.addMineral("Fluorite", 25, .65f, new String[]{"oreFluorite", "oreQuartz"}, new float[]{.5f, .25f});
 		MineralMix mineralPhosphorite = ExcavatorHandler.addMineral("Phosphorite", 30, .45f, new String[]{"orePhosphorus", sulfur, "oreIron", "oreAluminum"}, new float[]{.65f, .125f, 0.0625f, 0.0125f});
-		mineralFluorite.dimensionWhitelist = new int[]{-1};
-		mineralPhosphorite.dimensionWhitelist = new int[]{-1};
+		MineralMix mineralSulfur = ExcavatorHandler.addMineral("Sulfur", 15, .15f, new String[]{"oreSulfur"}, new float[]{1.0f});
+		mineralFluorite.dimensionWhitelist = new int[]{0};
+		mineralPhosphorite.dimensionWhitelist = new int[]{0};
+		mineralSulfur.dimensionWhitelist = new int[]{0};
 
 		ExcavatorHandler.addMineral("Wolframite", 15, .15f, new String[]{"oreTungsten", "oreIron"}, new float[]{.25f, .75f});
 		ExcavatorHandler.addMineral("Ferberite", 10, .2f, new String[]{"oreTungsten", "oreIron", "oreTin"}, new float[]{.2f, .4f, .3f});
@@ -384,6 +383,8 @@ public class CommonProxy implements IGuiHandler
 		ExcavatorHandler.addMineral("Rich Auricupride", 15, .15f, new String[]{"oreGold", "oreCopper"}, new float[]{.6f, .4f});
 		ExcavatorHandler.addMineral("Emerald Geode", 15, .15f, new String[]{"terracotta", "sand", "gemEmerald"}, new float[]{.4f, .4f, .2f});
 		ExcavatorHandler.addMineral("Uranite", 15, .15f, new String[]{"oreUranium", "oreLead"}, new float[]{.4f, .6f});
+		ExcavatorHandler.addMineral("Cassiterite", 15, .15f, new String[]{"oreTin"}, new float[]{1.0f});
+		ExcavatorHandler.addMineral("Chromite", 15, .15f, new String[]{"oreChromium"}, new float[]{1.0f});
 
 		LighterFuelHandler.addFuel(FluidRegistry.getFluid("creosote"), 100);
 		LighterFuelHandler.addFuel(FluidRegistry.getFluid("ethanol"), 20);
@@ -400,15 +401,24 @@ public class CommonProxy implements IGuiHandler
 
 
 		event.getRegistry().register(new RecipeSkinCraftingHandler().setRegistryName(ImmersiveIntelligence.MODID, "contributor_skin"));
+		event.getRegistry().register(new RecipeParachuteRefill().setRegistryName(ImmersiveIntelligence.MODID, "parachute_backpack_refill"));
 
-		event.getRegistry().register(new RecipePowerpackAdvanced().setRegistryName(ImmersiveIntelligence.MODID, "powerpack_advanced"));
-		assert IIContent.itemAdvancedPowerPack.getRegistryName()!=null;
-		if(Arrays.stream(Tools.powerpack_blacklist).noneMatch(s -> s.equals(IIContent.itemAdvancedPowerPack.getRegistryName().toString())))
-		{
-			List<String> collect = new ArrayList<>(Arrays.asList(Tools.powerpack_blacklist));
-			collect.add(IIContent.itemAdvancedPowerPack.getRegistryName().toString());
-			Tools.powerpack_blacklist = collect.toArray(new String[0]);
-		}
+		for(Item item : IIContent.ITEMS)
+			if(item instanceof ItemIIBackpackBase)
+			{
+				String name = item.getRegistryName().getResourcePath();
+				String recipeName = item==IIContent.itemAdvancedPowerPack?"powerpack_advanced": name+"_armor";
+				event.getRegistry().register(new RecipeBackpackArmor((ItemIIBackpackBase)item)
+						.setRegistryName(ImmersiveIntelligence.MODID, recipeName));
+				// Prevent IE's powerpack recipe from treating a backpack as a chestplate.
+				String registryName = item.getRegistryName().toString();
+				if(!Arrays.asList(Tools.powerpack_blacklist).contains(registryName))
+				{
+					List<String> blacklist = new ArrayList<>(Arrays.asList(Tools.powerpack_blacklist));
+					blacklist.add(registryName);
+					Tools.powerpack_blacklist = blacklist.toArray(new String[0]);
+				}
+			}
 
 		VehicleFuelHandler.addVehicle(EntityMotorbike.class, FluidRegistry.getFluid("diesel"), FluidRegistry.getFluid("biodiesel"));
 		VehicleFuelHandler.addVehicle(EntityTrackedMotorbike.class, FluidRegistry.getFluid("diesel"), FluidRegistry.getFluid("biodiesel"));
@@ -496,11 +506,33 @@ public class CommonProxy implements IGuiHandler
 
 	public static void openGuiForItem(@Nonnull EntityPlayer player, @Nonnull EnumHand hand)
 	{
-		ItemStack stack = player.getItemStackFromSlot(hand==EnumHand.MAIN_HAND?EntityEquipmentSlot.MAINHAND: EntityEquipmentSlot.OFFHAND);
-		if(stack.isEmpty()||!(stack.getItem() instanceof IGuiItem))
+		openGuiForItem(player, hand==EnumHand.MAIN_HAND?EntityEquipmentSlot.MAINHAND: EntityEquipmentSlot.OFFHAND);
+	}
+
+	public static void openGuiForItem(@Nonnull EntityPlayer player, @Nonnull EntityEquipmentSlot slot)
+	{
+		openGuiForItem(player, player, slot);
+	}
+
+	public static void openGuiForItem(@Nonnull EntityPlayer player, @Nonnull EntityPlayer wearer, @Nonnull EntityEquipmentSlot slot)
+	{
+		ItemStack stack = wearer.getItemStackFromSlot(slot);
+		if(stack.isEmpty()||!(stack.getItem() instanceof IGuiItem gui))
 			return;
-		IGuiItem gui = (IGuiItem)stack.getItem();
-		player.openGui(ImmersiveIntelligence.INSTANCE, gui.getGuiID(stack), player.world, (int)player.posX, (int)player.posY, (int)player.posZ);
+		player.openGui(ImmersiveIntelligence.INSTANCE, gui.getGuiID(stack), wearer.world, wearer.getEntityId(), Integer.MAX_VALUE, slot.ordinal());
+	}
+
+	protected static Tuple<ItemStack, EntityEquipmentSlot> getItemGuiHand(int guiID, EntityPlayer player, @Nullable EntityPlayer otherPlayer, int inventorySlot)
+	{
+		//Not an item GUI
+		if(guiID < 0||guiID >= IIGUI.values().length||!IIGUI.values()[guiID].item)
+			return new Tuple<>(ItemStack.EMPTY, EntityEquipmentSlot.MAINHAND);
+
+		//Get the item from the slot
+		EntityEquipmentSlot slot = EntityEquipmentSlot.values
+				()[inventorySlot%EntityEquipmentSlot.values().length];
+		EntityPlayer source = otherPlayer==null?player: otherPlayer;
+		return new Tuple<>(source.getItemStackFromSlot(slot), slot);
 	}
 
 	//--- GUI Handling ---//
@@ -579,10 +611,10 @@ public class CommonProxy implements IGuiHandler
 		fl.setTemperature(temperature);
 		fl.setGaseous(gas);
 
-		//Register fluid
-		FluidRegistry.addBucketForFluid(fl);
+		//Register fluid in the master registry before any bucket registration.
 		if(!FluidRegistry.registerFluid(fl))
 			fl = FluidRegistry.getFluid(fl.getName());
+		FluidRegistry.addBucketForFluid(fl);
 
 		//Add fluid to creative menu
 		IICreativeTab.fluidBucketMap.add(fl);
@@ -603,10 +635,12 @@ public class CommonProxy implements IGuiHandler
 		NBTSerialisation.preInit();
 
 		CapabilityRotaryEnergy.register();
+		RadioNetwork.registerCapability();
 		ProtectionCapabilities.register();
 		CapabilityChunkOwnership.register();
 		IEApi.prefixToIngotMap.put("spring", new Integer[]{2, 1});
 
+		IIPotions.init();
 		IIContent.init();
 
 		IIDataTypeUtils.registerDataTypes();
@@ -684,6 +718,7 @@ public class CommonProxy implements IGuiHandler
 		DustUtils.registerDust(new IngredientStack("dustSmallWood", 25), "sawdust", IIColor.fromPackedRGB(0x8c8269));
 		DustUtils.registerDust(new IngredientStack("sand", 100), "sand", IIColor.fromPackedRGB(0xaca37b));
 		DustUtils.registerDust(new IngredientStack("gravel", 100), "gravel", IIColor.fromPackedRGB(0x383937));
+		DustUtils.registerDust(new IngredientStack("dustSlag", 100), "slag", IIColor.fromPackedRGB(0x5f403c));
 
 		ShrapnelHandler.addShrapnel("white_phosphorus", IIColor.fromPackedRGB(0x6b778a), 5, 0.3f, 0f)
 				.setFlammable(true);
@@ -731,14 +766,12 @@ public class CommonProxy implements IGuiHandler
 		ForgeChunkManager.setForcedChunkLoadingCallback(ImmersiveIntelligence.INSTANCE, (tickets, world) -> {
 			List<ForgeChunkManager.Ticket> propertyTickets = new ArrayList<>();
 			for(ForgeChunkManager.Ticket ticket : tickets)
-			{
 				if(ticket.getEntity() instanceof EntityAmmoChunkLoadingProjectile)
 					((EntityAmmoChunkLoadingProjectile)ticket.getEntity()).restoreChunkLoadingTicket(ticket);
 				else if(ticket.getEntity() instanceof EntitySkyCrate)
 					((EntitySkyCrate)ticket.getEntity()).restoreChunkLoadingTicket(ticket);
 				else
 					propertyTickets.add(ticket);
-			}
 			if(Factions.enableFactions)
 				DiplomacyHandler.getInstance(world.isRemote).onTicketsLoaded(propertyTickets, world);
 			else
@@ -785,8 +818,11 @@ public class CommonProxy implements IGuiHandler
 		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.ZINC.getMeta()), "zinc", IIConfig.Ores.oreZinc, EnumOreType.OVERWORLD);
 		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.TUNGSTEN.getMeta()), "tungsten", IIConfig.Ores.oreTungsten, EnumOreType.OVERWORLD);
 		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.SALT.getMeta()), "salt", IIConfig.Ores.oreSalt, EnumOreType.OVERWORLD);
+		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.TIN.getMeta()), "tin", IIConfig.Ores.oreTin, EnumOreType.OVERWORLD);
+		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.CHROMIUM.getMeta()), "chromium", IIConfig.Ores.oreChromium, EnumOreType.OVERWORLD);
 		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.FLUORITE.getMeta()), "fluorite", IIConfig.Ores.oreFluorite, EnumOreType.NETHER);
 		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.PHOSPHORUS.getMeta()), "phosphorus", IIConfig.Ores.orePhosphorus, EnumOreType.NETHER);
+		addConfiguredWorldgen(IIContent.blockOre.getStateFromMeta(Ores.SULFUR.getMeta()), "sulfur", IIConfig.Ores.oreSulfur, EnumOreType.NETHER);
 
 		IILogger.info("Adding rubber tree generation");
 		IIWorldGen.worldGenRubberTree = new IIWorldGenRubberTree();
@@ -886,14 +922,15 @@ public class CommonProxy implements IGuiHandler
 		HansUtils.init();
 
 		for(Minecarts value : Minecarts.values())
-			MinecartBlockHelper.blocks.put(stack -> OreDictionary.itemMatches(stack, value.stack.get(), false), world -> value.minecart.apply(world, Vec3d.ZERO));
+			if(!value.stack.get().isEmpty())
+				MinecartBlockHelper.blocks.put(stack -> OreDictionary.itemMatches(stack, value.stack.get(), false), world -> value.minecart.apply(world, Vec3d.ZERO));
 
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityWindmill,
-				aFloat -> aFloat*MechanicalDevices.dynamoWindmillTorque
+				rotation -> MechanicalDevices.dynamoWindmillTorque
 		);
 
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityWatermill,
-				aFloat -> aFloat*MechanicalDevices.dynamoWatermillTorque
+				rotation -> MechanicalDevices.dynamoWatermillTorque
 		);
 
 		CorrosionHandler.addItemToBlacklist(new ItemStack(Items.DIAMOND_HELMET));
@@ -911,10 +948,10 @@ public class CommonProxy implements IGuiHandler
 			return null;
 		}
 
-		EnumHand hand;
 		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
-		ItemStack stack = player.getHeldItem(hand = (player.getHeldItem(EnumHand.MAIN_HAND).getItem() instanceof IGuiItem?EnumHand.MAIN_HAND: EnumHand.OFF_HAND));
 		Entity entity = y==Integer.MIN_VALUE?world.getEntityByID(x): null;
+		EntityPlayer otherPlayer = y==Integer.MAX_VALUE?(EntityPlayer)world.getEntityByID(x): null;
+		Tuple<ItemStack, EntityEquipmentSlot> guiHand = getItemGuiHand(ID, player, otherPlayer, z);
 
 		if(ID==IIGUI.UPGRADE_TILE.ordinal()&&te instanceof IUpgradableDevice)
 		{
@@ -927,7 +964,6 @@ public class CommonProxy implements IGuiHandler
 		{
 			IUpgradableDevice upgradeMaster = ((IUpgradableDevice)entity).master();
 			if(upgradeMaster!=null)
-				//noinspection rawtypes,unchecked
 				return new ContainerEntityUpgrade<>(player, (Entity & IUpgradableDevice & IIEInventory)upgradeMaster);
 		}
 
@@ -938,7 +974,7 @@ public class CommonProxy implements IGuiHandler
 			if(gui.player)
 				return gui.containerFromPlayer==null?null: gui.containerFromPlayer.apply(player);
 			if(gui.item)
-				return gui.containerFromStack==null?null: gui.containerFromStack.apply(player, stack, hand);
+				return gui.containerFromStack==null?null: gui.containerFromStack.apply(otherPlayer!=null?otherPlayer: player, guiHand.getFirst(), guiHand.getSecond());
 			if(gui.entityClass!=null&&gui.containerFromEntity!=null)
 			{
 				if(gui.entityClass.isInstance(entity))

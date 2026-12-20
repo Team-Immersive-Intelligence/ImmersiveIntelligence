@@ -79,15 +79,19 @@ public class BlockIIMetalMultiblock0 extends BlockIIMultiblock<MetalMultiblocks0
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
 		@Deprecated
 		AMMUNITION_FACTORY,
-		@IIBlockProperties(hidden = TernaryValue.TRUE)
-		@Deprecated
-		PACKER_OLD,
+		@EnumMultiblockProvider(tile = TileEntitySmallChemicalReactor.class, multiblock = MultiblockSmallChemicalReactor.class)
+		@IIBlockProperties(needsCustomState = true)
+		SMALL_CHEMICAL_REACTOR,
 
 		@EnumMultiblockProvider(tile = TileEntityPacker.class, multiblock = MultiblockPacker.class)
 		@IIBlockProperties(needsCustomState = true)
 		PACKER,
 
 		@IIBlockProperties(hidden = TernaryValue.TRUE)
-		MISSILE_SILO //not implemented
+		MISSILE_SILO, //not implemented
+
+		@EnumMultiblockProvider(tile = TileEntityAtmosphericCondenser.class, multiblock = MultiblockAtmosphericCondenser.class)
+		@IIBlockProperties(needsCustomState = true)
+		ATMOSPHERIC_CONDENSER
 	}
 }

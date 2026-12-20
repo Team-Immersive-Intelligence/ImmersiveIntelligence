@@ -115,7 +115,10 @@ public class TileEntityRadioStation extends TileEntityMultiblockIIGeneric<TileEn
 		if(!isDummy())
 			return frequency;
 		else
-			return master().getFrequency();
+		{
+			TileEntityRadioStation master = master();
+			return master==null?0: master.getFrequency();
+		}
 	}
 
 	@Override
@@ -127,7 +130,11 @@ public class TileEntityRadioStation extends TileEntityMultiblockIIGeneric<TileEn
 			updateTileForEvent(SyncEvents.TILE_CUSTOM1);
 		}
 		else
-			master().setFrequency(value);
+		{
+			TileEntityRadioStation master = master();
+			if(master!=null)
+				master.setFrequency(value);
+		}
 	}
 
 	@Override
@@ -138,7 +145,7 @@ public class TileEntityRadioStation extends TileEntityMultiblockIIGeneric<TileEn
 	}
 
 	@Override
-	public DimensionBlockPos getDevicePosition()
+	public DimensionBlockPos getRadioDevicePosition()
 	{
 		return new DimensionBlockPos(getPOIPos("radio_center"), world);
 	}

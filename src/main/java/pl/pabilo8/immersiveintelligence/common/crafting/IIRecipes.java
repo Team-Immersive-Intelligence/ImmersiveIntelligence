@@ -27,6 +27,7 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
+import net.minecraft.world.DimensionType;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -51,6 +52,7 @@ import pl.pabilo8.immersiveintelligence.api.crafting.PrintingRecipe.PrintFunctio
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.AtmosphericCondenser;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.PrintingPress;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides;
@@ -62,7 +64,9 @@ import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDe
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice.IIBlockTypes_MetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.mines.BlockIIMine.IIBlockTypes_Mine;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecoration.ConcreteDecorations;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIOre.Ores;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIISmallCrate.IIBlockTypes_SmallCrate;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIPrintedPage.PageType;
@@ -76,7 +80,9 @@ import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIMetalPressMol
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIPrecisionTool.PrecisionTools;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIVulcanizerMold.VulcanizerMolds;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialBoule.MaterialsBoule;
+import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialCatalyst.MaterialsCatalyst;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialDust.MaterialsDust;
+import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialGem.MaterialsGem;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialIngot.MaterialsIngot;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialNugget.MaterialsNugget;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialPlate.MaterialsPlate;
@@ -89,9 +95,9 @@ import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.item.ItemIIUpgradeableArmor;
 
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -104,7 +110,7 @@ import java.util.stream.Collectors;
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @author Avalon (avalon@iiteam.net)
- * @updated 05.10.2026
+ * @updated 24.09.2026
  * @since 22.03.2020
  * @since 28.11.2024
  */
@@ -167,7 +173,6 @@ public class IIRecipes
 		addUpgradeRecipes();
 
 		addRDXProductionRecipes();
-		addHMXProductionRecipes();
 
 		addConcreteRecipes();
 		addChemicalBathCleaningRecipes();
@@ -178,6 +183,188 @@ public class IIRecipes
 		addPackerHandling();
 
 		addElectrolyzerRecipes();
+		addAtmosphericCondenserRecipes();
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 1000), null,
+			new IngredientStack("dustSulfur"), null, new FluidStack(IIContent.gasSulfurDioxide, 1000),
+				ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurDioxide, 500),
+			new FluidStack(IIContent.gasOxygen, 500), null, null,
+			new FluidStack(IIContent.gasSulfurTrioxide, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurTrioxide, 500),
+			new FluidStack(FluidRegistry.WATER, 500), null, null,
+			new FluidStack(IIContent.fluidSulfuricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 500),
+			new FluidStack(IEContent.fluidEthanol, 500), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
+			new FluidStack(IIContent.fluidAcetaldol, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 320), null,
+			new IngredientStack("dustFormaldehyde"), null, null,
+				IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 320),
+			new FluidStack(IIContent.gasOxygen, 320), null,
+			new IngredientStack("nuggetSilver"), null,
+				IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasNitrogen, 100),
+			new FluidStack(IIContent.gasHydrogen, 300), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+			new FluidStack(IIContent.fluidAmmonia, 400), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 200),
+			new FluidStack(IIContent.gasCO, 100), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+			new FluidStack(IIContent.fluidMethanol, 400), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidMethanol, 1000),
+			new FluidStack(IIContent.gasCO, 1000),
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidFormicAcid, 2000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAceticAcid, 1000),
+			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), null, null,
+			new FluidStack(IIContent.gasChlorine, 2000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
+			new FluidStack(IIContent.fluidSulfuricAcid, 100),
+			new IngredientStack("dustHexamine"), null, null,
+				IIContent.itemMaterial.getStack(Materials.DUST_RDX), 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 1000), null,
+			new IngredientStack("dustFluorite"), null,
+			new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200), null,
+			new IngredientStack("dustPotassiumHydroxide"), null, null,
+			OreDictionary.getOres("dustSaltpeter").get(0).copy(), 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500), null,
+			new IngredientStack("materialRDX"), null, null,
+			IIContent.itemMaterial.getStack(Materials.DUST_HMX), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 100),
+			new FluidStack(IIContent.fluidAmmonia, 100), null, null, null,
+			IIContent.itemMaterial.getStack(Materials.AMMONIUM_NITRATE), 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAcetaldol, 100),
+			new FluidStack(IIContent.fluidSulfuricAcid, 100), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.NICKEL)),
+			new FluidStack(IIContent.gasButadiene, 200), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 1000),
+			new FluidStack(IEContent.fluidEthanol, 1000),
+			new IngredientStack(new ItemStack(Items.POISONOUS_POTATO)), null,
+			new FluidStack(IIContent.fluidAtropine, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidPlantoil, 1000), null,
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidGlycerin, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
+			new IngredientStack("dustSodium"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SODIUM_HYDROXIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 1000), null,
+			new IngredientStack("dustPotassium"), null,
+			null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_HYDROXIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000),
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack("dustSodiumHydroxide"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SODIUM_CARBONATE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000), null,
+			new IngredientStack("dustPotassiumHydroxide"), null,
+			null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_CARBONATE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO, 500),
+			new FluidStack(IIContent.fluidMethanol, 500), null, null,
+			new FluidStack(IIContent.fluidAceticAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 100), null,
+			new IngredientStack("plateSilicon"), null,
+			null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
+			new FluidStack(FluidRegistry.WATER, 500), null, null,
+			null, OreDictionary.getOres("dustSulfur").get(0).copy(), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 500),
+			new FluidStack(IIContent.gasHydrogen, 500), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)),
+			new FluidStack(IIContent.fluidHydrogenPeroxide, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogenSulfide, 200), null,
+			new IngredientStack("dustZinc"), null, null,
+				IIContent.itemMaterial.getStack(Materials.ZINC_SULFIDE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000), null,
+			new IngredientStack("dustSodiumHydroxide"), null,
+			new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 500),
+			new FluidStack(IIContent.fluidGlycerin, 500), null, null,
+			new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 1000), null,
+			new IngredientStack("dustSulfur"), null,
+			new FluidStack(IIContent.gasHydrogenSulfide, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrogenPeroxide, 100),
+			new FluidStack(IIContent.fluidAmmonia, 100), null, null,
+			new FluidStack(IIContent.fluidHydrazine, 150), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasButadiene, 1000), null,
+			new IngredientStack("dustSulfur"),
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)), null,
+				IIContent.itemMaterial.getStack(Materials.SYNTHETIC_RUBBER_CRUMBS, 10), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidEthanol, 1000),
+			new FluidStack(IIContent.gasChlorine, 1000), null, null,
+			new FluidStack(IIContent.gasTearGas, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 1000),
+			new FluidStack(IEContent.fluidEthanol, 1000),
+			new IngredientStack("dustSalt"), null,
+			new FluidStack(IIContent.gasMustardGas, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000),
+			new FluidStack(IIContent.gasCO, 1000), null, null,
+			new FluidStack(IIContent.gasPhosgene, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IEContent.fluidEthanol, 1000),
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
+			new FluidStack(IIContent.gasSarin, 1000), ItemStack.EMPTY, 1600, 100);
+
+		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasChlorine, 1000),
+			new FluidStack(IIContent.fluidAmmonia, 1000),
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
+			new FluidStack(IIContent.gastabun, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 1000),
+			new FluidStack(IIContent.gasNitrogen, 1000), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
+			new FluidStack(IIContent.fluidNitricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
@@ -186,19 +373,12 @@ public class IIRecipes
 		addAmmunitionCasingRecipes();
 		addRubberRecipes();
 		addDuraluminiumRecipes();
+		addSolderRecipes();
+		addStainlessRecipies();
 
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidEtchingAcid, 1000),
 				new FluidStack(IIContent.gasChlorine, 500), new Object[]{"dustIron"}, 4800);
-
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
-				new FluidStack(FluidRegistry.WATER, 1000), new Object[]{"dustSulfur"}, 4800);
-
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHydrofluoricAcid, 500),
-				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustFluorite"}, 5600);
-
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidNitricAcid, 250),
-				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustSaltpeter"}, 5600);
-
+		
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidBrine, 750),
 				new FluidStack(FluidRegistry.WATER, 750), new Object[]{"dustSalt"}, 3200);
 
@@ -359,6 +539,23 @@ public class IIRecipes
 		});
 	}
 
+	private static void addAtmosphericCondenserRecipes()
+	{
+		int energy = AtmosphericCondenser.energyPerTick;
+		int ticks = AtmosphericCondenser.ticksPerCycle;
+		new AtmosphericCondenserRecipe(DimensionType.OVERWORLD.getName(),
+				new FluidStack(IIContent.gasArgon, AtmosphericCondenser.argonPerCycle),
+				new FluidStack(IIContent.gasNitrogen, AtmosphericCondenser.nitrogenPerCycle),
+				new FluidStack(IIContent.gasOxygen, AtmosphericCondenser.oxygenPerCycle),
+				energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("overworld.png"));
+		new AtmosphericCondenserRecipe(DimensionType.NETHER.getName(),
+				new FluidStack(IIContent.gasSulfurDioxide, 300), new FluidStack(IIContent.gasCO2, 650),
+				new FluidStack(IIContent.gasOxygen, 50), energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("nether.png"));
+		new AtmosphericCondenserRecipe(DimensionType.THE_END.getName(),
+				new FluidStack(IIContent.gasHydrogen, 65), new FluidStack(IIContent.gasNitrogen, 30),
+				new FluidStack(IIContent.gasArgon, 5), energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("end.png"));
+	}
+
 	private static void addElectrolyzerRecipes()
 	{
 		//Immersive Engineering can into space???
@@ -374,8 +571,6 @@ public class IIRecipes
 		//Why Realism when you have Immersiveness ^^
 		new ElectrolyzerRecipe(new FluidStack(IIContent.gasCO2, 750), new FluidStack(IIContent.gasCO, 500),
 				new FluidStack(IIContent.gasOxygen, 250), 160, 160);
-		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidFormicAcid, 16), new FluidStack(IIContent.fluidMethanol, 8),
-				new FluidStack(IIContent.gasCO, 8), 512);
 		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidRocketPropellant, 8),
 				new FluidStack(IIContent.gasOxygen, 4), new FluidStack(IIContent.gasHydrogen, 4), 1024);
 
@@ -430,7 +625,8 @@ public class IIRecipes
 
 			BlueprintCraftingRecipe.addRecipe("basic_circuits", BASIC_CIRCUIT,
 					"circuitBasicEtched",
-					new IngredientStack("chipBasic", 2)
+					new IngredientStack("chipBasic", 2),
+					"springSolder"
 			);
 
 			BlueprintCraftingRecipe.addRecipe("advanced_circuits",
@@ -441,13 +637,15 @@ public class IIRecipes
 			BlueprintCraftingRecipe.addRecipe("advanced_circuits",
 					IIContent.itemMaterial.getStack(Materials.ADVANCED_CIRCUIT_BOARD),
 					"circuitAdvancedEtched",
-					new IngredientStack("chipAdvanced", 2)
+					new IngredientStack("chipAdvanced", 2),
+					"springSolder"
 			);
 
 			BlueprintCraftingRecipe.addRecipe("advanced_circuits",
 					IIContent.itemMaterial.getStack(Materials.CRYPTOGRAPHIC_CIRCUIT_BOARD),
 					"circuitAdvanced",
-					new ItemStack(IEContent.itemMaterial, 2, 9));
+					new ItemStack(IEContent.itemMaterial, 2, 9),
+					"springSolder");
 
 			BlueprintCraftingRecipe.addRecipe("processors",
 					IIContent.itemMaterial.getStack(Materials.PROCESSOR_CIRCUIT_BOARD_RAW),
@@ -457,7 +655,8 @@ public class IIRecipes
 			BlueprintCraftingRecipe.addRecipe("processors",
 					IIContent.itemMaterial.getStack(Materials.PROCESSOR_CIRCUIT_BOARD),
 					"circuitProcessorEtched",
-					new IngredientStack("chipProcessor", 2)
+					new IngredientStack("chipProcessor", 2),
+					"springSolder"
 			);
 
 		}
@@ -489,7 +688,7 @@ public class IIRecipes
 				IIContent.itemMaterial.getStack(Materials.BASIC_ELECTRONIC_ELEMENT),
 				ItemStack.EMPTY,
 
-				new IngredientStack[]{new IngredientStack("electronTube"), new IngredientStack("plateNickel"), new IngredientStack("dustRedstone", 4)},
+				new IngredientStack[]{new IngredientStack("electronTube"), new IngredientStack("plateNickel"), new IngredientStack("dustRedstone", 4), new IngredientStack("springSolder")},
 
 				new String[]{"inserter", "solderer", "drill"},
 				new String[]{"inserter pick second", "inserter drop main", "drill work main", "inserter pick first", "inserter drop main", "solderer work main", "inserter pick third", "inserter drop main", "solderer work main"},
@@ -515,7 +714,7 @@ public class IIRecipes
 				IIContent.itemMaterial.getStack(Materials.ADVANCED_ELECTRONIC_ELEMENT),
 				ItemStack.EMPTY,
 
-				new IngredientStack[]{new IngredientStack("electronTubeAdvanced"), new IngredientStack("chipBasic")},
+				new IngredientStack[]{new IngredientStack("electronTubeAdvanced"), new IngredientStack("chipBasic"), new IngredientStack("springSolder")},
 
 				new String[]{"inserter", "solderer", "drill"},
 				new String[]{"inserter pick second", "inserter drop main", "drill work main", "solderer work main", "inserter pick first", "inserter drop main", "solderer work main"},
@@ -528,7 +727,7 @@ public class IIRecipes
 				IIContent.itemMaterial.getStack(Materials.TRANSISTOR, 4),
 				ItemStack.EMPTY,
 
-				new IngredientStack[]{new IngredientStack("plateSilicon", 2), new IngredientStack("plateAdvancedElectronicAlloy"), new IngredientStack("plateAluminum"), new IngredientStack("dyeBlack")},
+				new IngredientStack[]{new IngredientStack("plateSilicon", 2), new IngredientStack("plateAdvancedElectronicAlloy"), new IngredientStack("plateAluminum"), new IngredientStack("dyeBlack"), new IngredientStack("springSolder")},
 
 				new String[]{"inserter", "solderer", "drill"},
 				new String[]{"inserter pick first", "inserter drop main", "drill work main", "solderer work first", "drill work main", "inserter pick second", "inserter drop main", "solderer work main", "inserter pick third", "inserter drop main", "solderer work main"},
@@ -541,7 +740,7 @@ public class IIRecipes
 				IIContent.itemMaterial.getStack(Materials.PROCESSOR_ELECTRONIC_ELEMENT),
 				IIContent.itemMaterialNugget.getStack(MaterialsNugget.SILICON),
 
-				new IngredientStack[]{new IngredientStack("transistor", 32), new IngredientStack("electronTubeAdvanced", 2)},
+				new IngredientStack[]{new IngredientStack("transistor", 32), new IngredientStack("electronTubeAdvanced", 2), new IngredientStack("springSolder")},
 
 				new String[]{"inserter", "solderer", "buzzsaw"},
 				new String[]{"inserter pick first", "inserter drop main", "solderer work first", "buzzsaw work main", "solderer work main", "inserter pick second", "inster drop main", "buzzsaw work main", "solderer work main"},
@@ -579,6 +778,18 @@ public class IIRecipes
 				1f
 		);
 
+
+		CrusherRecipe.addRecipe(
+				IIContent.itemMaterialGem.getStack(MaterialsGem.PHOSPHORUS, 2),
+				new IngredientStack("oreOverworldphosphorus"),
+				3200
+		);
+
+		CrusherRecipe.addRecipe(
+				IIContent.itemMaterialGem.getStack(MaterialsGem.FLUORITE, 2),
+				new IngredientStack("oreOverworldfluorite"),
+				3200
+		);
 
 		CrusherRecipe.removeRecipesForInput(new ItemStack(Items.QUARTZ));
 		CrusherRecipe.addRecipe(
@@ -827,6 +1038,10 @@ public class IIRecipes
 				}
 		);
 
+		//Crushed slag
+		CrusherRecipe.addRecipe(IIContent.itemMaterialDust.getStack(MaterialsDust.SLAG, 2),
+				new IngredientStack("itemSlag"), 4096);
+
 		//Sticks from planks
 		IngredientStack allPlanks = new IngredientStack("plankWood"); // Handles OreDict entries for any planks
 		new SawmillRecipe(new ItemStack(Items.STICK, 3),
@@ -882,8 +1097,12 @@ public class IIRecipes
 	public static void addMinecartRecipes(IForgeRegistry<IRecipe> registry)
 	{
 		for(Minecarts value : Minecarts.values())
-			registry.register(new RecipeMinecart(IIContent.itemMinecart.getStack(value), value.stack.get())
-					.setRegistryName(ImmersiveIntelligence.MODID, "minecart_"+value.getName()));
+		{
+			ItemStack block = value.stack.get();
+			if(!block.isEmpty())
+				registry.register(new RecipeMinecart(IIContent.itemMinecart.getStack(value), block)
+						.setRegistryName(ImmersiveIntelligence.MODID, "minecart_"+value.getName()));
+		}
 	}
 
 	public static void addSmallCrateRecipes(IForgeRegistry<IRecipe> registry)
@@ -915,51 +1134,19 @@ public class IIRecipes
 
 	public static void addRDXProductionRecipes()
 	{
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidMethanol, 500),
-				new FluidStack(IIContent.gasHydrogen, 1000),
-				new IngredientStack[]{new IngredientStack("dustNickel")}, 3200);
-		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidMethanol, 2000),
-				new FluidStack(IIContent.gasHydrogen, 3000),
-				new IngredientStack[]{new IngredientStack("dustPlatinum")}, 4800);
-
 		FermenterRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 120), ItemStack.EMPTY,
 				new IngredientStack("listAllMeatRaw"), 1600);
 		FermenterRecipe.addRecipe(new FluidStack(IIContent.fluidAmmonia, 160), ItemStack.EMPTY,
 				new ItemStack(Items.ROTTEN_FLESH), 1000);
-
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_FORMALDEHYDE, 2),
-				new IngredientStack("nuggetSilver"),
-				new FluidStack(IIContent.fluidMethanol, 1000)
-		);
-
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_HEXAMINE),
-				new IngredientStack("dustFormaldehyde"),
-				new FluidStack(IIContent.fluidAmmonia, 320)
-		);
 	}
 
-	public static void addHMXProductionRecipes()
-	{
-		BottlingMachineRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.DUST_HMX),
-				new IngredientStack("materialHexogen"),
-				new FluidStack(IIContent.fluidNitricAcid, 500));
-	}
 
 	public static void addConcreteRecipes()
 	{
-		//Concrete Bricks / Volksbeton
-		new ChemicalBathRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.CONCRETE_BRICKS),
-				new IngredientStack(new ItemStack(Blocks.BRICK_BLOCK)),
-				new FluidStack(FluidRegistry.getFluid("concrete"), 500), 1600, 120, false);
-		//Panzerconcrete / Panzerbeton
-		ArcFurnaceRecipe.addRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.STURDY_CONCRETE_BRICKS),
-				IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.CONCRETE_BRICKS), ItemStack.EMPTY, 200, 2400,
-				new IngredientStack("stickSteel", 2));
-		//Uberconcrete / Uberbeton
-		ArcFurnaceRecipe.addRecipe(IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.UBERCONCRETE, 2),
-				IIContent.blockConcreteDecoration.getStack(ConcreteDecorations.STURDY_CONCRETE_BRICKS),
-				ItemStack.EMPTY, 200, 3600,
-				new ItemStack(IEContent.blockStoneDecoration, 1, BlockTypes_StoneDecoration.CONCRETE_LEADED.getMeta()));
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidPanzerConcrete, 1000),
+				new FluidStack(FluidRegistry.getFluid("concrete"), 1000), new Object[]{"dustSteel"}, 2400);
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidUberConcrete, 1000),
+				new FluidStack(IIContent.fluidPanzerConcrete, 1000), new Object[]{"dustLead"}, 3600);
 
 	}
 
@@ -1052,6 +1239,17 @@ public class IIRecipes
 				256*160, 160, true, false, false
 		);
 
+		addBathingCleaningRecipe(
+				IIContent.blockSheetmetal.getStack(Metals.TIN),
+				new IngredientStack("paintedSheetmetalTin"),
+				1000, 256*160, 160, true, false, false
+		);
+		addBathingCleaningRecipe(
+				IIContent.blockMetalSlabs.getStack(Metals.TIN),
+				new IngredientStack("slabPaintedSheetmetalTin"),
+				500, 128*160, 160, true, false, false
+		);
+
 		//gray concrete cleaning recipe
 
 		addBathingCleaningRecipe(//gray concrete
@@ -1110,6 +1308,15 @@ public class IIRecipes
 			//get closest approximated dye
 			return new ItemStack(Items.BED, 1, rgb.getDyeColor().getMetadata());
 		}, new IngredientStack(new ItemStack(Items.BED)), 256*240, 240, 200);
+
+		//Painted tin sheetmetal, based off the wool stuff in the chemical painter
+		new ChemicalPainterRecipe((rgb, stack) ->
+				IIContent.blockPaintedTinSheetmetal.getStack(PaintedColors.values()[rgb.getDyeColor().getMetadata()]),
+				new IngredientStack(IIContent.blockSheetmetal.getStack(Metals.TIN)), 256*240, 240, 125);
+
+		new ChemicalPainterRecipe((rgb, stack) ->
+				IIContent.blockPaintedTinSheetmetalSlabs.getStack(PaintedColors.values()[rgb.getDyeColor().getMetadata()]),
+				new IngredientStack(IIContent.blockMetalSlabs.getStack(Metals.TIN)), 128*240, 240, 63);
 
 		//II / IE items
 		new ChemicalPainterRecipe((rgb, stack) -> {
@@ -1354,6 +1561,16 @@ public class IIRecipes
 				0.5F);
 
 		FurnaceRecipes.instance().addSmeltingRecipe(
+				IIContent.blockOre.getStack(Ores.TIN),
+				IIContent.itemMaterialIngot.getStack(MaterialsIngot.TIN),
+				0.5F);
+
+		FurnaceRecipes.instance().addSmeltingRecipe(
+				IIContent.itemMaterialDust.getStack(MaterialsDust.TIN),
+				IIContent.itemMaterialIngot.getStack(MaterialsIngot.TIN),
+				0.5F);
+
+		FurnaceRecipes.instance().addSmeltingRecipe(
 				IIContent.itemMaterialDust.getStack(MaterialsDust.BRASS),
 				IIContent.itemMaterialIngot.getStack(MaterialsIngot.BRASS),
 				0.5F);
@@ -1380,12 +1597,6 @@ public class IIRecipes
 					IIContent.itemMaterialIngot.getStack(MaterialsIngot.TUNGSTEN),
 					0.5F);
 		}
-
-		if(IIConfig.smeltableAEA)
-			FurnaceRecipes.instance().addSmeltingRecipe(
-					IIContent.itemMaterialDust.getStack(MaterialsDust.ADVANCED_ELECTRONIC_ALLOY),
-					IIContent.itemMaterialIngot.getStack(MaterialsIngot.ADVANCED_ELECTRONIC_ALLOY),
-					0.5F);
 	}
 
 	public static void addArcFurnaceRecyclingRecipes()
@@ -1574,6 +1785,11 @@ public class IIRecipes
 					new IngredientStack("plateSteel", 5),
 					TOOL_CUTTERS
 			);
+
+		MetalPressRecipe.addRecipe(IIContent.itemMaterialSpring.getStack(MaterialsSpring.SOLDER, 2),
+				IIContent.itemMaterial.getIngredientStack(Materials.SOLDER_INGOT, 1),
+				new ItemStack(IEContent.itemMold, 1, 4),
+				2400);
 	}
 
 	public static void addDuraluminiumRecipes()
@@ -1593,6 +1809,48 @@ public class IIRecipes
 				new ItemStack(Items.IRON_NUGGET),
 				600, 640,
 				"dustCopper", "dustZinc", "dustIron", "dustSilicon"
+		);
+	}
+
+	public static void addSolderRecipes()
+	{
+
+		AlloyRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.SOLDER_INGOT),
+				new IngredientStack("ingotLead"),
+				new IngredientStack("ingotTin"),
+				200
+		);
+		AlloyRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.SOLDER_INGOT),
+				new IngredientStack("dustLead"),
+				new IngredientStack("dustTin"),
+				200
+		);
+		AlloyRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.SOLDER_INGOT, 2),
+				new IngredientStack("ingotSilver"),
+				new IngredientStack("ingotTin"),
+				200
+		);
+		AlloyRecipe.addRecipe(IIContent.itemMaterial.getStack(Materials.SOLDER_INGOT, 2),
+				new IngredientStack("dustSilver"),
+				new IngredientStack("dustTin"),
+				200
+		);
+	}
+
+	public static void addStainlessRecipies()
+	{
+		ArcFurnaceRecipe.addRecipe(IIContent.itemMaterialIngot.getStack(MaterialsIngot.STAINLESS_STEEL, 8),
+				new IngredientStack("ingotSteel", 5),
+				new ItemStack(IEContent.itemMetal, 1, 28),
+				600, 640,
+				new IngredientStack("ingotNickel"), new IngredientStack("ingotChromium", 2)
+		);
+
+		ArcFurnaceRecipe.addRecipe(IIContent.itemMaterialIngot.getStack(MaterialsIngot.STAINLESS_STEEL, 8),
+				new IngredientStack("dustSteel", 5),
+				new ItemStack(IEContent.itemMetal, 1, 28),
+				600, 640,
+				new IngredientStack("dustNickel"), new IngredientStack("dustChromium", 2)
 		);
 	}
 
@@ -1861,6 +2119,10 @@ public class IIRecipes
 		OreDictionary.registerOre("gunbarrelSteel", new ItemStack(IEContent.itemMaterial, 1, 14));
 		OreDictionary.registerOre("gunpartRevolver", new ItemStack(IEContent.itemMaterial, 1, 15));
 		OreDictionary.registerOre("gunpartHammer", new ItemStack(IEContent.itemMaterial, 1, 16));
+
+		//Sand for excavator entries
+		OreDictionary.registerOre("sandRed", new ItemStack(Blocks.SAND, 1, 1));
+		OreDictionary.registerOre("sandstoneRed", Blocks.RED_SANDSTONE);
 
 		//Meat for production
 		OreDictionary.registerOre("listAllMeatRaw", Items.PORKCHOP);

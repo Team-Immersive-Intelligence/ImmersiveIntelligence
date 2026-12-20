@@ -47,10 +47,12 @@ public class DecoTextures
 
 	//--- Templates ---//
 	public static final ResLoc TEMPLATE_ROUND = ResLoc.of(RES_TEXTURES_DECO, "template/round");
-	public static final ResLoc TEMPLATE_SQUARE = ResLoc.of(RES_TEXTURES_DECO, "template/square");
 	public static final ResLoc TEMPLATE_ROUND_WOODEN = ResLoc.of(RES_TEXTURES_DECO, "template/round_wooden");
+	public static final ResLoc TEMPLATE_SQUARE = ResLoc.of(RES_TEXTURES_DECO, "template/square");
+	public static final ResLoc TEMPLATE_SQUARE_WOODEN = ResLoc.of(RES_TEXTURES_DECO, "template/square_wooden");
 	public static final ResLoc TEMPLATE_TICKET = ResLoc.of(RES_TEXTURES_DECO, "template/ticket");
 	public static final ResLoc TEMPLATE_PAPER = ResLoc.of(RES_TEXTURES_DECO, "template/paper");
+	public static final ResLoc TEMPLATE_FUZZY = ResLoc.of(RES_TEXTURES_DECO, "template/fuzzy");
 
 	//--- Inventory Slots ---//
 	public static final ResLoc SLOT_VANILLA = ResLoc.of(RES_TEXTURES_DECO, "slot/vanilla");
@@ -159,6 +161,7 @@ public class DecoTextures
 	public static final ResLoc ICON_ACTION_REJECT = ResLoc.of(RES_TEXTURES_DECO_ICON, "action_reject");
 	public static final ResLoc ICON_ACTION_HELP = ResLoc.of(RES_TEXTURES_DECO_ICON, "action_help");
 	public static final ResLoc ICON_ACTION_PIN = ResLoc.of(RES_TEXTURES_DECO_ICON, "action_pin");
+	public static final ResLoc ICON_ACTION_CENTER = ResLoc.of(RES_TEXTURES_DECO_ICON, "action_center");
 
 	//--- Custom Deco Component Textures ---//
 	public static final ResLoc COMPONENT_BUTTON_PAPER = ResLoc.of(RES_TEXTURES_DECO, "component/button_paper");
@@ -189,6 +192,8 @@ public class DecoTextures
 	public static final ResLoc MAP_MARKER_MISSILE_SILO = ResLoc.of(RES_TEXTURES_DECO, "map/marker/missile_silo");
 	public static final ResLoc MAP_MARKER_RADAR = ResLoc.of(RES_TEXTURES_DECO, "map/marker/radar");
 	public static final ResLoc MAP_MARKER_RADIO_STATION = ResLoc.of(RES_TEXTURES_DECO, "map/marker/radio_station");
+	public static final ResLoc MAP_MARKER_WEATHER = ResLoc.of(RES_TEXTURES_DECO, "map/marker/weather");
+	public static final ResLoc MAP_MARKER_RADIO_CONTACT = ResLoc.of(RES_TEXTURES_DECO, "map/marker/radio_contact");
 
 	public static final ResLoc ICON_INVENTORY_FACTION_INVITES = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_faction_invites");
 	public static final ResLoc ICON_INVENTORY_FACTION_INVITES_ACTIVE = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_faction_invites_active");

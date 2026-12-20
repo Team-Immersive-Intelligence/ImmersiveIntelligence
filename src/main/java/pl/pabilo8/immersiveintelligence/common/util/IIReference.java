@@ -134,8 +134,6 @@ public class IIReference
 
 	//--- GUI ---//
 
-	public static final IIColor COLOR_GUI_BRASS = IIColor.fromPackedRGB(0xd99747);
-
 	public static final IIColor COLOR_ENGINEERS_BLUE = IIColor.fromPackedRGB(0x486c94);
 	public static final IIColor COLOR_IMMERSIVE_ORANGE = IIColor.fromPackedRGB(0xf78034);
 	public static final IIColor COLOR_IMMERSIVE_ORANGE_DARK = IIColor.fromPackedRGB(0xa46642);

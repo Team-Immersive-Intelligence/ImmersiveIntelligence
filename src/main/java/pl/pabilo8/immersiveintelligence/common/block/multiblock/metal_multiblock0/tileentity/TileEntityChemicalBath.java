@@ -161,11 +161,16 @@ public class TileEntityChemicalBath extends TileEntityMultiblockProductionSingle
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY&&isPOI("item_in"))
-			//noinspection unchecked,DataFlowIssue
-			return (T)master().inputHandler;
+		{
+			TileEntityChemicalBath master = master();
+			if(master==null)
+				return super.getCapability(capability, facing);
+			return (T)master.inputHandler;
+		}
 		return super.getCapability(capability, facing);
 	}
 

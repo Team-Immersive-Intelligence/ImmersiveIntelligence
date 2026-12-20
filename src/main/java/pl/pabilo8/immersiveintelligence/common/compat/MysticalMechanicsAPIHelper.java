@@ -14,11 +14,9 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.MechanicalDevices;
-import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityTransmissionBox;
-import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
-import pl.pabilo8.immersiveintelligence.common.network.messages.MessageRotaryPowerSync;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,13 +32,16 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 {
 	public static final ResourceLocation CAPABILITY_RES = new ResourceLocation(ImmersiveIntelligence.MODID, "mm_transmision");
 
+	//--- IICompatModule ---//
+
 	@Override
-	public void preInit()
+	public String getName()
 	{
+		return "mysticalmechanics";
 	}
 
 	@Override
-	public void registerRecipes()
+	public void preInit()
 	{
 	}
 
@@ -51,17 +52,28 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 	}
 
 	@Override
-	public String getName()
-	{
-		return "mysticalmechanics";
-	}
-
-	@Override
 	public void postInit()
 	{
 		IIRotaryUtils.TORQUE_BLOCKS.put(tileEntity -> tileEntity instanceof TileEntityAxle,
-				aFloat -> aFloat*MechanicalDevices.dynamoMMAxleTorque);
+				rotation -> MechanicalDevices.dynamoMMAxleTorque);
+		IIRotaryUtils.TORQUE_TILES.put(this::hasMechanicalPort, (box, tile) -> {
+			EnumFacing side = box.getFacing().getOpposite();
+			IMechCapability source = tile.hasCapability(MECH_CAPABILITY, side)?tile.getCapability(MECH_CAPABILITY, side): null;
+			if(source!=null&&source.isOutput(side)&&rofConversionRatio > 0)
+			{
+				double watts = source.getPower(side)*Machines.dynamo_output;
+				float torque = MechanicalDevices.dynamoMMAxleTorque;
+				box.sampleExternalPower(RotaryPower.of(watts/torque, torque));
+			}
+		});
 	}
+
+	@Override
+	public void registerRecipes()
+	{
+	}
+
+	//--- Mechanical Power ---//
 
 	@SubscribeEvent
 	public void onAttachCapabilities(AttachCapabilitiesEvent<TileEntity> event)
@@ -69,6 +81,15 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 		if(event.getObject() instanceof TileEntityTransmissionBox)
 			if(!event.getCapabilities().containsKey(CAPABILITY_RES))
 				event.addCapability(CAPABILITY_RES, new MMTransmissionBoxHandler((TileEntityTransmissionBox)event.getObject()));
+	}
+
+	private boolean hasMechanicalPort(TileEntity tile)
+	{
+		if(tile!=null)
+			for(EnumFacing face : EnumFacing.values())
+				if(tile.hasCapability(MECH_CAPABILITY, face))
+					return true;
+		return false;
 	}
 
 	private static class MMTransmissionBoxHandler implements IMechCapability, ICapabilityProvider
@@ -90,7 +111,7 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 		@Override
 		public boolean isInput(EnumFacing from)
 		{
-			return true;
+			return from==box.getFacing();
 		}
 
 		@Override
@@ -113,21 +134,10 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 		}
 
 		@Override
-		public void setPower(double v, EnumFacing enumFacing)
+		public void setPower(double power, EnumFacing side)
 		{
-			if(enumFacing==box.getFacing().getOpposite()) return;
-			IILogger.info("Setting power to: "+v);
-			this.power = v;
-			calculatePower(enumFacing);
-			//if (oldPower!=v) this.onPowerChange();
-		}
-
-		private void calculatePower(@Nonnull EnumFacing facing)
-		{
-			float[] st = MMToII(this.power);
-			box.energy.grow(Math.round(st[0]), Math.round(st[1]), 0.98f);
-			if(box.getWorld().getTotalWorldTime()%20==0)
-				IIPacketHandler.sendToClient(new MessageRotaryPowerSync(box.getWorld(), box.getPos(), 0, box.energy));
+			if(isInput(side))
+				this.power = power;
 		}
 
 		public void readFromNBT(NBTTagCompound tag)
@@ -146,24 +156,5 @@ public class MysticalMechanicsAPIHelper extends IICompatModule
 		}
 	}
 
-	private static double IIToIE(float energy)
-	{
-		return (energy/rofConversionRatio/Machines.dynamo_output);
-	}
 
-	private static double IEToMM(double rotation)
-	{
-		return rotation*rofConversionRatio;
-	}
-
-	private static double MMToIE(double power)
-	{
-		return power/rofConversionRatio;
-	}
-
-	private static float[] MMToII(double power)
-	{
-		double ii = MMToIE(power);
-		return IIRotaryUtils.IEToII(ii, new TileEntityAxle());
-	}
 }

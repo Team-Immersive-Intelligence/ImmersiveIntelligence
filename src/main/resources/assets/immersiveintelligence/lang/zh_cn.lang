@@ -3601,7 +3601,7 @@ ii.gui.emplacement.target_preset.current=当前任务
 ii.gui.emplacement.target_preset.current.tooltip=使用这个预设作为自动目标任务.关闭它以禁用自动目标.
 
 ii.gui.emplacement.target_tree.node=目标状态
-ii.gui.emplacement.target_tree.weight=重量
+ii.gui.emplacement.target_tree.weight=权重
 ii.gui.emplacement.target_tree.weight.tooltip=当条件及其父分支匹配时,添加这个标记的值.
 ii.gui.emplacement.target_tree.filter=过滤器
 ii.gui.emplacement.target_tree.filter.tooltip=选择评估此目标树节点的条件.
@@ -3833,7 +3833,7 @@ ii.gui.projectile_workshop.tooltip.penetration_depth.tooltip=弹射物能够穿�
 ii.gui.projectile_workshop.tooltip.flat_trajectory_range=直射射程
 ii.gui.projectile_workshop.tooltip.flat_trajectory_range.tooltip=以 0 度角发射的弹射物在下落整整一个方块高度前所飞行的距离.
 ii.gui.projectile_workshop.tooltip.max_artillery_range=最大射程
-ii.gui.projectile_workshop.tooltip.max_artillery_range.tooltip=以 45 度角发射的弹射物在下落前所飞行的水平距离..
+ii.gui.projectile_workshop.tooltip.max_artillery_range.tooltip=以 45 度角发射的弹射物在下落前所飞行的水平距离.
 ii.gui.projectile_workshop.unit.blocks=%s 块
 ii.gui.projectile_workshop.unit.blocks_per_tick=%s 块/时减
 ii.gui.projectile_workshop.value.penetration_hardness=%s @ %s
@@ -3955,16 +3955,28 @@ ii.gui_tooltip.pressure.required=需要的压力: %s IP /t
 ii.gui_tooltip.pressure.output=输出的压力: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=输入: 速度 %s D/t | 扭矩 %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=输入: 速度 %s D/t | 扭矩 %s IT. 输出: 速度 %s D/t | 扭矩 %s IT.
-ii.gui_tooltip.mech_torque.stored=扭矩: %s/%s IT
-ii.gui_tooltip.mech_torque.input=输入的扭矩: %s IT
-ii.gui_tooltip.mech_torque.required=需要的扭矩: %s IT/t
-ii.gui_tooltip.mech_torque.output=输出的扭矩: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=输入：%s D/t | %s IT。输出：%s D/t | %s IT。
 
-ii.gui_tooltip.mech_speed.stored=速度: %s/%s D/t
+ii.gui_tooltip.mech_torque.stored=扭矩: %s IT
+ii.gui_tooltip.mech_torque.input=输入的扭矩: %s IT
+ii.gui_tooltip.mech_torque.required=需要的扭矩: %s IT
+ii.gui_tooltip.mech_torque.output=输出的扭矩: %s IT
+ii.gui_tooltip.mech_torque.effective_range=有效扭矩范围: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=速度: %s D/t
 ii.gui_tooltip.mech_speed.input=输入的速度: %s D/t
 ii.gui_tooltip.mech_speed.required=需要的速度: %s D/t
 ii.gui_tooltip.mech_speed.output=输出的速度: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=有效速度范围: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=输出: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=输入低于最低工作要求
+ii.gui_tooltip.rotary.overloaded=过载。请降低输入速度或扭矩，以免设备受损。
+ii.gui_tooltip.rotary.range=有效工作范围: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=效率: %s%%
+ii.gui_tooltip.rotary.belt.overload=传动带过载。请降低扭矩，以免传动带断裂。
+ii.gui_tooltip.rotary.belt.conflict=传动带已停止。两端均连接到输出端，或传动路径形成了闭环。
+ii.gui_tooltip.rotary.belt.incompatible=此传动带与传动轮的组合不兼容。请更换传动带或传动轮。
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s 输入: %s mB

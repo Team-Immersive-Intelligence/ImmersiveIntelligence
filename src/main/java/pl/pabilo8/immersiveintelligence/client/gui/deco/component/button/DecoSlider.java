@@ -128,7 +128,7 @@ public class DecoSlider extends DecoTextBasedComponent<DecoSlider>
 		TextureAtlasSprite slider = ClientUtils.getSprite(sliderTop);
 		bindAtlas();
 
-		float percentage = value/maxValue;
+		float percentage = maxValue > minValue?MathHelper.clamp((value-minValue)/(maxValue-minValue), 0, 1): 0;
 		IIDrawUtils.startTexturedColored()
 				//Draw the slider background
 				.drawConnectedTexColorRect(x, y, width, height,

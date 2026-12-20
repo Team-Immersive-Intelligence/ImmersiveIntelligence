@@ -15,6 +15,7 @@ import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleDetail;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoVanillaGUIStyle;
 import pl.pabilo8.immersiveintelligence.client.util.amt.renderer.IIItemRendererAMT.HandDisplayMode;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.RadioStation;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
@@ -29,7 +30,7 @@ import java.util.Map;
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
  * @author Avalon (avalon@iiteam.net)
- * @updated 07.10.2026
+ * @updated 18.11.2026
  * @since 12.05.2019
  */
 @Mod.EventBusSubscriber
@@ -41,13 +42,12 @@ public class IIConfigHandler
 	@SubscribeEvent
 	public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent ev)
 	{
-		putConfigValues();
-
 		if(ev.getModID().equals(ImmersiveIntelligence.MODID))
 		{
 			ConfigManager.sync(ImmersiveIntelligence.MODID, Type.INSTANCE);
 			onConfigUpdate();
 		}
+		putConfigValues();
 	}
 
 	public static void onOtherConfigChanged(ConfigChangedEvent.PostConfigChangedEvent event)
@@ -78,6 +78,8 @@ public class IIConfigHandler
 		Config.manual_bool.put("petroleumHere", false);
 		Config.manual_bool.put("baublesHere", false);
 		Config.manual_int.put("radio_station_range", RadioStation.radioRange);
+		Config.manual_int.put("rotary_machine_overload_ticks", Machines.rotaryMachineOverloadTicks);
+		Config.manual_int.put("motor_belt_overload_ticks", Machines.motorBeltOverloadTicks);
 		Config.manual_double.put("sawmill_gearbox_efficiency", (double)Sawmill.gearboxUpgradeEfficiency);
 		Config.validateAndMapValues(IIConfig.class);
 	}
@@ -140,10 +142,6 @@ public class IIConfigHandler
 		@RequiresMcRestart
 		public static boolean smeltableTungsten = false;
 
-		@Comment({"Whether Advanced Electronic Alloy should be smeltable in the vanilla furnace"})
-		@RequiresMcRestart
-		public static boolean smeltableAEA = false;
-
 		@Comment({"A list of all entities for which a fakeplayer should be used when shooter is not a player"})
 		public static String[] bulletFakeplayerWhitelist = new String[]{
 				"minecraft:ender_dragon"
@@ -179,10 +177,20 @@ public class IIConfigHandler
 
 			@Comment({"If enabled, II will replace compatible Immersive Engineering's GUIs with Deco-based ones."})
 			@RequiresMcRestart
-			public static boolean enableDecoOverride = false;
+			public static boolean enableDecoOverride = true;
 
 			@Comment({"If disabled, II will not replace the IE font in the Engineer's Manual."})
 			public static boolean enableFontOverride = true;
+
+			@Comment({"Enable manual page lookup from inventory screens."})
+			public static boolean enableManualLookup = true;
+
+			@Comment({"If disabled, II will not change the location of IE manual pages in the manual."})
+			public static boolean enableManualOverride = true;
+
+			@Comment({"Time to hold the manual lookup key, in ticks."})
+			@RangeInt(min = 1)
+			public static int manualLookupTime = 20;
 
 			@SubConfig
 			@LangKey("item.immersiveengineering.railgun.name")
@@ -196,6 +204,7 @@ public class IIConfigHandler
 
 			public static class Railgun
 			{
+
 				@Comment({"If disabled, II will not make any changes to IE railgun. This also disables using railgun grenades (as they use a custom entity)."})
 				public static boolean enableRailgunOverride = true;
 
@@ -382,6 +391,21 @@ public class IIConfigHandler
 			@RequiresMcRestart
 			@Mapped(mapClass = Config.class, mapName = "manual_intA")
 			public static int[] orePhosphorus = new int[]{12, 1, 55, 1, 80};
+
+			@Comment({"Generation config for Tin Ore.", "Parameters: Vein size, lowest possible Y, highest possible Y, veins per chunk, chance for vein to spawn (out of 100). Set vein size to 0 to disable the generation"})
+			@RequiresMcRestart
+			@Mapped(mapClass = Config.class, mapName = "manual_intA")
+			public static int[] oreTin = new int[]{16, 0, 96, 2, 75};
+
+			@Comment({"Generation config for Chromium Ore.", "Parameters: Vein size, lowest possible Y, highest possible Y, veins per chunk, chance for vein to spawn (out of 100). Set vein size to 0 to disable the generation"})
+			@RequiresMcRestart
+			@Mapped(mapClass = Config.class, mapName = "manual_intA")
+			public static int[] oreChromium = new int[]{10, 35, 95, 2, 100};
+
+			@Comment({"Generation config for Sulfur Ore.", "Parameters: Vein size, lowest possible Y, highest possible Y, veins per chunk, chance for vein to spawn (out of 100). Set vein size to 0 to disable the generation"})
+			@RequiresMcRestart
+			@Mapped(mapClass = Config.class, mapName = "manual_intA")
+			public static int[] oreSulfur = new int[]{6, 1, 55, 1, 65};
 
 			@Comment({"Set this to true to allow retro-generation of Platinum Ore."})
 			@RequiresMcRestart
@@ -587,6 +611,25 @@ public class IIConfigHandler
 			@RequiresMcRestart
 			public static int sawbladeTungstenDurability = 550;
 
+			@Comment({"The durability (max number of uses) of the Copper Catalyst."})
+			@RequiresMcRestart
+			public static int catalystCopperDurability = 250;
+
+			@Comment({"The durability (max number of uses) of the Iron Catalyst."})
+			@RequiresMcRestart
+			public static int catalystIronDurability = 250;
+
+			@Comment({"The durability (max number of uses) of the Nickel Catalyst."})
+			@RequiresMcRestart
+			public static int catalystNickelDurability = 250;
+
+			@Comment({"The durability (max number of uses) of the Platinum Catalyst."})
+			@RequiresMcRestart
+			public static int catalystPlatinumDurability = 250;
+
+			@Comment({"Catalysts have infinite durability."})
+			public static boolean infiniteCatalystDurability = false;
+
 			//Usage Time
 
 			@Comment({"The usage time of the Precision Buzzsaw."})
@@ -613,14 +656,25 @@ public class IIConfigHandler
 			@RequiresMcRestart
 			public static int precisionToolHammerUsageTime = 80;
 
-			@Comment({"The capacity of the Improved Capacitor Backpack (in IF)."})
-			@RequiresMcRestart
-			public static int advancedPowerpackCapacity = 1000000;
-
 			@Comment({"Whether advanced multiblock construction should be free and instantenous in creative mode."})
 			public static boolean instantCreativeConstruction = true;
 			@Comment({"Whether machine upgrading should be free and instantenous in creative mode."})
 			public static boolean instantCreativeUpgrading = true;
+
+			public static class Backpacks
+			{
+				@Comment({"The capacity of the Canister Backpack (in mB)."})
+				public static final int fluidpackCapacity = 16000;
+
+				@Comment({"Fluid transfer rate of the Canister Backpack (in mB/t)."})
+				public static final int fluidpackTransferRate = 1000;
+
+				@Comment({"The capacity of the Improved Capacitor Backpack (in IF)."})
+				public static int advancedPowerpackCapacity = 1000000;
+
+				@Comment({"Transmission range of the Radio Backpack (in blocks)."})
+				public static final float radiopackRange = 32;
+			}
 
 			public static class SkycrateMounts
 			{
@@ -694,6 +748,14 @@ public class IIConfigHandler
 			@Comment("Config for the Electrolyzer, allows for changes to the energy and fluid capacity")
 			public static Electrolyzer electrolyzer;
 			@SubConfig
+			@LangKey("tile.immersiveintelligence.metal_multiblock.small_chemical_reactor.name")
+			@Comment("Config for the Small Chemical Reactor, allows for changes to the energy and fluid capacity")
+			public static SmallChemicalReactor smallChemicalReactor;
+			@SubConfig
+			@LangKey("tile.immersiveintelligence.metal_multiblock.atmospheric_condenser.name")
+			@Comment("Config for the Atmospheric Condenser, allows for changes to energy consumption, production rates, and tank capacity")
+			public static AtmosphericCondenser atmosphericCondenser;
+			@SubConfig
 			@LangKey("tile.immersiveintelligence.metal_multiblock.precision_assembler.name")
 			@Comment("Config for the precision Assembler, allows changes to energy capacity and processing time")
 			public static PrecisionAssembler precisionAssembler;
@@ -742,9 +804,9 @@ public class IIConfigHandler
 			@Comment("Config for the Chemical Dispenser, allows for changes to movement speed, energy usage and capacity")
 			public static ChemicalDispenser chemicalDispenser;
 			@SubConfig
-			@LangKey("tile.immersiveintelligence.metal_device.small_data_buffer.name")
-			@Comment("Config for the Small Data Buffer, allows changes to maximum packet capacity")
-			public static SmallDataBuffer smallDataBuffer;
+			@LangKey("tile.immersiveintelligence.metal_device.data_buffer.name")
+			@Comment("Config for the Data Buffer, allows changes to maximum packet capacity")
+			public static DataBuffer dataBuffer;
 			@SubConfig
 			@LangKey("tile.immersiveintelligence.wooden_multiblock.skycrate_station.name")
 			@Comment("Config for the Skycrate Station, allows for changes to multiblock processing time, and RPM interaction adjustments ")
@@ -765,6 +827,10 @@ public class IIConfigHandler
 			@LangKey("tile.immersiveintelligence.wooden_multiblock.sawmill.name")
 			@Comment("Config for the Sawmill, allows for changes to RPM max/min and Torque max/min")
 			public static Sawmill sawmill;
+			@SubConfig
+			@LangKey("tile.immersiveintelligence.wooden_multiblock.diesel_engine.name")
+			@Comment("Config for the Diesel Engine fuel capacity and rotary output.")
+			public static DieselEngine dieselEngine;
 			@SubConfig
 			@LangKey("tile.immersiveintelligence.data_connector.alarm_siren.name")
 			@Comment("Config for the Alarm Siren, allows for changes to default volume")
@@ -948,6 +1014,81 @@ public class IIConfigHandler
 				public static float gearboxUpgradeEfficiency = 2.5f;
 			}
 
+			public static class ElectricEngine
+			{
+				@Comment({"Maximum selectable input power (in IF per tick)."})
+				@RangeInt(min = 0)
+				public static int maxInputPower = 256;
+
+				@Comment({"How efficient is the conversion of electric energy to rotary power, 0.0 means a full loss, and 1.0 means no loss."})
+				@RangeDouble(min = 0.1, max = 1.0)
+				public static float efficiencyModifier = 1f;
+
+				@Comment({"Minimum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float minRatio = 0.25f;
+
+				@Comment({"Maximum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float maxRatio = 4f;
+			}
+
+			public static class DieselEngine
+			{
+				@Comment({"Fuel tank capacity in mB."})
+				@RangeInt(min = 1)
+				@RequiresMcRestart
+				public static int fuelCapacity = 12000;
+
+				@Comment({"Output torque in IT for the Diesel and Steam Engines."})
+				@RangeDouble(min = 0)
+				public static float producedTorque = 32;
+
+				@Comment({"Output speed in degrees per tick."})
+				@RangeDouble(min = 0)
+				public static float producedSpeed = 64;
+
+				@Comment({"Minimum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float minRatio = 0.25f;
+
+				@Comment({"Maximum torque to speed ratio."})
+				@RangeDouble(min = 0.0625)
+				public static float maxRatio = 4f;
+			}
+
+			public static class SteamEngine
+			{
+				@Comment({"Steam Engine fluid tank capacity (in mB)."})
+				@RangeInt(min = 1)
+				@RequiresMcRestart
+				public static int waterCapacity = 24000;
+
+				@Comment({"Output torque in IT for the Steam Engine."})
+				@RangeDouble(min = 0)
+				public static float producedTorque = 32;
+
+				@Comment({"Output speed in degrees per tick."})
+				@RangeDouble(min = 0)
+				public static float producedSpeed = 64;
+
+				@Comment({"Fluid used per working tick (in mB)."})
+				@RangeInt(min = 1)
+				public static int waterPerTick = 10;
+
+				@Comment({"Minimum fluid temperature required to produce rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int minimumTemperature = 400;
+
+				@Comment({"Fluid temperature at which the engine produces full rotary power (in Kelvin)."})
+				@RangeInt(min = 1)
+				public static int maximumTemperature = 750;
+
+				@Comment({"Furnace fuel burn rate multiplier. 2 halves the burn time."})
+				@RangeDouble(min = 0.01)
+				public static float fuelBurnRate = 4;
+			}
+
 			public static class MechanicalPump
 			{
 				@Comment({"Degrees/tick required by the machine to start working."})
@@ -1062,6 +1203,41 @@ public class IIConfigHandler
 				@RequiresWorldRestart
 				@Comment({"Fluid capacity of the electrolyzer."})
 				public static int fluidCapacity = 12000;
+			}
+
+			public static class SmallChemicalReactor
+			{
+				@Comment({"Energy capacity of the small chemical reactor."})
+				public static int energyCapacity = 16000;
+
+				@RequiresWorldRestart
+				@Comment({"Fluid capacity of each tank of the small chemical reactor."})
+				public static int fluidCapacity = 4000;
+			}
+
+			public static class AtmosphericCondenser
+			{
+				@Comment({"Energy capacity of the atmospheric condenser."})
+				public static int energyCapacity = 32000;
+
+				@RequiresWorldRestart
+				@Comment({"Fluid tank capacity of the atmospheric condenser."})
+				public static int fluidCapacity = 32000;
+
+				@Comment({"Energy consumption per tick during production."})
+				public static int energyPerTick = 8;
+
+				@Comment({"Ticks required per production cycle."})
+				public static int ticksPerCycle = 20;
+
+				@Comment({"Argon produced per cycle (in mB)."})
+				public static int argonPerCycle = 10;
+
+				@Comment({"Nitrogen produced per cycle (in mB)."})
+				public static int nitrogenPerCycle = 780;
+
+				@Comment({"Oxygen produced per cycle (in mB)."})
+				public static int oxygenPerCycle = 210;
 			}
 
 			public static class PrecisionAssembler
@@ -1360,10 +1536,11 @@ public class IIConfigHandler
 				public static float sprayRangeGas = 0.75f;
 			}
 
-			public static class SmallDataBuffer
+			public static class DataBuffer
 			{
+				@RangeInt(min = 1, max = 4096)
 				@Comment({"Amount of data packets the machine can store."})
-				public static int packetCapacity = 4;
+				public static int packetCapacity = 64;
 			}
 
 			public static class FuelStation
@@ -1469,6 +1646,14 @@ public class IIConfigHandler
 				@Comment({"How long does it take to fill a projectile with components (in ticks, multiplied by caliber)."})
 				public static int fillingTime = 35;
 			}
+
+			@Comment("Consecutive ticks of excessive speed or torque before a rotary machine fails.")
+			@RangeInt(min = 1)
+			public static int rotaryMachineOverloadTicks = 120;
+
+			@Comment("Consecutive ticks of excessive torque before a motor belt snaps.")
+			@RangeInt(min = 1)
+			public static int motorBeltOverloadTicks = 80;
 		}
 
 		public static class Weapons
@@ -2755,6 +2940,9 @@ public class IIConfigHandler
 
 		public static class Ammunition
 		{
+			@Comment({"Use German codes and names for creative ammunition. Set to false for short English names."})
+			public static boolean useGermanCreativeAmmoNames = true;
+
 			@Comment({"Whether explosive ammo components can break blocks"})
 			public static boolean blockDamage = true;
 

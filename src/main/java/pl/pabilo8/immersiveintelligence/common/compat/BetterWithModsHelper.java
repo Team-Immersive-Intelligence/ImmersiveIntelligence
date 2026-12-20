@@ -18,7 +18,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.api.crafting.DustUtils;
 import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
-import pl.pabilo8.immersiveintelligence.api.rotary.IRotaryEnergy.RotationSide;
+import pl.pabilo8.immersiveintelligence.api.rotary.capability.IRotaryEnergy.RotationSide;
+import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.MechanicalDevices;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityTransmissionBox;
@@ -35,16 +36,19 @@ public class BetterWithModsHelper extends IICompatModule
 {
 	public static final ResourceLocation CAPABILITY_RES = new ResourceLocation(ImmersiveIntelligence.MODID, "bwm_transmision");
 
+	//--- IICompatModule ---//
+
+	@Override
+	public String getName()
+	{
+		return "betterwithmods";
+	}
+
 	@Override
 	public void preInit()
 	{
 		DustUtils.registerDust(new IngredientStack("pileSand", 25), "sand");
 		DustUtils.registerDust(new IngredientStack("pileGravel", 25), "gravel");
-	}
-
-	@Override
-	public void registerRecipes()
-	{
 	}
 
 	@Override
@@ -54,32 +58,17 @@ public class BetterWithModsHelper extends IICompatModule
 	}
 
 	@Override
-	public String getName()
-	{
-		return "betterwithmods";
-	}
-
-	@Override
 	public void postInit()
 	{
 		IIRotaryUtils.TORQUE_TILES.put(te -> te instanceof IMechanicalPower, this::handleBWMTorque);
 	}
 
-	private void handleBWMTorque(TileEntityTransmissionBox box, TileEntity tileEntity)
+	@Override
+	public void registerRecipes()
 	{
-		EnumFacing facing = box.getFacing();
-		RotationSide side = box.energy.getSide(facing);
-		if(side!=RotationSide.INPUT)
-			return;
-
-		int power = BWMAPI.IMPLEMENTATION.getPowerOutput(box.getWorld(), tileEntity.getPos(), facing.getOpposite());
-		if(power > 0)
-		{
-			box.energy.grow(10*power, MechanicalDevices.dynamoBWMAxleTorque, 0.95f);
-			box.tick = 40;
-		}
-
 	}
+
+	//--- Mechanical Power ---//
 
 	@SubscribeEvent
 	public void onAttachCapabilities(AttachCapabilitiesEvent<TileEntity> event)
@@ -87,6 +76,17 @@ public class BetterWithModsHelper extends IICompatModule
 		if(event.getObject() instanceof TileEntityTransmissionBox)
 			if(!event.getCapabilities().containsKey(CAPABILITY_RES))
 				event.addCapability(CAPABILITY_RES, new BWMTransmissionBoxHandler((TileEntityTransmissionBox)event.getObject()));
+	}
+
+	private void handleBWMTorque(TileEntityTransmissionBox box, TileEntity tileEntity)
+	{
+		EnumFacing facing = box.getFacing();
+		RotationSide side = box.rotary.getStorage().getSide(facing);
+		if(side!=RotationSide.INPUT)
+			return;
+
+		int power = BWMAPI.IMPLEMENTATION.getPowerOutput(box.getWorld(), tileEntity.getPos(), facing.getOpposite());
+		box.sampleExternalPower(RotaryPower.of(10d*power, MechanicalDevices.dynamoBWMAxleTorque));
 	}
 
 	private static class BWMTransmissionBoxHandler implements IMechanicalPower, ICapabilityProvider
@@ -101,7 +101,7 @@ public class BetterWithModsHelper extends IICompatModule
 		@Override
 		public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing enumFacing)
 		{
-			return capability==CapabilityMechanicalPower.MECHANICAL_POWER&&box.energy.getSide(enumFacing)!=RotationSide.NONE;
+			return capability==CapabilityMechanicalPower.MECHANICAL_POWER&&box.rotary.getStorage().getSide(enumFacing)!=RotationSide.NONE;
 		}
 
 		@Nullable
@@ -114,16 +114,16 @@ public class BetterWithModsHelper extends IICompatModule
 		@Override
 		public int getMechanicalOutput(EnumFacing facing)
 		{
-			RotationSide side = box.energy.getSide(facing);
+			RotationSide side = box.rotary.getStorage().getSide(facing);
 			if(side==RotationSide.OUTPUT)
-				return (int)(box.energy.getTorque()/MechanicalDevices.dynamoDefaultTorque);
+				return MechanicalDevices.dynamoBWMAxleTorque > 0?(int)(box.rotary.getStorage().getEnergy()/(10d*MechanicalDevices.dynamoBWMAxleTorque)): 0;
 			return 0;
 		}
 
 		@Override
 		public int getMechanicalInput(EnumFacing facing)
 		{
-			RotationSide side = box.energy.getSide(facing);
+			RotationSide side = box.rotary.getStorage().getSide(facing);
 			if(side==RotationSide.INPUT)
 				return BWMAPI.IMPLEMENTATION.getPowerOutput(getBlockWorld(), getBlockPos().offset(facing), facing.getOpposite());
 			return 0;

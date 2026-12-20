@@ -14,17 +14,14 @@
       {
         "model": "immersiveintelligence:multiblock/vulcanizer/vulcanizer_inv.obj",
         "transform": {
-          "scale": 0.13477,
-          "translation": [0, -0.17187, 0],
+          "scale": 0.165,
+          "translation": [0.125, -0.285, 0.0625],
           "rotation": [
             {
-              "x": 15.36
+              "x": 20
             },
             {
-              "y": -33.12
-            },
-            {
-              "z": 1.91
+              "y": 45
             }
           ]
         }

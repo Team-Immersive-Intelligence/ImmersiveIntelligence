@@ -1,4 +1,3 @@
-
 #Items
 itemGroup.immersiveintelligence=Immersive Intelligence
 itemGroup.ii.resources=Resources
@@ -84,53 +83,71 @@ item.immersiveintelligence.material_ingot.platinum.name=Platinum Ingot
 item.immersiveintelligence.material_ingot.zinc.name=Zinc Ingot
 item.immersiveintelligence.material_ingot.tungsten.name=Tungsten Ingot
 item.immersiveintelligence.material_ingot.brass.name=Brass Ingot
-item.immersiveintelligence.material_ingot.advanced_electronic_alloy.name=Advanced Electronic Alloy Ingot
 item.immersiveintelligence.material_ingot.silicon.name=Silicon Ingot
 item.immersiveintelligence.material_ingot.magnet.name=Magnet
 item.immersiveintelligence.material_ingot.duraluminium.name=Duraluminium Ingot
+item.immersiveintelligence.material_ingot.tin.name=Tin Ingot
+item.immersiveintelligence.material_ingot.stainless_steel.name=Stainless Steel Ingot
+item.immersiveintelligence.material_ingot.chromium.name=Chromium Ingot
+
+item.immersiveintelligence.material.solder_ingot.name=Solder Ingot
+item.immersiveintelligence.material_spring.solder.name=Solder Coil
 
 item.immersiveintelligence.material_rod.brass.name=Brass Rod
 item.immersiveintelligence.material_rod.tungsten.name=Tungsten Rod
 item.immersiveintelligence.material_rod.zinc.name=Zinc Rod
 item.immersiveintelligence.material_rod.platinum.name=Platinum Rod
 item.immersiveintelligence.material_rod.duraluminium.name=Duraluminium Rod
+item.immersiveintelligence.material_rod.tin.name=Tin Rod
+item.immersiveintelligence.material_rod.stainless_steel.name=Stainless Steel Rod
+item.immersiveintelligence.material_rod.chromium.name=Chromium Rod
 
 item.immersiveintelligence.material_dust.platinum.name=Platinum Grit
 item.immersiveintelligence.material_dust.zinc.name=Zinc Grit
 item.immersiveintelligence.material_dust.tungsten.name=Tungsten Grit
 item.immersiveintelligence.material_dust.brass.name=Brass Grit
-item.immersiveintelligence.material_dust.advanced_electronic_alloy.name=Advanced Electronic Alloy Grit
 item.immersiveintelligence.material_dust.silicon.name=Silicon Dust
 item.immersiveintelligence.material_dust.fluorite.name=Fluorite Dust
 item.immersiveintelligence.material_dust.quartz.name=Quartz Dust
 item.immersiveintelligence.material_dust.quartz_dirty.name=Dirty Quartz Dust
 item.immersiveintelligence.material_dust.phosphorus.name=Phosphorus Dust
 item.immersiveintelligence.material_dust.duraluminium.name=Duraluminium Grit
+item.immersiveintelligence.material_dust.tin.name=Tin Grit
+item.immersiveintelligence.material_dust.stainless_steel.name=Stainless Steel Grit
+item.immersiveintelligence.material_dust.chromium.name=Chromium Grit
+item.immersiveintelligence.material_dust.slag.name=Slag Dust
 
 item.immersiveintelligence.material_plate.platinum.name=Platinum Plate
 item.immersiveintelligence.material_plate.zinc.name=Zinc Plate
 item.immersiveintelligence.material_plate.tungsten.name=Tungsten Plate
 item.immersiveintelligence.material_plate.brass.name=Brass Plate
-item.immersiveintelligence.material_plate.advanced_electronic_alloy.name=Advanced Electronic Alloy Plate
 item.immersiveintelligence.material_plate.silicon.name=Silicon Wafer
-item.immersiveintelligence.material_plate.rubber_raw.name=Natural Rubber Sheet
+item.immersiveintelligence.material_plate.rubber_raw.name=Unprocessed Rubber Sheet
 item.immersiveintelligence.material_plate.duraluminium.name=Duraluminium Plate
+item.immersiveintelligence.material_plate.tin.name=Tin Plate
+item.immersiveintelligence.material_plate.stainless_steel.name=Stainless Steel Plate
+item.immersiveintelligence.material_plate.chromium.name=Chromium Plate
 
 item.immersiveintelligence.material_nugget.platinum.name=Platinum Nugget
 item.immersiveintelligence.material_nugget.zinc.name=Zinc Nugget
 item.immersiveintelligence.material_nugget.tungsten.name=Tungsten Nugget
 item.immersiveintelligence.material_nugget.brass.name=Brass Nugget
-item.immersiveintelligence.material_nugget.advanced_electronic_alloy.name=Advanced Electronic Alloy Nugget
 item.immersiveintelligence.material_nugget.silicon.name=Silicon Piece
 item.immersiveintelligence.material_nugget.duraluminium.name=Duraluminium Nugget
 item.immersiveintelligence.material_nugget.rubber.name=Rubber Nugget
+item.immersiveintelligence.material_nugget.tin.name=Tin Nugget
+item.immersiveintelligence.material_nugget.stainless_steel.name=Stainless Steel Nugget
+item.immersiveintelligence.material_nugget.chromium.name=Chromium Nugget
 
 item.immersiveintelligence.material_wire.tungsten.name=Tungsten Wire
 item.immersiveintelligence.material_wire.brass.name=Brass Wire
 
-item.immersiveintelligence.material_gem.fluorite.name=Nether Fluorite
+item.immersiveintelligence.material_gem.fluorite.name=Fluorite Crystal
 #Based on real-life mineral glauconite, though the word phosphorus is easier to remember
-item.immersiveintelligence.material_gem.phosphorus.name=Nether Phosphorus
+item.immersiveintelligence.material_gem.phosphorus.name=Phosphorus Crystal
+#Orpiment
+item.immersiveintelligence.material_gem.sulfur.name=Sulfur Crystal
+item.immersiveintelligence.material_gem.salt.name=Salt Crystal
 
 item.immersiveintelligence.material_boule.silicon.name=Silicon Boule
 
@@ -160,6 +177,36 @@ item.immersiveintelligence.material.artificial_leather.name=Artificial Leather
 item.immersiveintelligence.material.natural_rubber.name=Natural Rubber
 item.immersiveintelligence.material.rubber_belt.name=Rubber Strap
 item.immersiveintelligence.material.rubber_tire.name=Rubber Tire
+
+#Chemistry Items
+item.immersiveintelligence.material.sodium.name=Sodium
+item.immersiveintelligence.material.potassium.name=Potassium
+item.immersiveintelligence.material.ammonium_nitrate.name=Ammonium Nitrate
+item.immersiveintelligence.material.potassium_hydroxide.name=Potassium Hydroxide
+item.immersiveintelligence.material.potassium_carbonate.name=Potassium Carbonate
+item.immersiveintelligence.material.synthetic_rubber_crumbs.name=Synthetic Rubber Crumbs
+item.immersiveintelligence.material.silicon_dioxide.name=Silicon Dioxide
+item.immersiveintelligence.material.sodium_carbonate.name=Sodium Carbonate
+item.immersiveintelligence.material.nitrocellulose.name=Nitrocellulose
+item.immersiveintelligence.material.dust_cordite.name=Cordite Dust
+item.immersiveintelligence.material.sodium_hydroxide.name=Sodium Hydroxide
+item.immersiveintelligence.material.zinc_sulfide.name=Zinc Sulfide
+item.immersiveintelligence.material.thermite.name=Thermite
+
+item.immersiveintelligence.material_catalyst.copper.name=Copper Catalyst
+item.immersiveintelligence.material_catalyst.iron.name=Iron Catalyst
+item.immersiveintelligence.material_catalyst.platinum.name=Platinum Catalyst
+item.immersiveintelligence.material_catalyst.nickel.name=Nickel Catalyst
+
+item.immersiveintelligence.material_dye.red.name=Red Chemical Dye
+item.immersiveintelligence.material_dye.blue.name=Blue Chemical Dye
+item.immersiveintelligence.material_dye.green.name=Green Chemical Dye
+item.immersiveintelligence.material_dye.cyan.name=Cyan Chemical Dye
+item.immersiveintelligence.material_dye.yellow.name=Yellow Chemical Dye
+item.immersiveintelligence.material_dye.magenta.name=Magenta Chemical Dye
+item.immersiveintelligence.material_dye.black.name=Black Chemical Dye
+
+#Chemistry Fluids
 
 item.immersiveintelligence.circuit_functional.arithmetic.name=Arithmetic Circuit
 item.immersiveintelligence.circuit_functional.advanced_arithmetic.name=Advanced Arithmetic Circuit
@@ -197,7 +244,13 @@ item.immersiveintelligence.light_engineer_armor_helmet.name=Engineer's Light Hel
 item.immersiveintelligence.light_engineer_armor_chestplate.name=Engineer's Light Chestplate
 item.immersiveintelligence.light_engineer_armor_leggings.name=Engineer's Light Leggings
 item.immersiveintelligence.light_engineer_armor_boots.name=Engineer's Light Boots
-item.immersiveintelligence.advanced_powerpack.name=Improved Capacitor Backpack
+item.immersiveintelligence.brass_horse_armor.name=Brass Horse Armor
+item.immersiveintelligence.steel_horse_armor.name=Steel Horse Armor
+item.immersiveintelligence.advanced_powerpack.name=Advanced Capacitor Backpack
+item.immersiveintelligence.backpack.name=Backpack
+item.immersiveintelligence.fluid_backpack.name=Canister Backpack
+item.immersiveintelligence.parachute_backpack.name=Parachute Backpack
+item.immersiveintelligence.radio_backpack.name=Radio Backpack
 
 item.immersiveintelligence.lighter.name=Engineer's Lighter
 item.immersiveintelligence.measuring_cup.name=Engineer's Measuring Cup
@@ -521,6 +574,10 @@ tile.immersiveintelligence.ore.salt.name=Salt Ore
 
 tile.immersiveintelligence.ore.fluorite.name=Nether Fluorite Ore
 tile.immersiveintelligence.ore.phosphorus.name=Nether Phosphorus Ore
+tile.immersiveintelligence.ore.sulfur.name=Nether Sulfur Ore
+tile.immersiveintelligence.ore.fluorite_overworld.name=Fluorite Ore
+tile.immersiveintelligence.ore.phosphorus_overworld.name=Phosphorus Ore
+tile.immersiveintelligence.ore.sulfur_overworld.name=Sulfur Ore
 
 tile.immersiveintelligence.sheetmetal.brass.name=Brass Sheetmetal
 tile.immersiveintelligence.storage.brass.name=Brass Block
@@ -537,6 +594,59 @@ tile.immersiveintelligence.fence_tungsten.name=Tungsten Fence
 tile.immersiveintelligence.fence_zinc.name=Zinc Fence
 tile.immersiveintelligence.fence_platinum.name=Platinum Fence
 tile.immersiveintelligence.fence_duraluminium.name=Duraluminium Fence
+tile.immersiveintelligence.fence_stainless_steel.name=Stainless Steel Fence
+
+tile.immersiveintelligence.ore.tin.name=Tin Ore
+tile.immersiveintelligence.sheetmetal.tin.name=Tin Sheetmetal
+tile.immersiveintelligence.storage.tin.name=Tin Block
+tile.immersiveintelligence.sheetmetal_slab.tin.name=Tin Sheetmetal Slab
+tile.immersiveintelligence.storage_slab.tin.name=Tin Slab
+
+tile.immersiveintelligence.painted_sheetmetal_tin.white.name=White Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.orange.name=Orange Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.magenta.name=Magenta Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.light_blue.name=Light Blue Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.yellow.name=Yellow Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.lime.name=Lime Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.pink.name=Pink Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.gray.name=Gray Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.silver.name=Light Gray Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.cyan.name=Cyan Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.purple.name=Purple Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.blue.name=Blue Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.brown.name=Brown Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.green.name=Green Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.red.name=Red Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin.black.name=Black Painted Tin Sheetmetal
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.white.name=White Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.orange.name=Orange Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.magenta.name=Magenta Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.light_blue.name=Light Blue Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.yellow.name=Yellow Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.lime.name=Lime Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.pink.name=Pink Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.gray.name=Gray Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.silver.name=Light Gray Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.cyan.name=Cyan Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.purple.name=Purple Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.blue.name=Blue Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.brown.name=Brown Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.green.name=Green Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.red.name=Red Painted Tin Sheetmetal Slab
+tile.immersiveintelligence.painted_sheetmetal_tin_slab.black.name=Black Painted Tin Sheetmetal Slab
+
+tile.immersiveintelligence.ore.chromium.name=Chromium Ore
+tile.immersiveintelligence.sheetmetal.chromium.name=Chromium Sheetmetal
+tile.immersiveintelligence.storage.chromium.name=Chromium Block
+tile.immersiveintelligence.sheetmetal_slab.chromium.name=Chromium Sheetmetal Slab
+tile.immersiveintelligence.storage_slab.chromium.name=Chromium Slab
+
+tile.immersiveintelligence.sheetmetal.stainless_steel.name=Stainless Steel Sheetmetal
+tile.immersiveintelligence.storage.stainless_steel.name=Stainless Steel Block
+tile.immersiveintelligence.sheetmetal_slab.stainless_steel.name=Stainless Steel Sheetmetal Slab
+tile.immersiveintelligence.storage_slab.stainless_steel.name=Stainless Steel Slab
+
+tile.immersiveintelligence.industrial_glowstone.industrial.name=Industrial Glowstone
 
 tile.immersiveintelligence.rubber_log.raw.name=Rubber Tree Wood
 tile.immersiveintelligence.rubber_log.rebbur.name=Latex Extraction Hole
@@ -578,6 +688,7 @@ tile.immersiveintelligence.metal_decoration.advanced_electronic_engineering.name
 tile.immersiveintelligence.metal_decoration.computer_engineering.name=Computer Engineering Block
 tile.immersiveintelligence.metal_decoration.mechanical_engineering.name=Mechanical Engineering Block
 tile.immersiveintelligence.metal_decoration.heavy_mechanical_engineering.name=Heavy Mechanical Engineering Block
+tile.immersiveintelligence.metal_decoration.chemical_engineering.name=Chemical Engineering Block
 
 tile.immersiveintelligence.metal_decoration.coil_data.name=Data Cable Coil
 tile.immersiveintelligence.cloth_decoration.coil_rope.name=Rope Coil
@@ -628,13 +739,15 @@ item.immersiveintelligence.placeholder_icon.name=Placeholder
 tile.immersiveintelligence.stone_decoration.sandbags.name=Sandbags
 
 tile.immersiveintelligence.metal_device.metal_crate.name=Metal Crate
-tile.immersiveintelligence.metal_device.small_data_buffer.name=Small Data Buffer
-tile.immersiveintelligence.metal_device.item_buffer.name=Item Buffer
-tile.immersiveintelligence.metal_device.timed_buffer.name=Timed Buffer
-tile.immersiveintelligence.metal_device.redstone_buffer.name=Redstone Buffer
 tile.immersiveintelligence.metal_device.punchtape_reader.name=Punchtape Reader
 tile.immersiveintelligence.metal_device.data_router.name=Data Router
 tile.immersiveintelligence.metal_device.data_merger.name=Data Merger
+tile.immersiveintelligence.metal_device.data_buffer.name=Data Buffer
+tile.immersiveintelligence.metal_device.data_mapper.name=Data Mapper
+tile.immersiveintelligence.metal_device.redstone_sequencer.name=Redstone Sequencer
+tile.immersiveintelligence.metal_device.data_appender.name=Data Appender
+tile.immersiveintelligence.metal_device.double_nixie_display.name=Double Nixie Tube Display
+tile.immersiveintelligence.metal_device.quad_nixie_display.name=Quad Nixie Tube Display
 
 tile.immersiveintelligence.metal_device.ammunition_crate.name=Ammunition Crate
 tile.immersiveintelligence.metal_device.medic_crate.name=Medical Crate
@@ -647,6 +760,7 @@ tile.immersiveintelligence.metal_device1.co2_filter.name=Carbon Dioxide Filter
 tile.immersiveintelligence.gearbox.wooden_gearbox.name=Wooden Gearbox
 tile.immersiveintelligence.mechanical_device.wooden_transmission_box.name=Wooden Transmission Box
 tile.immersiveintelligence.mechanical_device.creative_transmission_box.name=Creative Transmission Box
+tile.immersiveintelligence.mechanical_device.electric_engine.name=Electric Engine
 tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pump
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
@@ -710,6 +824,7 @@ tile.immersiveintelligence.metal_multiblock.data_input_machine.label_punchtapes=
 tile.immersiveintelligence.data_connector.data_connector.name=Data Connector
 tile.immersiveintelligence.data_connector.data_relay.name=Data Relay
 tile.immersiveintelligence.data_connector.data_duplex_connector.name=Data Duplex Connector
+tile.immersiveintelligence.data_connector.inventory_interface.name=Inventory Interface
 tile.immersiveintelligence.data_connector.chemical_dispenser.name=Chemical Dispenser
 
 tile.immersiveintelligence.data_connector.alarm_siren.name=Alarm Siren
@@ -732,12 +847,16 @@ tile.immersiveintelligence.wooden_multiblock.skycrate_station.name=SkyCrate Stat
 tile.immersiveintelligence.wooden_multiblock.skycart_station.name=SkyCart Station
 tile.immersiveintelligence.wooden_multiblock.skycrate_post.name=SkyCrate Post
 tile.immersiveintelligence.wooden_multiblock.sawmill.name=Sawmill
+tile.immersiveintelligence.wooden_multiblock.diesel_engine.name=Diesel Engine
+tile.immersiveintelligence.wooden_multiblock.steam_engine.name=Steam Engine
 tile.immersiveintelligence.metal_multiblock.data_input_machine.name=Data Input Machine
 tile.immersiveintelligence.metal_multiblock.arithmetic_logic_machine.name=Arithmetic-Logic Machine
 tile.immersiveintelligence.metal_multiblock.radio_station.name=Radio Station
 tile.immersiveintelligence.metal_multiblock.printing_press.name=Printing Press
 tile.immersiveintelligence.metal_multiblock.chemical_bath.name=Chemical Bath
+tile.immersiveintelligence.metal_multiblock.small_chemical_reactor.name=Chemical Reactor
 tile.immersiveintelligence.metal_multiblock.electrolyzer.name=Electrolyzer
+tile.immersiveintelligence.metal_multiblock.atmospheric_condenser.name=Atmospheric Condenser
 tile.immersiveintelligence.metal_multiblock.precision_assembler.name=Precision Assembler
 tile.immersiveintelligence.metal_multiblock.periscope.name=Periscope
 tile.immersiveintelligence.metal_multiblock.artillery_howitzer.name=Artillery Howitzer
@@ -787,7 +906,7 @@ desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk=Display
 desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk.c=Cyan
 desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk.m=Magenta
 desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk.y=Yellow
-desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk.k=Red
+desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.cmyk.k=Black
 
 desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.hsv=Display in HSV
 desc.immersiveintelligence.metal_multiblock1.chemical_painter.color.hsv.h=Hue
@@ -804,6 +923,7 @@ desc.immersiveengineering.info.multiblock.II:ArithmeticLogicMachine=Arithmetic-L
 desc.immersiveengineering.info.multiblock.II:RadioStation=Radio Station
 desc.immersiveengineering.info.multiblock.II:PrintingPress=Printing Press
 desc.immersiveengineering.info.multiblock.II:ChemicalBath=Chemical Bath
+desc.immersiveengineering.info.multiblock.II:SmallChemicalReactor=Chemical Reactor
 desc.immersiveengineering.info.multiblock.II:Electrolyzer=Electrolyzer
 desc.immersiveengineering.info.multiblock.II:PrecisionAssembler=Precision Assembler
 desc.immersiveengineering.info.multiblock.II:Periscope=Periscope
@@ -813,6 +933,7 @@ desc.immersiveengineering.info.multiblock.II:MissileSilo=Missile Silo
 desc.immersiveengineering.info.multiblock.II:ScanningConveyor=Scanning Conveyor
 desc.immersiveengineering.info.multiblock.II:Packer=Packer
 desc.immersiveengineering.info.multiblock.II:MinecartPacker=Railway Packer
+desc.immersiveengineering.info.multiblock.II:AtmosphericCondenser=Atmospheric Condenser
 
 desc.immersiveengineering.info.multiblock.II:RedstoneDataInterface=Redstone-Data Interface
 
@@ -857,7 +978,20 @@ fluid.carbon_dioxide=Carbon Dioxide
 fluid.carbon_monoxide=Carbon Monoxide
 fluid.mustard_gas=Mustard Gas
 
+fluid.butadiene=Butadiene
+fluid.sulfur_dioxide=Sulfur Dioxide
+fluid.sulfur_trioxide=Sulfur Trioxide
+fluid.hydrogen_sulfide=Hydrogen Sulfide
+fluid.argon=Argon
+fluid.nitrogen=Nitrogen
+fluid.tear_gas=Tear Gas
+fluid.phosgene=Phosgene
+fluid.sarin=Sarin
+fluid.tabun=tabun
+
 fluid.brine=Brine
+fluid.liquid_panzerconcrete=Liquid Panzerconcrete
+fluid.liquid_uberconcrete=Liquid Uberconcrete
 
 fluid.ammonia=Ammonia
 fluid.hexamine=Hexamine
@@ -866,12 +1000,24 @@ fluid.rocket_propellant=Rocket Propellant
 
 fluid.latex=Latex
 
+fluid.acetaldol=Acetaldol
+fluid.atropine=Atropine
+fluid.glycerin=Glycerin
+fluid.acetic_acid=Acetic Acid
+fluid.hydrazine=Hydrazine
+fluid.monomethylhydrazine=Monomethylhydrazine
+fluid.hydrogen_peroxide=Hydrogen Peroxide
+fluid.nitroglycerin=Nitroglycerin
+fluid.nitrogen_tetroxide=Nitrogen Tetroxide
+fluid.sodium_hypochlorite=Sodium Hypochlorite
+
 #Dusts
 dust.gunpowder=Gunpowder
 dust.sulfur=Sulfur
 dust.sawdust=Sawdust
 dust.sand=Sand
 dust.gravel=Gravel
+dust.slag=Slag Dust
 
 #Sounds
 
@@ -1009,6 +1155,7 @@ entity.minecart_metal_barrel.name=Minecart with Metal Barrel
 entity.minecart_capacitor_lv.name=Minecart with LV Capacitor
 entity.minecart_capacitor_mv.name=Minecart with MV Capacitor
 entity.minecart_capacitor_hv.name=Minecart with HV Capacitor
+entity.minecart_capacitor.name=Minecart with HV Capacitor
 entity.minecart_capacitor_creative.name=Minecart with Creative Capacitor
 #Immersive Technology Compat
 entity.minecart_crate_creative.name=Minecart with Creative Storage Crate
@@ -1017,23 +1164,40 @@ entity.minecart_steel_barrel.name=Minecart with Steel Barrel
 entity.minecart_open_barrel.name=Minecart with Open Metal Barrel
 
 entity.skycrate.name=Skycrate
+entity.skycrate_internal.name=Skycrate Internal Part
 
 entity.bullet.name=Bullet
+entity.projectile.name=Projectile
+entity.artillery_projectile.name=Artillery Projectile
+entity.grenade.name=Grenade
+entity.missile.name=Missile
+entity.guided_missile.name=Guided Missile
+entity.naval_mine.name=Naval Mine
+entity.naval_mine_anchor.name=Naval Mine Anchor
 entity.shrapnel.name=Shrapnel
 entity.flare.name=Flare
 entity.gas_cloud.name=Gas Cloud
 entity.white_phosphorus.name=White Phosphorus Explosion
 entity.atomic_boom.name=Nuclear Explosion
+entity.chemthrower_shot.name=Chemical Thrower Shot
+entity.emplacement_smoke.name=Emplacement Smoke
 
 entity.machinegun.name=Machinegun
 entity.mortar.name=Mortar
 entity.motorbike.name=Motorbike
+entity.tracked_motorbike.name=Tracked Motorbike
 entity.wheel.name=Wheel
 entity.seat.name=Seat
 entity.field_howitzer.name=Field Howitzer
+entity.field_flak.name=Field Flak
+entity.field_gun.name=Field Gun
 entity.tripod_periscope.name=Tripod Periscope
 
 entity.hans.name=Hans
+entity.parachute.name=Parachute
+entity.drone.name=Drone
+entity.tactile.name=Tactile
+entity.tactile_living.name=Tactile
 
 #Skins
 skin.immersiveintelligence.anno_1880.name=Anno 1880
@@ -1204,6 +1368,9 @@ machineupgrade.immersiveintelligence.packer_railway.desc=Replaces the Packer's c
 machineupgrade.immersiveintelligence.packer_naming=Naming Stamp
 machineupgrade.immersiveintelligence.packer_naming.desc=Allows the Packer to name the loaded containers, can use filters and data.
 
+machineupgrade.immersiveintelligence.weather_anomaly_detectors=Weather Anomaly Detectors
+machineupgrade.immersiveintelligence.weather_anomaly_detectors.desc=Detects local weather anomalies and sends their relative positions through data.
+
 machineupgrade.immersiveintelligence.radio_locators=Radio Locators
 machineupgrade.immersiveintelligence.radio_locators.desc=Allows the Radar to detect radio signals and compute points of their origin. Increases the amount of energy required to operate.
 
@@ -1225,6 +1392,20 @@ desc.immersiveintelligence.multiblock_item=Check Engineer's Manual on how to bui
 desc.immersiveintelligence.radio_configurator_basic=Allows changing the frequency of basic radio devices.
 desc.immersiveintelligence.radio_configurator_advanced=An upgraded radio tuner, allows setting even higher frequencies.
 desc.immersiveintelligence.radio_configurator_frequency=Frequency: %s
+desc.immersiveintelligence.backpack_free_slots=Free slots: %s / %s
+desc.immersiveintelligence.parachute_backpack.ready=Parachute packed
+desc.immersiveintelligence.parachute_backpack.used=Parachute empty
+info.immersiveintelligence.backpack.forbidden=You do not have permission to access this backpack.
+info.immersiveintelligence.backpack.access=Backpack access: %s
+info.immersiveintelligence.backpack.access.private=Private
+info.immersiveintelligence.backpack.access.faction=Faction
+info.immersiveintelligence.backpack.access.allied=Allied
+info.immersiveintelligence.backpack.access.public=Public
+info.immersiveintelligence.backpack.fluid_mode.none=Canister transfer: Disabled
+info.immersiveintelligence.backpack.fluid_mode.input=Canister transfer: Drain held containers
+info.immersiveintelligence.backpack.fluid_mode.output=Canister transfer: Fill held containers
+desc.immersiveintelligence.fluid_backpack_empty=Empty
+desc.immersiveintelligence.fluid_backpack_contents=%s (%s / %s mB)
 desc.immersiveintelligence.radio_configurator_max_frequency=Max Frequency: %s
 desc.immersiveintelligence.naval_mine_chain_length=Max Chain Length: %s
 desc.immersiveintelligence.measuring_cup_size=Capacity: %s / %s mB
@@ -1275,6 +1456,7 @@ desc.immersiveintelligence.info.holdControl=Hold [Ctrl]
 desc.immersiveintelligence.info.holdShift=Hold [Shift]
 desc.immersiveintelligence.info.holdAlt=Hold [Alt]
 desc.immersiveintelligence.info.holdTab=Hold [Tab]
+desc.immersiveintelligence.info.holdAny=Hold [%s]
 
 desc.immersiveintelligence.assembly_scheme.info_hold1=%s - Materials Used
 desc.immersiveintelligence.assembly_scheme.info_hold2=%s - Tools Used
@@ -1380,7 +1562,6 @@ desc.immersiveintelligence.diplomacy.rolename.owner=Owner
 desc.immersiveintelligence.diplomacy.rolename.trusted=Trusted
 
 desc.immersiveintelligence.diplomacy.rolename.member=Member
-desc.immersiveintelligence.diplomacy.rolename.citizen=Citizen
 
 desc.immersiveintelligence.diplomacy.rolename.ceo=CEO
 desc.immersiveintelligence.diplomacy.rolename.cfo=CFO
@@ -1393,13 +1574,11 @@ desc.immersiveintelligence.diplomacy.rolename.minister=Minister
 desc.immersiveintelligence.diplomacy.rolename.representative=Representative
 #desc.immersiveintelligence.diplomacy.rolename.citizen=
 
-#desc.immersiveintelligence.diplomacy.rolename.member=
-
 desc.immersiveintelligence.diplomacy.rolename.supreme_commissar=Supreme Commissar
 desc.immersiveintelligence.diplomacy.rolename.comissar=Commissar
 desc.immersiveintelligence.diplomacy.rolename.officer=Officer
 desc.immersiveintelligence.diplomacy.rolename.enforcer=Enforcer
-#desc.immersiveintelligence.diplomacy.rolename.citizen=
+desc.immersiveintelligence.diplomacy.rolename.citizen=Citizen
 desc.immersiveintelligence.diplomacy.rolename.sub_citizen=Second-Class Citizen
 
 desc.immersiveintelligence.diplomacy.rolename.mayor=Mayor
@@ -1626,6 +1805,7 @@ desc.immersiveintelligence.bullets.core=Fitted with %1$s %2$s Core
 desc.immersiveintelligence.bullets.fuse=%s Fuse
 desc.immersiveintelligence.bullets.mass=Mass: %s
 desc.immersiveintelligence.bullets.component_slots=Free Component Slots: %s
+desc.immersiveintelligence.bullets.no_component_slots=No available component slots.
 desc.immersiveintelligence.bullets.caliber=Caliber: %s bCal
 
 desc.immersiveintelligence.bullets.components=Components:
@@ -1672,7 +1852,12 @@ potion.immersiveintelligence.enemys_nest=Enemy's Nest
 potion.immersiveintelligence.home_shores=Home Shores
 potion.immersiveintelligence.homeland=Homeland
 potion.immersiveintelligence.heartland=Heartland
-
+potion.immersiveintelligence.neuroparalitic=Neuroparalysis
+potion.immersiveintelligence.fullparalysis=Paralyzed
+potion.immersiveintelligence.poisonIrritant=Irritant
+potion.immersiveintelligence.suffocator=Suffocation
+potion.immersiveintelligence.suffocatordelayed1=Suffocation (Delayed)
+potion.immersiveintelligence.suffocatordelayed2=Suffocation (Accumulation)
 #Chat info / debug
 info.immersiveintelligence.frequency_set=Radio frequency has been set to %s
 info.immersiveintelligence.frequency_invalid=Invalid frequency, basic devices can use frequencies up to %s!
@@ -2837,6 +3022,9 @@ desc.immersiveengineering.info.blueprint.bullet_magazines=Bullet Magazines
 key.immersiveintelligence.manualReload=Manual Reload
 key.immersiveintelligence.armorHelmet=Toggle Light Engineer Armor Headgear
 key.immersiveintelligence.armorExosuit=Toggle Light Engineer Armor Exoskeleton
+key.immersiveintelligence.backpackAction=Use Backpack
+
+key.immersiveintelligence.manualLookup=Find Engineer's Manual Page for Hovered Item
 
 key.immersiveintelligence.mgScope=Zoom / Look through Scope
 
@@ -3134,6 +3322,8 @@ ie.manual.folder.weaponry=Weaponry
 ie.manual.folder.armortools=Armor and Tools
 ie.manual.folder.staticdefense=Defensive Structures
 ie.manual.folder.terrain_control=Terrain Control
+ie.manual.folder.small_data_devices=Small Data Devices
+ie.manual.folder.backpacks=Backpacks
 
 ie.manual.entry.traits.level_beginner=Complexity: Pre-Industrial
 ie.manual.entry.traits.level_early_industrial=Complexity: Early Industrial
@@ -3721,6 +3911,10 @@ ii.gui.emplacement.target.shells=Shells
 ii.gui.emplacement.target.team=Team
 ii.gui.emplacement.target.name=Name
 
+ii.gui.map_display.zoom_in=Zoom in
+ii.gui.map_display.zoom_out=Zoom out
+ii.gui.map_display.center=Center
+
 ii.gui.map_display.color_mapper.terrain=Terrain
 ii.gui.map_display.color_mapper.grayscale=Grayscale
 ii.gui.map_display.color_mapper.topographic=Topographic
@@ -3802,6 +3996,14 @@ ii.gui.redstone_data_interface.mode.integer_255=Integer 0-255
 ii.gui.redstone_data_interface.mode.integer_100=Integer 0-100
 ii.gui.redstone_data_interface.mode.float=Float 0-1
 ii.gui.redstone_data_interface.mode.string=String
+
+ii.gui.atmospheric_condenser.dimension.overworld=Overworld
+ii.gui.atmospheric_condenser.dimension.the_nether=The Nether
+ii.gui.atmospheric_condenser.dimension.the_end=The End
+ii.gui.atmospheric_condenser.dimension.twilight_forest=Twilight Forest
+ii.gui.atmospheric_condenser.dimension.betweenlands=The Betweenlands
+ii.gui.atmospheric_condenser.collection=Gasses extracted from atmosphere:
+ii.gui.atmospheric_condenser.no_recipe=No gases can be collected here.
 
 ii.gui.projectile_workshop.component_info=Component Info
 ii.gui.projectile_workshop.tooltip.units=%s Units
@@ -3891,6 +4093,96 @@ ii.gui.data_merger.left=Left
 ii.gui.data_merger.right=Right
 ii.gui.data_merger.send=Send
 
+ii.gui.data_buffer=Data Buffer
+ii.gui.nixie_display=Nixie Tube Display
+ii.gui.nixie_display.mode=Mode
+ii.gui.nixie_display.digits=Digit mode
+ii.gui.nixie_display.number_text=Number/Text mode
+ii.gui.nixie_display.tube=Tube %s
+ii.gui.nixie_display.value=Value
+ii.gui.data_buffer_edit=Match Value
+ii.gui.data_mapper=Data Mapper
+ii.gui.data_mapper_edit=Mapping Rule
+ii.gui.data_mapper_value=Value Pair
+ii.gui.data_appender=Data Appender
+ii.gui.data_appender_edit=Variable Entry
+ii.gui.data_appender.action.add=Add
+ii.gui.data_appender.action.remove=Remove
+ii.gui.data_appender.action.overwrite=Overwrite
+ii.gui.redstone_sequencer=Redstone Sequencer
+ii.gui.data_buffer.condition.redstone_signal=Redstone Signal
+ii.gui.data_buffer.condition.last_received_delay=Last Received Delay
+ii.gui.data_buffer.condition.time_delay=Time Delay
+ii.gui.data_buffer.condition.variable_present=Variable Present
+ii.gui.data_buffer.condition.variable_matching=Variable Matching
+ii.gui.small_data_devices.conditions=Conditions
+ii.gui.small_data_devices.queue_unmatched=Queue unmatched packets
+ii.gui.small_data_devices.termination=Termination time (ticks)
+ii.gui.small_data_devices.accessor=Read delay from a packet variable
+ii.gui.small_data_devices.remove_variable=Remove variable
+ii.gui.small_data_devices.overwrite=Overwrite existing
+ii.gui.small_data_devices.input_value=Input value
+ii.gui.small_data_devices.output_value=Output value
+ii.gui.small_data_devices.strength=Strength
+ii.gui.small_data_devices.constant=Constant signal
+ii.gui.small_data_devices.duration=Ticks
+ii.gui.small_data_devices.repeats=Repeats
+ii.gui.small_data_devices.running=Running
+
+# Inventory Interface
+ii.gui.inventory_interface.title=Inventory Interface
+ii.gui.inventory_interface.channel_in=Receive on:
+ii.gui.inventory_interface.channel_out=Send on:
+ii.gui.inventory_interface.enabled=Enabled
+ii.gui.inventory_interface.rule_summary=%s (%s outputs)
+ii.gui.inventory_interface.rule_properties=Inventory Rule
+ii.gui.inventory_interface.send_mode=Send mode:
+ii.gui.inventory_interface.trigger=Trigger:
+ii.gui.inventory_interface.measured_value=Measured inventory value
+ii.gui.inventory_interface.comparison=Comparison
+ii.gui.inventory_interface.threshold=Threshold:
+ii.gui.inventory_interface.slot=Slot
+ii.gui.inventory_interface.slot.tooltip=Slots start at 0 and follow the exposed inventory order.
+ii.gui.inventory_interface.interval=Ticks
+ii.gui.inventory_interface.interval.tooltip=Repeat interval: 10-72000 ticks. Evaluated every 10 ticks; rounded up to a sample boundary.
+ii.gui.inventory_interface.outputs=Outputs
+ii.gui.inventory_interface.output_settings=Output settings
+ii.gui.inventory_interface.rule_value=Rule item value
+ii.gui.inventory_interface.no_settings=No extra settings
+ii.gui.inventory_interface.item_stacks.tooltip=Item stacks: sends up to 255 nonempty matching stacks in slot order. An empty filter matches all items.
+ii.gui.inventory_interface.trigger.condition=Numeric condition
+ii.gui.inventory_interface.trigger.inventory_empty=Inventory empty
+ii.gui.inventory_interface.trigger.inventory_full=Inventory full
+ii.gui.inventory_interface.trigger.inventory_changed=Inventory changed
+ii.gui.inventory_interface.trigger.slot_changed=Slot changed
+ii.gui.inventory_interface.trigger.item_count_changed=Selected item count changed
+ii.gui.inventory_interface.trigger.contains_item=Contains item
+ii.gui.inventory_interface.trigger.missing_item=Missing item
+ii.gui.inventory_interface.trigger.periodic=Periodic report
+ii.gui.inventory_interface.value.total_items=Total items
+ii.gui.inventory_interface.value.total_stacks=Total stacks
+ii.gui.inventory_interface.value.item_count=Selected item count
+ii.gui.inventory_interface.value.total_slots=Total slots
+ii.gui.inventory_interface.value.empty_slots=Empty slots
+ii.gui.inventory_interface.value.slot_items=Items in slot
+ii.gui.inventory_interface.value.slot_stack=Stack in slot
+ii.gui.inventory_interface.value.slot_limit=Slot limit
+ii.gui.inventory_interface.value.comparator=Comparator output
+ii.gui.inventory_interface.value.fill_percent=Fill percentage
+ii.gui.inventory_interface.value.is_empty=Is empty
+ii.gui.inventory_interface.value.is_full=Is full
+ii.gui.inventory_interface.value.item_stacks=Item stacks
+ii.gui.inventory_interface.comparison.equal=Equal
+ii.gui.inventory_interface.comparison.not_equal=Not equal
+ii.gui.inventory_interface.comparison.above=Above
+ii.gui.inventory_interface.comparison.below=Below
+ii.gui.inventory_interface.comparison.at_least=At least
+ii.gui.inventory_interface.comparison.at_most=At most
+ii.gui.inventory_interface.send_mode.on_enter=On enter
+ii.gui.inventory_interface.send_mode.on_leave=On leave
+ii.gui.inventory_interface.send_mode.on_change=On change
+ii.gui.inventory_interface.send_mode.while_true=While true
+ii.gui.inventory_interface.set_item=Set Item
 
 #GUI HelpBoxes
 ii.gui_help.data_input_machine.programming=These slots allow reading a punchtape into the DIM's memory or writing its contents into an empty one.
@@ -3937,6 +4229,13 @@ ii.gui_tooltip.widget.style.main.multiblock=multiblock
 ii.gui_tooltip.widget.style.main.vehicle=vehicle
 ii.gui_tooltip.widget.style.main.entity=entity
 ii.gui_tooltip.widget.style.style=Style
+ii.gui_tooltip.widget.style.style_names.sandbags=Sandbags
+ii.gui_tooltip.widget.style.style_names.wooden=Wooden
+ii.gui_tooltip.widget.style.style_names.steel=Steel
+ii.gui_tooltip.widget.style.style_names.bricks=Bricks
+ii.gui_tooltip.widget.style.style_names.concrete=Concrete
+ii.gui_tooltip.widget.style.style_names.naval=Naval
+
 ii.gui_tooltip.widget.style.color=Color
 ii.gui_tooltip.widget.ownership.show=Show Ownership Data
 ii.gui_tooltip.widget.ownership.hide=Hide Ownership Data
@@ -3951,10 +4250,11 @@ ii.gui_tooltip.energy.input=Energy Consumed: %s IF/t
 ii.gui_tooltip.energy.required=Energy Required: %s IH/t
 ii.gui_tooltip.energy.output=Energy Output: %s IF/t
 
-ii.gui_tooltip.heat.stored=Heat %s/%s IH
-ii.gui_tooltip.heat.input=Heat Consumed: %s IH/t
-ii.gui_tooltip.heat.required=Heat Required: %s IH /t
-ii.gui_tooltip.heat.output=Heat Output: %s IH/t
+ii.gui_tooltip.heat.stored=Heat %s/%s K
+ii.gui_tooltip.temperature.stored=Temperature: %s K
+ii.gui_tooltip.heat.input=Heat Consumed: %s K
+ii.gui_tooltip.heat.required=Heat Required: %s K
+ii.gui_tooltip.heat.output=Heat Output: %s K
 
 ii.gui_tooltip.pressure.stored=Pressure: %s/%s IP
 ii.gui_tooltip.pressure.input=Pressure Intake: %s IP
@@ -3962,16 +4262,28 @@ ii.gui_tooltip.pressure.required=Pressure Required: %s IP /t
 ii.gui_tooltip.pressure.output=Pressure Output: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=Input: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=Input: Speed %s D/t | Torque %s IT. Output: Speed %s D/t | Torque %s IT.
-ii.gui_tooltip.mech_torque.stored=Torque: %s/%s IT
-ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
-ii.gui_tooltip.mech_torque.required=Torque Required: %s IT/t
-ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=Input: %s D/t | %s IT. Output: %s D/t | %s IT.
 
-ii.gui_tooltip.mech_speed.stored=Speed: %s/%s D/t
-ii.gui_tooltip.mech_speed.input=Speed Input: %s D/t
+ii.gui_tooltip.mech_torque.stored=Torque: %s IT
+ii.gui_tooltip.mech_torque.input=Torque Input: %s IT
+ii.gui_tooltip.mech_torque.required=Torque Required: %s IT
+ii.gui_tooltip.mech_torque.output=Torque Output: %s IT
+ii.gui_tooltip.mech_torque.effective_range=Effective Torque: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=Speed: %s D/t
+ii.gui_tooltip.mech_speed.input=Speed Input %s D/t
 ii.gui_tooltip.mech_speed.required=Speed Required: %s D/t
 ii.gui_tooltip.mech_speed.output=Speed Output: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=Effective Speed: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=Output: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=Input below the working minimum
+ii.gui_tooltip.rotary.overloaded=Overload. Reduce the input to prevent damage.
+ii.gui_tooltip.rotary.range=Effective range: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=Efficiency: %s%%
+ii.gui_tooltip.rotary.belt.overload=Belt overload. Reduce torque to prevent the belt from snapping.
+ii.gui_tooltip.rotary.belt.conflict=Belt stopped. Both ends are connected to outputs, or the drive loops back into itself.
+ii.gui_tooltip.rotary.belt.incompatible=This belt and wheel combination is incompatible. Replace the belt or wheels.
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s Intake: %s mB
@@ -4148,4 +4460,3 @@ item.banner.immersiveintelligence_infrared_helmet.lightBlue=Light Blue Infrared 
 item.banner.immersiveintelligence_infrared_helmet.magenta=Magenta Infrared Helmet
 item.banner.immersiveintelligence_infrared_helmet.orange=Orange Infrared Helmet
 item.banner.immersiveintelligence_infrared_helmet.white=White Infrared Helmet
-

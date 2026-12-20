@@ -190,9 +190,9 @@ public class IIUtils
 
 			FluidStack out = tank.drain(Math.min(tank.getFluidAmount(), amount), false);
 			IFluidHandler output = FluidUtil.getFluidHandler(world, pos.offset(side), side.getOpposite());
-			if(output!=null)
+			if(output!=null&&out!=null)
 			{
-				int accepted = output.fill(out, true);
+				int accepted = output.fill(out, false);
 				if(accepted > 0)
 				{
 					int drained = output.fill(Utils.copyFluidStackWithAmount(out, Math.min(out.amount, accepted), false), true);
@@ -207,7 +207,7 @@ public class IIUtils
 	public static String getFluidNameOverlayText(@Nullable FluidStack stack)
 	{
 		return (stack==null||stack.amount <= 0)?I18n.format(Lib.GUI+"empty"):
-				(stack.getLocalizedName()+": "+stack.amount+"mB");
+				(stack.getLocalizedName()+": "+Utils.formatDouble(stack.amount, "0")+"mB");
 	}
 
 	public static char cycleDataPacketChars(char current, boolean forward, boolean hasEmpty)

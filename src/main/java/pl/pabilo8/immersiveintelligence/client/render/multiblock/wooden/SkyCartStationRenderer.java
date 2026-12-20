@@ -19,7 +19,6 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
-import pl.pabilo8.immersiveintelligence.api.rotary.IIRotaryUtils;
 import pl.pabilo8.immersiveintelligence.api.utils.tools.ISkycrateMount;
 import pl.pabilo8.immersiveintelligence.client.model.multiblock.wooden.ModelSkyCartStation;
 import pl.pabilo8.immersiveintelligence.client.render.IReloadableModelContainer;
@@ -51,13 +50,15 @@ public class SkyCartStationRenderer extends TileEntitySpecialRenderer<TileEntity
 		modelBanner.bannerTop.isHidden = true;
 	}
 
+	//--- Rendering ---//
+
 	@Override
 	public void render(TileEntitySkyCartStation te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
 		if(te!=null&&!te.isDummy())
 		{
 			NonNullList<ItemStack> inventory = te.hasWorld()?te.getInventory(): te.inventory;
-			if(inventory==null||inventory.size() < 3||te.rotation==null)
+			if(inventory==null||inventory.size() < 3||te.rotary==null)
 				return;
 			if(model==null||modelFlipped==null)
 				reloadModels();
@@ -79,13 +80,13 @@ public class SkyCartStationRenderer extends TileEntitySpecialRenderer<TileEntity
 
 			if(te.hasWorld())
 			{
-				motorTick = (te.getWorld().getTotalWorldTime()%IIRotaryUtils.getMaxWorldRotationTicks()+partialTicks)/IIRotaryUtils.getMaxWorldRotationTicks();
+				motorTick = (te.getWorld().getTotalWorldTime()%1200+partialTicks)/1200f;
 				progress = te.getAnimationProgress(partialTicks);
 			}
 			double railBlock = 0, pistonDoor = 0, pistonOnly = 0, cratePusher = 0, inserterAngle = 0, inserterLength = 0;
 			//Math.abs(Math.min(Math.max(((Math.abs(ticks-0.5f)*2f)-0.5)/0.5, 0)/0.25, 1))
 			double animProgress = 0;
-			rpm_gears = te.rotation.getRotationSpeed();
+			rpm_gears = te.rotary.getStorage().getRotationSpeed();
 			switch(te.animation)
 			{
 				case 0:
@@ -409,6 +410,8 @@ public class SkyCartStationRenderer extends TileEntitySpecialRenderer<TileEntity
 			GlStateManager.color(1, 1, 1, 1);
 		}
 	}
+
+	//--- Models ---//
 
 	@Override
 	public void reloadModels()

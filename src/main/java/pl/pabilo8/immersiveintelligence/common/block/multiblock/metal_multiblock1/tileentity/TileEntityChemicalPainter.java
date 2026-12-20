@@ -175,10 +175,16 @@ public class TileEntityChemicalPainter extends TileEntityMultiblockProductionSin
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
 	{
 		if(capability==CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			return (T)master().insertionHandler;
+		{
+			TileEntityChemicalPainter master = master();
+			if(master==null)
+				return super.getCapability(capability, facing);
+			return (T)master.insertionHandler;
+		}
 
 		return super.getCapability(capability, facing);
 	}

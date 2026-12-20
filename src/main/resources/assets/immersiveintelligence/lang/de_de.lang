@@ -2985,16 +2985,28 @@ ii.gui_tooltip.pressure.required=Druck Benötigt: %s IP /t
 ii.gui_tooltip.pressure.output=Druck Erschaffen: %s IP
 
 ii.gui_tooltip.mech_torque.message.basic=Input: Geschwindigkeit %s D/t | Drehmoment %s IT.
-ii.gui_tooltip.mech_torque.message.advanced=Input: Geschwindigkeit %s D/t | Drehmoment %s IT. Output: Geschwindigkeit %s D/t | Drehmoment %s IT.
-ii.gui_tooltip.mech_torque.stored=Drehmoment: %s/%s IT
-ii.gui_tooltip.mech_torque.input=Drehmoment Input: %s IT
-ii.gui_tooltip.mech_torque.required=Drehmoment Benötigt: %s IT /t
-ii.gui_tooltip.mech_torque.output=Drehmoment Output: %s IT
+ii.gui_tooltip.mech_torque.message.advanced=Eingang: %s D/t | %s IT. Ausgang: %s D/t | %s IT.
 
-ii.gui_tooltip.mech_speed.stored=Geschwindigkeit: %s/%s D/t
-ii.gui_tooltip.mech_speed.input=Geschwindigkeit Input: %s D/t
+ii.gui_tooltip.mech_torque.stored=Drehmoment: %s IT
+ii.gui_tooltip.mech_torque.input=Drehmoment Input: %s IT
+ii.gui_tooltip.mech_torque.required=Drehmoment Benötigt: %s IT
+ii.gui_tooltip.mech_torque.output=Drehmoment Output: %s IT
+ii.gui_tooltip.mech_torque.effective_range=Effektiver Drehmomentbereich: %s - %s IT
+
+ii.gui_tooltip.mech_speed.stored=Geschwindigkeit: %s D/t
+ii.gui_tooltip.mech_speed.input=Eingangsgeschwindigkeit: %s D/t
 ii.gui_tooltip.mech_speed.required=Geschwindigkeit Benötigt: %s D/t
 ii.gui_tooltip.mech_speed.output=Geschwindigkeit Output: %s D/t
+ii.gui_tooltip.mech_speed.effective_range=Effektiver Geschwindigkeitsbereich: %s - %s D/t
+
+ii.gui_tooltip.rotary.output=Ausgang: %s D/t | %s IT
+ii.gui_tooltip.rotary.below_minimum=Eingangswerte unter dem Betriebsminimum
+ii.gui_tooltip.rotary.overloaded=Überlastung. Geschwindigkeit oder Drehmoment am Eingang verringern, um Schäden zu vermeiden.
+ii.gui_tooltip.rotary.range=Effektiver Betriebsbereich: %s–%s D/t | %s–%s IT
+ii.gui_tooltip.rotary.efficiency=Effizienz: %s%%
+ii.gui_tooltip.rotary.belt.overload=Überlastung des Treibriemens. Drehmoment verringern, damit der Riemen nicht reißt.
+ii.gui_tooltip.rotary.belt.conflict=Treibriemen steht still. Beide Enden sind mit Ausgängen verbunden oder der Antrieb bildet einen geschlossenen Kreislauf.
+ii.gui_tooltip.rotary.belt.incompatible=Diese Kombination aus Treibriemen und Rädern ist inkompatibel. Riemen oder Räder austauschen.
 
 ii.gui_tooltip.fluid.stored=%s - %s mB
 ii.gui_tooltip.fluid.input=%s Intake: %s mB

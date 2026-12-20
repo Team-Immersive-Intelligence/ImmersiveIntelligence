@@ -82,8 +82,8 @@ public abstract class TileEntityGateBase<T extends TileEntityGateBase<T>> extend
 	public List<AxisAlignedBB> getBounds(boolean collision)
 	{
 		T master = master();
-		if((isPOI("gate")&&master.gate.getProgress(0) > 0)||
-				(isPOI("redstone")&&!master.isUpgradeInstalled(IIContent.UPGRADE_REDSTONE_ACTIVATION)))
+		if(master!=null&&((isPOI("gate")&&master.gate.getProgress(0) > 0)||
+				(isPOI("redstone")&&!master.isUpgradeInstalled(IIContent.UPGRADE_REDSTONE_ACTIVATION))))
 			return Collections.singletonList(new AxisAlignedBB(0, 0, 0, 0, 0, 0));
 
 		return super.getBounds(collision);
@@ -163,7 +163,8 @@ public abstract class TileEntityGateBase<T extends TileEntityGateBase<T>> extend
 	@Override
 	public void onEntityCollision(World world, Entity entity)
 	{
-		if(isPOI("razor")&&master().isUpgradeInstalled(IIContent.UPGRADE_RAZOR_WIRE)&&!entity.isDead)
+		T master = master();
+		if(master!=null&&isPOI("razor")&&master.isUpgradeInstalled(IIContent.UPGRADE_RAZOR_WIRE)&&!entity.isDead)
 			entity.attackEntityFrom(IEDamageSources.razorWire, 3f);
 		super.onEntityCollision(world, entity);
 	}
@@ -173,7 +174,8 @@ public abstract class TileEntityGateBase<T extends TileEntityGateBase<T>> extend
 	@Override
 	public boolean canConnect()
 	{
-		return super.canConnect()&&master().isUpgradeInstalled(IIContent.UPGRADE_REDSTONE_ACTIVATION);
+		T master = master();
+		return super.canConnect()&&master!=null&&master.isUpgradeInstalled(IIContent.UPGRADE_REDSTONE_ACTIVATION);
 	}
 
 	@Override
@@ -185,19 +187,26 @@ public abstract class TileEntityGateBase<T extends TileEntityGateBase<T>> extend
 	@Override
 	public RedstoneWireNetwork getNetwork()
 	{
-		return master().redstoneNetwork.getNetwork();
+		T master = master();
+		if(master==null)
+			return null;
+		return master.redstoneNetwork.getNetwork();
 	}
 
 	@Override
 	public void setNetwork(RedstoneWireNetwork net)
 	{
-		master().redstoneNetwork.setNetwork(net);
+		T master = master();
+		if(master!=null)
+			master.redstoneNetwork.setNetwork(net);
 	}
 
 	@Override
 	public void onChange()
 	{
-		master().onAnimationChangeServer(master().redstoneNetwork.getNetwork().channelValues[0] > 0, 0);
+		T master = master();
+		if(master!=null)
+			master.onAnimationChangeServer(master.redstoneNetwork.getNetwork().channelValues[0] > 0, 0);
 	}
 
 	@Override

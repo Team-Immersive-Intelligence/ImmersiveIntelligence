@@ -70,8 +70,8 @@ public class ContainerSawmill extends ContainerIITileBase<TileEntitySawmill>
 		@Override
 		public ItemStack onTake(EntityPlayer player, ItemStack stack)
 		{
-			if(tile!=null&&tile.rotation.getRotationSpeed() > 0)
-				player.attackEntityFrom(IIDamageSources.SAWMILL_DAMAGE, tile.rotation.getTorque()/2.5f);
+			if(tile!=null&&tile.rotary.getStorage().getRotationSpeed() > 0)
+				player.attackEntityFrom(IIDamageSources.SAWMILL_DAMAGE, tile.rotary.getStorage().getTorque()/2.5f);
 			return super.onTake(player, stack);
 		}
 	}

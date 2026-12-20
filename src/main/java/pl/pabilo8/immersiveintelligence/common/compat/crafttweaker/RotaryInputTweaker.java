@@ -22,8 +22,8 @@ public class RotaryInputTweaker
 		{
 			Class<?> c = Class.forName(classPath);
 			IIRotaryUtils.TORQUE_BLOCKS.put(
-					(tileEntity -> tileEntity.getClass().equals(c)),
-					(aFloat -> aFloat*torque)
+					(tileEntity -> tileEntity!=null&&tileEntity.getClass().equals(c)),
+					(rotation -> torque)
 			);
 			CraftTweakerAPI.getLogger().logInfo("Transmission box will now recognise "+classPath+" as a rotary power source");
 		} catch(ClassNotFoundException e)
