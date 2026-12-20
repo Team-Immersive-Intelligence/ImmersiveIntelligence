@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.block.model.ModelRotation;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.model.obj.OBJLoader;
@@ -111,7 +112,6 @@ public class IIModelRegistry extends ImmersiveModelRegistry
 	public void registerCustomItemModel(Item item, String modID, ItemModelReplacement replacement)
 	{
 		if(item instanceof ItemIIBase)
-		{
 			if(item instanceof ItemIISubItemsBase)
 			{
 				ItemIISubItemsBase<?> itemSub = (ItemIISubItemsBase<?>)item;
@@ -121,12 +121,9 @@ public class IIModelRegistry extends ImmersiveModelRegistry
 							replacement);
 			}
 			else
-			{
 				itemModelReplacements.put(new ModelResourceLocation(
 								new ResourceLocation(modID, ((ItemIIBase)item).itemName), "inventory"),
 						replacement);
-			}
-		}
 		else if(item instanceof ItemIEBase)
 		{
 			ResourceLocation loc = new ResourceLocation(modID, ((ItemIEBase)item).itemName);
@@ -139,6 +136,20 @@ public class IIModelRegistry extends ImmersiveModelRegistry
 			if(split.length >= 3)
 				itemModelReplacements.put(new ModelResourceLocation(new ResourceLocation(split[1], split[2]), "inventory"), replacement);
 		}
+	}
+
+	@Override
+	public void registerCustomItemModel(ItemStack stack, ItemModelReplacement replacement)
+	{
+		if(stack.getItem() instanceof ItemIIBase item)
+			if(item instanceof ItemIISubItemsBase<?> itemSub)
+				itemModelReplacements.put(new ModelResourceLocation(
+						new ResourceLocation(ImmersiveIntelligence.MODID,
+								itemSub.itemName+"/"+itemSub.stackToSub(stack).getName()), "inventory"), replacement);
+			else
+				itemModelReplacements.put(new ModelResourceLocation(new ResourceLocation(ImmersiveIntelligence.MODID, item.itemName), "inventory"), replacement);
+		else
+			super.registerCustomItemModel(stack, replacement);
 	}
 
 	/**

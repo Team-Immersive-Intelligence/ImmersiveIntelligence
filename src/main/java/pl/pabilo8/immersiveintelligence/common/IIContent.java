@@ -437,6 +437,7 @@ public class IIContent
 	public static BlockIIFluid blockFluidAmmonia, blockFluidMethanol;
 	public static BlockIIFluid blockFluidRocketPropellant;
 	public static BlockIIFluid blockFluidBrine;
+	public static BlockIIFluid blockFluidFertilizer, blockFluidHerbicide, blockFluidDecontaminant, blockFluidPurifyingAgent;
 	public static BlockIIFluid blockGasHydrogen, blockGasOxygen, blockGasChlorine, blockGasCO2, blockGasCO;
 	public static BlockIIFluid blockGasMustardGas;
 	public static BlockIIFluid blockFluidLatex;
@@ -449,6 +450,7 @@ public class IIContent
 	public static Fluid fluidAmmonia, fluidMethanol;
 	public static Fluid fluidRocketPropellant;
 	public static Fluid fluidBrine;
+	public static Fluid fluidFertilizer, fluidHerbicide, fluidDecontaminant, fluidPurifyingAgent;
 	public static Fluid gasHydrogen, gasOxygen, gasChlorine, gasCO2, gasCO;
 	public static Fluid gasMustardGas;
 	public static Fluid fluidLatex, fluidMilk;
@@ -470,6 +472,9 @@ public class IIContent
 		IIContent.fluidFormicAcid = makeFluid("formic_acid", IIColor.fromHex("a3b1b1"), false, 1221, 1784);
 		IIContent.fluidNitricAcid = makeFluid("nitric_acid", IIColor.fromHex("cbcbc2"), false, 1510, 2500);
 		IIContent.fluidBrine = makeFluid("brine", IIColor.fromHex("757cbd"), false, 1030, 1002);
+		IIContent.fluidFertilizer = makeFluid("fertilizer", IIColor.fromHex("dd4d2c23"), false, 1000, 1000);
+		IIContent.fluidHerbicide = makeFluid("herbicide", IIColor.fromHex("dd6d5c41"), false, 1000, 1000);
+		IIContent.fluidDecontaminant = makeFluid("decontaminant", IIColor.fromHex("dd546f4d"), false, 1000, 1000);
 		IIContent.gasHydrogen = makeFluid("hydrogen", IIColor.fromHex("97e2fc"), true, -1000+100, 88);
 		IIContent.gasOxygen = makeFluid("oxygen", IIColor.fromHex("97e2fc"), true, -1000+200, 204);
 		IIContent.gasCO2 = makeFluid("carbon_dioxide", IIColor.fromHex("22000000"), true, -1000+100, 147);
@@ -517,6 +522,9 @@ public class IIContent
 		IIContent.blockFluidHydrofluoricAcid = new BlockIIFluid("hydrofluoric_acid", IIContent.fluidHydrofluoricAcid, Material.WATER);
 		IIContent.blockFluidFormicAcid = new BlockIIFluid("formic_acid", IIContent.fluidFormicAcid, Material.WATER);
 		IIContent.blockFluidBrine = new BlockIIFluid("brine", IIContent.fluidBrine, Material.WATER);
+		IIContent.blockFluidFertilizer = new BlockIIFluid("fertilizer", IIContent.fluidFertilizer, Material.WATER);
+		IIContent.blockFluidHerbicide = new BlockIIFluid("herbicide", IIContent.fluidHerbicide, Material.WATER);
+		IIContent.blockFluidDecontaminant = new BlockIIFluid("decontaminant", IIContent.fluidDecontaminant, Material.WATER);
 		IIContent.blockFluidLatex = new BlockIIFluid("latex", IIContent.fluidLatex, Material.WATER);
 		IIContent.blockFluidPanzerConcrete = new BlockIIFluid("liquid_panzerconcrete", IIContent.fluidPanzerConcrete, Material.WATER);
 		IIContent.blockFluidUberConcrete = new BlockIIFluid("liquid_uberconcrete", IIContent.fluidUberConcrete, Material.WATER);
@@ -579,6 +587,11 @@ public class IIContent
 		IIContent.fluidFormicAcid = FluidRegistry.getFluid("formic_acid");
 		IIContent.fluidNitricAcid = FluidRegistry.getFluid("nitric_acid");
 		IIContent.fluidBrine = FluidRegistry.getFluid("brine");
+		IIContent.fluidFertilizer = FluidRegistry.getFluid("fertilizer");
+		IIContent.fluidHerbicide = FluidRegistry.getFluid("herbicide");
+		IIContent.fluidDecontaminant = FluidRegistry.getFluid("decontaminant");
+		if(IIContent.fluidPurifyingAgent!=null)
+			IIContent.fluidPurifyingAgent = FluidRegistry.getFluid("purifying_agent");
 		IIContent.gasHydrogen = FluidRegistry.getFluid("hydrogen");
 		IIContent.gasOxygen = FluidRegistry.getFluid("oxygen");
 		IIContent.gasCO2 = FluidRegistry.getFluid("carbon_dioxide");

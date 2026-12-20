@@ -1,0 +1,24 @@
+{
+  "type": "ParticleModel",
+  "models": [
+    "debris/decontaminator/part1.obj",
+    "debris/decontaminator/part2.obj",
+    "debris/decontaminator/part3.obj",
+    "debris/decontaminator/part4.obj",
+    "debris/decontaminator/part5.obj",
+    "debris/decontaminator/part6.obj",
+    "debris/decontaminator/part7.obj",
+    "debris/decontaminator/part8.obj",
+    "debris/decontaminator/part9.obj",
+    "debris/decontaminator/part10.obj",
+    "debris/decontaminator/part11.obj"
+  ],
+  "max_lifetime": 45,
+  "draw_stage": "custom",
+  "size": 1,
+  "aabb": 0.18,
+  "programs": [
+    "gravity(0.98,0.04)",
+    "rotation(4,6)"
+  ]
+}

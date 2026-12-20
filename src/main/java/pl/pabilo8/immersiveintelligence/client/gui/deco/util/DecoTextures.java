@@ -26,7 +26,7 @@ public class DecoTextures
 	public static final ResLoc BG_WOODEN = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "wooden");
 	public static final ResLoc BG_STEEL = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "steel");
 	public static final ResLoc BG_STEEL_ROUGH = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "steel_rough");
-	public static final ResLoc BG_ALUMINIUM = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "aluminium");
+	public static final ResLoc BG_SHEETMETAL = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "sheetmetal");
 	public static final ResLoc BG_PAPER = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "paper");
 	public static final ResLoc BG_BLUEPRINT = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "blueprint");
 	public static final ResLoc BG_BRICKS = ResLoc.of(RES_TEXTURES_DECO_BACKGROUND, "bricks");
@@ -42,8 +42,10 @@ public class DecoTextures
 	public static final ResLoc FRAME_CORNERS_BRASS = ResLoc.of(RES_TEXTURES_DECO_FRAME, "corners_brass");
 	public static final ResLoc FRAME_STEEL_THIN = ResLoc.of(RES_TEXTURES_DECO_FRAME, "steel_thin");
 	public static final ResLoc FRAME_STEEL = ResLoc.of(RES_TEXTURES_DECO_FRAME, "steel");
+	public static final ResLoc FRAME_IRON = ResLoc.of(RES_TEXTURES_DECO_FRAME, "iron");
 	public static final ResLoc FRAME_WOODEN_THIN = ResLoc.of(RES_TEXTURES_DECO_FRAME, "wooden_thin");
 	public static final ResLoc FRAME_PAPER = ResLoc.of(RES_TEXTURES_DECO_FRAME, "corners_manual");
+	public static final ResLoc FRAME_WARNING_STRIPE = ResLoc.of(RES_TEXTURES_DECO_FRAME, "warning_stripe");
 
 	//--- Templates ---//
 	public static final ResLoc TEMPLATE_ROUND = ResLoc.of(RES_TEXTURES_DECO, "template/round");
@@ -145,6 +147,7 @@ public class DecoTextures
 	public static final ResLoc ICON_AMMO = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_ammo");
 	public static final ResLoc ICON_RANGE_VISION = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_range_vision");
 	public static final ResLoc ICON_RANGE_ATTACK = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_range_attack");
+	public static final ResLoc ICON_FLUID = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_fluid");
 
 	//--- Ammo Icons ---//
 	public static final ResLoc ICON_CONTACT = ResLoc.of(RES_TEXTURES_DECO_ICON, "icon_fuse_contact");
