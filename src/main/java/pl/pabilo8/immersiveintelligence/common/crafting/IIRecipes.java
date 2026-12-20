@@ -361,10 +361,17 @@ public class IIRecipes
 			new IngredientStack(IIContent.itemMaterial.getStack(Materials.WHITE_PHOSPHORUS)), null,
 			new FluidStack(IIContent.gastabun, 1000), ItemStack.EMPTY, 1600, 100);
 
-		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 1000),
-			new FluidStack(IIContent.gasNitrogen, 1000), null,
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 500),
+			new FluidStack(IIContent.fluidAmmonia, 500), null,
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
-			new FluidStack(IIContent.fluidNitricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+			new FluidStack(IIContent.gasNitrousOxide, 1000), ItemStack.EMPTY, 1600, 100);
+
+		RefineryRecipe.addRecipe(new FluidStack(IIContent.gasNitrogenDioxide, 200),
+			new FluidStack(IIContent.gasNitrousOxide, 200), new FluidStack(IIContent.gasOxygen, 100), 1024);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasNitrogenDioxide, 300),
+			new FluidStack(FluidRegistry.WATER, 100), null, null,
+			new FluidStack(IIContent.fluidNitricAcid, 200), ItemStack.EMPTY, 1600, 100);
 
 		addInkRecipes();
 

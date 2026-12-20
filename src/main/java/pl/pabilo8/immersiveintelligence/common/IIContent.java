@@ -438,6 +438,7 @@ public class IIContent
 	public static BlockIIFluid blockFluidRocketPropellant;
 	public static BlockIIFluid blockFluidBrine;
 	public static BlockIIFluid blockGasHydrogen, blockGasOxygen, blockGasChlorine, blockGasCO2, blockGasCO;
+	public static BlockIIFluid blockGasNitrousOxide, blockGasNitrogenDioxide;
 	public static BlockIIFluid blockGasMustardGas;
 	public static BlockIIFluid blockFluidLatex;
 	public static BlockIIFluid blockFluidPanzerConcrete, blockFluidUberConcrete;
@@ -450,6 +451,7 @@ public class IIContent
 	public static Fluid fluidRocketPropellant;
 	public static Fluid fluidBrine;
 	public static Fluid gasHydrogen, gasOxygen, gasChlorine, gasCO2, gasCO;
+	public static Fluid gasNitrousOxide, gasNitrogenDioxide;
 	public static Fluid gasMustardGas;
 	public static Fluid fluidLatex, fluidMilk;
 	public static Fluid fluidPanzerConcrete, fluidUberConcrete;
@@ -472,6 +474,8 @@ public class IIContent
 		IIContent.fluidBrine = makeFluid("brine", IIColor.fromHex("757cbd"), false, 1030, 1002);
 		IIContent.gasHydrogen = makeFluid("hydrogen", IIColor.fromHex("97e2fc"), true, -1000+100, 88);
 		IIContent.gasOxygen = makeFluid("oxygen", IIColor.fromHex("97e2fc"), true, -1000+200, 204);
+		IIContent.gasNitrousOxide = makeFluid("nitrous_oxide", IIColor.fromHex("e6e6e6"), true, -1000+100, 88);
+		IIContent.gasNitrogenDioxide = makeFluid("nitrogen_dioxide", IIColor.fromHex("a65a35"), true, -1000+100, 88);
 		IIContent.gasCO2 = makeFluid("carbon_dioxide", IIColor.fromHex("22000000"), true, -1000+100, 147);
 		IIContent.gasCO = makeFluid("carbon_monoxide", IIColor.fromHex("55000000"), true, -1000+145, 166);
 //		IIContent.fluidHexamine = makeFluid("hexamine", IIColor.fromHex("788d8d"), true, -1000+100, 132);
@@ -540,6 +544,8 @@ public class IIContent
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1));
 		IIContent.blockGasOxygen = new BlockIIFluid("oxygen", IIContent.gasOxygen, Material.WATER)
 				.setPotionEffects(new PotionEffect(MobEffects.WATER_BREATHING, 20, 0), new PotionEffect(MobEffects.WEAKNESS, 60, 0), new PotionEffect(IIPotions.corrosion, 60, 0));
+		IIContent.blockGasNitrousOxide = new BlockIIFluid("nitrous_oxide", IIContent.gasNitrousOxide, Material.WATER);
+		IIContent.blockGasNitrogenDioxide = new BlockIIFluid("nitrogen_dioxide", IIContent.gasNitrogenDioxide, Material.WATER);
 		IIContent.blockGasChlorine = new BlockIIFluid("chlorine", IIContent.gasChlorine, Material.WATER)
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1), new PotionEffect(MobEffects.BLINDNESS, 60, 0));
 		IIContent.blockGasCO2 = new BlockIIFluid("carbon_dioxide", IIContent.gasCO2, Material.WATER)
@@ -581,6 +587,8 @@ public class IIContent
 		IIContent.fluidBrine = FluidRegistry.getFluid("brine");
 		IIContent.gasHydrogen = FluidRegistry.getFluid("hydrogen");
 		IIContent.gasOxygen = FluidRegistry.getFluid("oxygen");
+		IIContent.gasNitrousOxide = FluidRegistry.getFluid("nitrous_oxide");
+		IIContent.gasNitrogenDioxide = FluidRegistry.getFluid("nitrogen_dioxide");
 		IIContent.gasCO2 = FluidRegistry.getFluid("carbon_dioxide");
 		IIContent.gasCO = FluidRegistry.getFluid("carbon_monoxide");
 		IIContent.gasChlorine = FluidRegistry.getFluid("chlorine");

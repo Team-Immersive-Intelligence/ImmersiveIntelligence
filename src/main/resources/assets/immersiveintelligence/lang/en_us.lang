@@ -972,6 +972,8 @@ fluid.nitric_acid=Nitric Acid
 fluid.formic_acid=Formic Acid
 
 fluid.oxygen=Oxygen
+fluid.nitrous_oxide=Nitrous Oxide
+fluid.nitrogen_dioxide=Nitrogen Dioxide
 fluid.hydrogen=Hydrogen
 fluid.chlorine=Chlorine
 fluid.carbon_dioxide=Carbon Dioxide

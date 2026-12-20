@@ -89,6 +89,20 @@
         }
       }
     ],
+    "nitrous_oxide": [
+      {
+        "custom": {
+          "fluid": "nitrous_oxide"
+        }
+      }
+    ],
+    "nitrogen_dioxide": [
+      {
+        "custom": {
+          "fluid": "nitrogen_dioxide"
+        }
+      }
+    ],
     "carbon_dioxide": [
       {
         "custom": {
