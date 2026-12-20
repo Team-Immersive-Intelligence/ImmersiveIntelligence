@@ -154,8 +154,6 @@ public class ItemIIMaterial extends ItemIISubItemsBase<Materials>
 		DUST_CORDITE,
 		@IIItemProperties(oreDict = "dustPotassiumHydroxide")
 		POTASSIUM_HYDROXIDE,
-		@IIItemProperties(oreDict = "dustPotassiumCarbonate")
-		POTASSIUM_CARBONATE,
 		@IIItemProperties(oreDict = "dustThermite")
 		THERMITE,
 		@IIItemProperties(oreDict = "dustZincSulfide")
