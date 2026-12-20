@@ -966,6 +966,8 @@ fluid.ink_yellow=Yellow Ink
 
 fluid.etching_acid=Etching Acid
 fluid.hydrofluoric_acid=Hydrofluoric Acid
+fluid.hydrochloric_acid=Hydrochloric Acid
+fluid.aqua_regia=Aqua Regia
 fluid.sulfuric_acid=Sulfuric Acid
 fluid.nitric_acid=Nitric Acid
 fluid.formic_acid=Formic Acid

@@ -433,7 +433,7 @@ public class IIContent
 	public static List<Predicate<TileEntity>> tileEntitiesWeDontLike = new ArrayList<>();
 	//fluid blocks
 	public static BlockIIFluid blockFluidInkBlack, blockFluidInkCyan, blockFluidInkMagenta, blockFluidInkYellow;
-	public static BlockIIFluid blockFluidEtchingAcid, blockFluidSulfuricAcid, blockFluidNitricAcid, blockFluidHydrofluoricAcid, blockFluidFormicAcid;
+	public static BlockIIFluid blockFluidEtchingAcid, blockFluidSulfuricAcid, blockFluidNitricAcid, blockFluidHydrofluoricAcid, blockFluidHydrochloricAcid, blockFluidAquaRegia, blockFluidFormicAcid;
 	public static BlockIIFluid blockFluidAmmonia, blockFluidMethanol;
 	public static BlockIIFluid blockFluidRocketPropellant;
 	public static BlockIIFluid blockFluidBrine;
@@ -446,7 +446,7 @@ public class IIContent
 	public static BlockIIFluid blockButadiene, blockSulfurDioxide, blockSulfurTrioxide, blockHydrogenSulfide, blockArgon, blockNitrogen, blockTearGas, blockPhosgene, blockSarin, blocktabun;
 	//fluids
 	public static Fluid fluidInkBlack, fluidInkCyan, fluidInkMagenta, fluidInkYellow;
-	public static Fluid fluidEtchingAcid, fluidSulfuricAcid, fluidHydrofluoricAcid, fluidNitricAcid, fluidFormicAcid;
+	public static Fluid fluidEtchingAcid, fluidSulfuricAcid, fluidHydrofluoricAcid, fluidHydrochloricAcid, fluidAquaRegia, fluidNitricAcid, fluidFormicAcid;
 	public static Fluid fluidAmmonia, fluidMethanol;
 	public static Fluid fluidRocketPropellant;
 	public static Fluid fluidBrine;
@@ -469,6 +469,8 @@ public class IIContent
 		IIContent.fluidEtchingAcid = makeFluid("etching_acid", IIColor.fromHex("dd938a29"), false, 2900, 1200);
 		IIContent.fluidSulfuricAcid = makeFluid("sulfuric_acid", IIColor.fromHex("dd48410f"), false, 1830, 2670);
 		IIContent.fluidHydrofluoricAcid = makeFluid("hydrofluoric_acid", IIColor.fromHex("dd142929"), false, 1170, 981);
+		IIContent.fluidHydrochloricAcid = makeFluid("hydrochloric_acid", IIColor.fromHex("d5ddc8"), false, 1190, 1400);
+		IIContent.fluidAquaRegia = makeFluid("aqua_regia", IIColor.fromHex("c7a95c"), false, 1410, 1800);
 		IIContent.fluidFormicAcid = makeFluid("formic_acid", IIColor.fromHex("a3b1b1"), false, 1221, 1784);
 		IIContent.fluidNitricAcid = makeFluid("nitric_acid", IIColor.fromHex("cbcbc2"), false, 1510, 2500);
 		IIContent.fluidBrine = makeFluid("brine", IIColor.fromHex("757cbd"), false, 1030, 1002);
@@ -519,6 +521,10 @@ public class IIContent
 		IIContent.blockFluidSulfuricAcid = new BlockIIFluid("sulfuric_acid", IIContent.fluidSulfuricAcid, Material.WATER);
 		IIContent.blockFluidNitricAcid = new BlockIIFluid("nitric_acid", IIContent.fluidNitricAcid, Material.WATER);
 		IIContent.blockFluidHydrofluoricAcid = new BlockIIFluid("hydrofluoric_acid", IIContent.fluidHydrofluoricAcid, Material.WATER);
+		IIContent.blockFluidHydrochloricAcid = new BlockIIFluid("hydrochloric_acid", IIContent.fluidHydrochloricAcid, Material.WATER)
+				.setPotionEffects(new PotionEffect(IIPotions.corrosion, 40, 1));
+		IIContent.blockFluidAquaRegia = new BlockIIFluid("aqua_regia", IIContent.fluidAquaRegia, Material.WATER)
+				.setPotionEffects(new PotionEffect(IIPotions.corrosion, 40, 1));
 		IIContent.blockFluidFormicAcid = new BlockIIFluid("formic_acid", IIContent.fluidFormicAcid, Material.WATER);
 		IIContent.blockFluidBrine = new BlockIIFluid("brine", IIContent.fluidBrine, Material.WATER);
 		IIContent.blockFluidLatex = new BlockIIFluid("latex", IIContent.fluidLatex, Material.WATER);
@@ -582,6 +588,8 @@ public class IIContent
 		IIContent.fluidEtchingAcid = FluidRegistry.getFluid("etching_acid");
 		IIContent.fluidSulfuricAcid = FluidRegistry.getFluid("sulfuric_acid");
 		IIContent.fluidHydrofluoricAcid = FluidRegistry.getFluid("hydrofluoric_acid");
+		IIContent.fluidHydrochloricAcid = FluidRegistry.getFluid("hydrochloric_acid");
+		IIContent.fluidAquaRegia = FluidRegistry.getFluid("aqua_regia");
 		IIContent.fluidFormicAcid = FluidRegistry.getFluid("formic_acid");
 		IIContent.fluidNitricAcid = FluidRegistry.getFluid("nitric_acid");
 		IIContent.fluidBrine = FluidRegistry.getFluid("brine");

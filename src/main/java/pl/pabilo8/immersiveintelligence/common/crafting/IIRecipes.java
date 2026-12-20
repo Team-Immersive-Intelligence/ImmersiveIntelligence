@@ -247,6 +247,14 @@ public class IIRecipes
 			new IngredientStack("dustFluorite"), null,
 			new FluidStack(IIContent.fluidHydrofluoricAcid, 500), ItemStack.EMPTY, 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 1000),
+			new FluidStack(IIContent.gasChlorine, 1000), null, null,
+			new FluidStack(IIContent.fluidHydrochloricAcid, 2000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrochloricAcid, 750),
+			new FluidStack(IIContent.fluidNitricAcid, 250), null, null,
+			new FluidStack(IIContent.fluidAquaRegia, 1000), ItemStack.EMPTY, 1600, 100);
+
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200), null,
 			new IngredientStack("dustPotassiumHydroxide"), null, null,
 			OreDictionary.getOres("dustSaltpeter").get(0).copy(), 1600, 100);
@@ -1374,8 +1382,6 @@ public class IIRecipes
 			new ChemicalBathRecipe(out, in, new FluidStack(FluidRegistry.WATER, amount), energy, time, true);
 		if(allowSulfuric)
 			new ChemicalBathRecipe(out, in, new FluidStack(IIContent.fluidSulfuricAcid, allowWater?amount/2: amount), allowWater?energy/2: energy, allowWater?time/2: time, true);
-		if(allowHFl)
-			new ChemicalBathRecipe(out, in, new FluidStack(IIContent.fluidHydrofluoricAcid, amount/2), allowWater?energy/4: energy/2, allowWater?time/4: time/2, true);
 	}
 
 	public static void addUpgradeRecipes()
