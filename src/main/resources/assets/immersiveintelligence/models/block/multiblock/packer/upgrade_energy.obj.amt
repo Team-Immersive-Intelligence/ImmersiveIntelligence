@@ -1,0 +1,107 @@
+{
+  "origins": {
+    "energy": [
+      8,
+      -16,
+      8
+    ],
+    "container_energy": [
+      8,
+      -16,
+      8
+    ],
+    "energy_input": [
+      -8,
+      9.375,
+      47.1438
+    ],
+    "energy_output": [
+      -15,
+      12,
+      13
+    ],
+    "energy_back": [
+      -8,
+      8,
+      32.5
+    ],
+    "cable1": [
+      -13,
+      11.75,
+      42
+    ],
+    "cable2": [
+      -13,
+      7,
+      42
+    ],
+    "cable3": [
+      -13,
+      2.25,
+      42
+    ],
+    "cable4": [
+      -13,
+      2,
+      37
+    ],
+    "cable5": [
+      -3,
+      11.75,
+      42
+    ],
+    "cable6": [
+      -3,
+      7,
+      42
+    ],
+    "cable7": [
+      -3,
+      2.25,
+      42
+    ],
+    "cable8": [
+      -3,
+      2,
+      37
+    ],
+    "cable9": [
+      -8,
+      11.75,
+      36
+    ],
+    "cable10": [
+      -8,
+      7,
+      36
+    ],
+    "cable11": [
+      -8,
+      2.25,
+      36
+    ],
+    "cable12": [
+      -8,
+      2,
+      41
+    ]
+  },
+  "hierarchy": {
+    "container_energy": "energy",
+    "energy_input": "energy",
+    "energy_output": "energy",
+    "energy_back": "energy",
+    "cable1": "energy",
+    "cable2": "energy",
+    "cable3": "energy",
+    "cable4": "energy",
+    "cable5": "energy",
+    "cable6": "energy",
+    "cable7": "energy",
+    "cable8": "energy",
+    "cable9": "energy",
+    "cable10": "energy",
+    "cable11": "energy",
+    "cable12": "energy"
+  }
+}

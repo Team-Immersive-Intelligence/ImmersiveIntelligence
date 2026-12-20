@@ -1,0 +1,29 @@
+{
+  "origins": {
+    "item": [
+      8,
+      -16,
+      8
+    ],
+    "container_items": [
+      8,
+      -16,
+      8
+    ],
+    "item_input": [
+      8,
+      -16,
+      8
+    ],
+    "item_output": [
+      -15,
+      12,
+      13
+    ]
+  },
+  "hierarchy": {
+    "container_items": "item",
+    "item_input": "item",
+    "item_output": "item"
+  }
+}

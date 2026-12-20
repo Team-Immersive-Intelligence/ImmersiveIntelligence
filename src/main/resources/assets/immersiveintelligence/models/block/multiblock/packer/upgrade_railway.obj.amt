@@ -1,0 +1,59 @@
+{
+  "origins": {
+    "railway": [
+      0,
+      0,
+      0
+    ],
+    "railbed": [
+      8,
+      -15.475,
+      -8
+    ],
+    "railway_selection": [
+      8,
+      -14.3,
+      -8
+    ],
+    "railway_tracks1": [
+      -11.9962,
+      -15.0745,
+      -8
+    ],
+    "railway_tracks2": [
+      -4.0038,
+      -13.7255,
+      -8
+    ],
+    "railway_tracks3": [
+      3.9962,
+      -13.051,
+      -8
+    ],
+    "railway_tracks4": [
+      12.0038,
+      -13.051,
+      -8
+    ],
+    "railway_tracks5": [
+      20.0038,
+      -13.7255,
+      -8
+    ],
+    "railway_tracks6": [
+      27.9962,
+      -15.0745,
+      -8
+    ]
+  },
+  "hierarchy": {
+    "railbed": "railway",
+    "railway_selection": "railway",
+    "railway_tracks1": "railway",
+    "railway_tracks2": "railway",
+    "railway_tracks3": "railway",
+    "railway_tracks4": "railway",
+    "railway_tracks5": "railway",
+    "railway_tracks6": "railway"
+  }
+}

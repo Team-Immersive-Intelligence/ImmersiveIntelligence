@@ -1,0 +1,13 @@
+{
+  "comment": "Made by Pabilo8 with Blockbench",
+  "groups": {
+    "platform1": {
+      "scale": [
+        {
+          "time": 1.0,
+          "transform": [-1, 1, 1]
+        }
+      ]
+    }
+  }
+}

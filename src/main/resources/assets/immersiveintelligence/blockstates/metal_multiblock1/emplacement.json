@@ -69,7 +69,7 @@
         "model": "immersiveintelligence:multiblock/emplacement/emplacement_base.obj"
       },
       "true": {
-        "model": "immersiveintelligence:multiblock/emplacement/emplacement_base.obj"
+        "model": "immersiveintelligence:multiblock/emplacement/emplacement_flipped.obj"
       }
     },
     "boolean1": {
