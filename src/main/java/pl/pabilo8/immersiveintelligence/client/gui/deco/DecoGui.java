@@ -1045,8 +1045,8 @@ public abstract class DecoGui<T, C extends Container> extends GuiContainer
 	 */
 	public final boolean changeGUI(@Nullable IIGUI newGUI, @Nullable EasyNBT guiData, @Nullable EasyNBT contextData)
 	{
-		//Switch the Change GUI flag to prevent double saving
-		this.changeGUIFlag = true;
+		//A refresh keeps this screen open and still needs its close handler.
+		this.changeGUIFlag = newGUI!=gui;
 
 		//Save context-specific data first
 		onBeforeGuiChange(contextData);
