@@ -11,6 +11,11 @@ import pl.pabilo8.immersiveintelligence.common.util.ISerializableEnum;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Defines entity categories available to Emplacement target trees.
@@ -27,6 +32,9 @@ public enum TargetEntityType implements ISerializableEnum
 	VEHICLE(1<<4),
 	PROJECTILE(1<<5);
 
+	private static final List<Predicate<Entity>> VEHICLE_PREDICATES = new ArrayList<>(
+			Collections.singletonList(EntityVehicleBase.class::isInstance));
+
 	private final int mask;
 
 	TargetEntityType(int mask)
@@ -37,6 +45,14 @@ public enum TargetEntityType implements ISerializableEnum
 	public boolean matches(int entityTypeMask)
 	{
 		return (entityTypeMask&mask)!=0;
+	}
+
+	/**
+	 * Registers a vehicle predicate during mod initialisation.
+	 */
+	public static void registerVehiclePredicate(@Nonnull Predicate<Entity> predicate)
+	{
+		VEHICLE_PREDICATES.add(Objects.requireNonNull(predicate));
 	}
 
 	public static int getTypeMask(@Nonnull Entity entity)
@@ -50,8 +66,12 @@ public enum TargetEntityType implements ISerializableEnum
 			result |= PLAYER.mask;
 		if(entity instanceof INpc)
 			result |= NPC.mask;
-		if(entity instanceof EntityVehicleBase)
-			result |= VEHICLE.mask;
+		for(Predicate<Entity> predicate : VEHICLE_PREDICATES)
+			if(predicate.test(entity))
+			{
+				result |= VEHICLE.mask;
+				break;
+			}
 		if(entity instanceof EntityAmmoArtilleryProjectile)
 			result |= PROJECTILE.mask;
 		return result;

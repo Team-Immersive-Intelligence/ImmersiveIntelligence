@@ -9,6 +9,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -18,18 +22,20 @@ import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecoration.ConcreteDecorations;
+import pl.pabilo8.immersiveintelligence.common.entity.ammo.types.EntityAmmoProjectile;
 import pl.pabilo8.immersiveintelligence.common.util.IIStringUtil;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
+import javax.annotation.Nullable;
+import java.util.*;
 import java.util.Map.Entry;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
+ * Registers penetration properties and special ammunition damage handlers.
+ *
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 24.08.2026
+ * @updated 23.11.2026
  * @ii-approved 0.3.1
  * @since 05.03.2020
  */
@@ -59,6 +65,10 @@ public class PenetrationRegistry
 	 * Registry of PenetrationHandlers for entities
 	 */
 	private static final HashMap<Predicate<Entity>, IPenetrationHandler> REGISTERED_ENTITIES = new HashMap<>();
+	/**
+	 * Special ammunition damage handlers indexed by entity class.
+	 */
+	private static final HashMap<Class<? extends Entity>, ISpecialAmmoDamageHandler> SPECIAL_AMMO_DAMAGE_HANDLERS = new HashMap<>();
 	/**
 	 * Registry of PenetrationHandlers for blocks
 	 */
@@ -239,13 +249,13 @@ public class PenetrationRegistry
 
 		//Bricks, Stone, Rocks
 		registerState(state -> state.getBlock()==Blocks.BRICK_BLOCK||state.getBlock()==Blocks.BRICK_STAIRS||
-				(state.getBlock().getRegistryName()!=null&&(state.getBlock().getRegistryName().toString().equals("minecraft:brick_slab")||state.getBlock().getRegistryName().toString().equals("minecraft:brick_slab2"))),
+						(state.getBlock().getRegistryName()!=null&&(state.getBlock().getRegistryName().toString().equals("minecraft:brick_slab")||state.getBlock().getRegistryName().toString().equals("minecraft:brick_slab2"))),
 				PenetrationHandler.builder(PenetrationHardness.BRICKS, 1f, 250, PARTICLE_DEBRIS_BRICK)
 						.withHitSound(IISounds.hitStone)
 						.build()
 		);
 		registerState(state -> state.getBlock()==Blocks.STONEBRICK||state.getBlock()==Blocks.STONE_BRICK_STAIRS||
-				(state.getBlock().getRegistryName()!=null&&(state.getBlock().getRegistryName().toString().equals("minecraft:stone_brick_slab")||state.getBlock().getRegistryName().toString().equals("minecraft:stone_brick_slab2"))),
+						(state.getBlock().getRegistryName()!=null&&(state.getBlock().getRegistryName().toString().equals("minecraft:stone_brick_slab")||state.getBlock().getRegistryName().toString().equals("minecraft:stone_brick_slab2"))),
 				PenetrationHandler.builder(PenetrationHardness.BRICKS, 1f, 250, PARTICLE_DEBRIS_BRICK)
 						.withHitSound(IISounds.hitStone)
 						.build()
@@ -398,6 +408,14 @@ public class PenetrationRegistry
 	//--- Registration ---//
 
 	/**
+	 * Registers or replaces the special damage handler for an entity class and its subclasses.
+	 */
+	public static void registerSpecialAmmoDamageHandler(Class<? extends Entity> entityClass, ISpecialAmmoDamageHandler handler)
+	{
+		SPECIAL_AMMO_DAMAGE_HANDLERS.put(Objects.requireNonNull(entityClass), Objects.requireNonNull(handler));
+	}
+
+	/**
 	 * Registers a new penetration handler for a given BlockState
 	 *
 	 * @param check   BlockState check
@@ -467,6 +485,58 @@ public class PenetrationRegistry
 
 	//--- Getters ---//
 
+	/**
+	 * Checks if any entity class has a special ammunition damage handler.
+	 */
+	public static boolean hasSpecialAmmoDamageHandlers()
+	{
+		return !SPECIAL_AMMO_DAMAGE_HANDLERS.isEmpty();
+	}
+
+	/**
+	 * Returns special entity hits in travel order along the full projectile segment.
+	 */
+	public static List<RayTraceResult> traceSpecialAmmoHits(EntityAmmoProjectile projectile, Vec3d start, Vec3d end,
+															Set<Entity> ignored, Function<Entity, RayTraceResult> defaultTrace)
+	{
+		if(!hasSpecialAmmoDamageHandlers())
+			return Collections.emptyList();
+
+		World world = projectile.world;
+		AxisAlignedBB path = new AxisAlignedBB(start, end);
+		List<RayTraceResult> hits = new ArrayList<>();
+		for(Entry<Class<? extends Entity>, ISpecialAmmoDamageHandler> entry : SPECIAL_AMMO_DAMAGE_HANDLERS.entrySet())
+		{
+			Class<? extends Entity> entityClass = entry.getKey();
+			ISpecialAmmoDamageHandler handler = entry.getValue();
+			for(Entity entity : world.getEntitiesWithinAABB(entityClass, path.grow(handler.getTraceExpansion(entityClass))))
+			{
+				if(entity.isDead||ignored.contains(entity)||getSpecialAmmoDamageHandler(entity)!=handler)
+					continue;
+				RayTraceResult hit = handler.trace(projectile, entity, start, end, defaultTrace.apply(entity));
+				if(hit!=null&&hit.typeOfHit==RayTraceResult.Type.ENTITY)
+					hits.add(hit);
+			}
+		}
+		hits.sort(Comparator.comparingDouble(hit -> start.squareDistanceTo(hit.hitVec)));
+		return hits;
+	}
+
+	/**
+	 * Returns the handler for the most specific registered class, or null if no class matches.
+	 */
+	@Nullable
+	public static ISpecialAmmoDamageHandler getSpecialAmmoDamageHandler(Entity entity)
+	{
+		for(Class<?> entityClass = entity.getClass(); entityClass!=null; entityClass = entityClass.getSuperclass())
+		{
+			ISpecialAmmoDamageHandler handler = SPECIAL_AMMO_DAMAGE_HANDLERS.get(entityClass);
+			if(handler!=null)
+				return handler;
+		}
+		return null;
+	}
+
 	public static IPenetrationHandler getPenetrationHandler(IBlockState state)
 	{
 		for(Entry<Predicate<IBlockState>, IPenetrationHandler> e : REGISTERED_BLOCKS.entrySet())
@@ -488,4 +558,36 @@ public class PenetrationRegistry
 		return DEFAULT;
 	}
 
+	/**
+	 * Handles ammunition hits for entities with a custom damage system.
+	 *
+	 * @author Pabilo8 (pabilo@iiteam.net)
+	 * @since 23.11.2026
+	 */
+	@FunctionalInterface
+	public interface ISpecialAmmoDamageHandler
+	{
+		/**
+		 * Returns the extra search distance for parts outside the entity bounding box.
+		 */
+		default double getTraceExpansion(Class<? extends Entity> entityClass)
+		{
+			return 0;
+		}
+
+		/**
+		 * Applies the hit and returns true to stop the projectile trace.
+		 */
+		boolean handleDamage(EntityAmmoProjectile projectile, RayTraceResult hit);
+
+		/**
+		 * Returns a custom hit, the supplied default hit, or null to skip this entity.
+		 */
+		@Nullable
+		default RayTraceResult trace(EntityAmmoProjectile projectile, Entity entity, Vec3d start, Vec3d end,
+									 @Nullable RayTraceResult defaultHit)
+		{
+			return defaultHit;
+		}
+	}
 }
