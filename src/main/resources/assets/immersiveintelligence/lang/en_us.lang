@@ -765,6 +765,9 @@ tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pu
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
 tile.immersiveintelligence.mechanical_connector.steel_wheel.name=Steel Wheel
+tile.immersiveintelligence.mechanical_connector.wooden_axle.name=Wooden Axle
+tile.immersiveintelligence.mechanical_connector.steel_axle.name=Steel Axle
+tile.immersiveintelligence.mechanical_connector.aluminium_axle.name=Aluminium Axle
 
 tile.immersiveintelligence.small_crate.wooden_crate_box.name=Small Wooden Crate (Box)
 tile.immersiveintelligence.small_crate.wooden_crate_cube.name=Small Wooden Crate (Cube)

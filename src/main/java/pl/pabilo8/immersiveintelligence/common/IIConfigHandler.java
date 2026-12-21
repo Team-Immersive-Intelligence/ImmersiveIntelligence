@@ -3161,6 +3161,18 @@ public class IIConfigHandler
 			@Comment({"Torque loss, later multiplied by belt length.", BELTS})
 			public static float[] beltTorqueLoss = new float[]{0.05f, 0.1f, 0.01f};
 
+			@Comment("Fraction of torque lost per wooden axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float woodenAxleTorqueLoss = 0.025f;
+
+			@Comment("Fraction of torque lost per steel axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float steelAxleTorqueLoss = 0.05f;
+
+			@Comment("Fraction of torque lost per aluminium axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float aluminiumAxleTorqueLoss = 0.0125f;
+
 			@Comment({"Max length of the belt, works exactly like wires (measured in blocks).", BELTS})
 			public static int[] beltLength = new int[]{8, 16, 16};
 

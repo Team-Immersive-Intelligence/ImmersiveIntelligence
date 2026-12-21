@@ -1,0 +1,39 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block",
+    "textures": {
+      "#wooden": "immersiveintelligence:blocks/mechanical_device/axle/aluminium",
+      "particle": "immersiveintelligence:blocks/mechanical_device/axle/aluminium"
+    },
+    "custom": {
+      "flip-v": true
+    }
+  },
+  "variants": {
+    "inventory,type=aluminium_axle": [
+      {
+        "model": "immersiveintelligence:metal_device/axle/axle_inv.obj"
+      }
+    ],
+    "type": {
+      "aluminium_axle": {}
+    },
+    "facing": {
+      "down": {},
+      "up": {},
+      "north": {},
+      "south": {},
+      "west": {},
+      "east": {}
+    },
+    "_1dynamicrender": {
+      "false": {
+        "model": "immersiveengineering:ie_empty"
+      },
+      "true": {
+        "model": "immersiveintelligence:metal_device/axle/axle.obj"
+      }
+    }
+  }
+}

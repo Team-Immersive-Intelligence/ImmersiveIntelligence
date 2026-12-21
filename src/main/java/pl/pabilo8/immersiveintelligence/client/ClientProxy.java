@@ -91,6 +91,7 @@ import pl.pabilo8.immersiveintelligence.client.render.inserter.AdvancedInserterR
 import pl.pabilo8.immersiveintelligence.client.render.inserter.FluidInserterRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.inserter.InserterRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.item.*;
+import pl.pabilo8.immersiveintelligence.client.render.mechanical_device.AxleRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.mechanical_device.BeltModelStorage;
 import pl.pabilo8.immersiveintelligence.client.render.mechanical_device.MechanicalPumpRenderer;
 import pl.pabilo8.immersiveintelligence.client.render.mechanical_device.WheelRenderer;
@@ -482,6 +483,7 @@ public class ClientProxy extends CommonProxy
 		registerTileRenderer(SteamEngineRenderer.class);
 		registerTileRenderer(MechanicalPumpRenderer.class);
 		registerTileRenderer(WheelRenderer.class);
+		registerTileRenderer(AxleRenderer.class);
 		new BeltModelStorage().subscribeToList("mechanical/belt");
 
 		//Weapons (Items)

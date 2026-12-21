@@ -22,9 +22,7 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.common.property.Properties;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalConnector.IIBlockTypes_MechanicalConnector;
-import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityMechanicalConnectable;
-import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityWheelIron;
-import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.TileEntityWheelSteel;
+import pl.pabilo8.immersiveintelligence.common.block.rotary_device.tileentity.*;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIITileProvider;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.EnumTileProvider;
@@ -161,7 +159,7 @@ public class BlockIIMechanicalConnector extends BlockIITileProvider<IIBlockTypes
 	@Override
 	public boolean canIEBlockBePlaced(World world, BlockPos pos, IBlockState newState, EnumFacing side, float hitX, float hitY, float hitZ, EntityPlayer player, ItemStack stack)
 	{
-		return side.getAxis().isHorizontal();
+		return side.getAxis().isHorizontal()||TileEntityAxleBase.class.isAssignableFrom(newState.getValue(property).getTile());
 	}
 
 	public enum IIBlockTypes_MechanicalConnector implements IITileProviderEnum
@@ -171,6 +169,15 @@ public class BlockIIMechanicalConnector extends BlockIITileProvider<IIBlockTypes
 		IRON_WHEEL,
 		@IIBlockProperties(oreDict = "wheelSteel", needsCustomState = true)
 		@EnumTileProvider(tile = TileEntityWheelSteel.class)
-		STEEL_WHEEL
+		STEEL_WHEEL,
+		@IIBlockProperties(oreDict = "axleWood", needsCustomState = true)
+		@EnumTileProvider(tile = TileEntityAxleWooden.class)
+		WOODEN_AXLE,
+		@IIBlockProperties(oreDict = "axleSteel", needsCustomState = true)
+		@EnumTileProvider(tile = TileEntityAxleSteel.class)
+		STEEL_AXLE,
+		@IIBlockProperties(oreDict = "axleAluminium", needsCustomState = true)
+		@EnumTileProvider(tile = TileEntityAxleAluminium.class)
+		ALUMINIUM_AXLE
 	}
 }
