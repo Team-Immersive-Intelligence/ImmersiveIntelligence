@@ -274,7 +274,7 @@ public class IIRecipes
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidChloroplatinicAcid, 200),
 			new FluidStack(IIContent.fluidAmmonia, 200), null, null,
-			null, IIContent.itemMaterialDust.getStack(MaterialsDust.PLATINUM), 1600, 100);
+			null, IIContent.itemMaterialDust.getStack(MaterialsDust.PLATINUM, 2), 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200), null,
 			new IngredientStack("dustPotassiumHydroxide"), null, null,
