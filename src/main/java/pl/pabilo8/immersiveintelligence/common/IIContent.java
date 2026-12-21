@@ -30,6 +30,7 @@ import pl.pabilo8.immersiveintelligence.common.ammo.cores.*;
 import pl.pabilo8.immersiveintelligence.common.ammo.propellants.*;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.BlockIIDataDevice;
 import pl.pabilo8.immersiveintelligence.common.block.fortification.*;
+import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIFluidPipe;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDecoration;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice1;
@@ -375,6 +376,7 @@ public class IIContent
 	//devices
 	public static final BlockIIMetalDevice blockMetalDevice = new BlockIIMetalDevice();
 	public static final BlockIIMetalDevice1 blockMetalDevice1 = new BlockIIMetalDevice1();
+	public static final BlockIIFluidPipe blockFluidPipe = new BlockIIFluidPipe();
 	public static final BlockIIDataDevice blockDataConnector = new BlockIIDataDevice();
 	public static final BlockIISmallCrate blockSmallCrate = new BlockIISmallCrate();
 	public static final BlockIIClipboard blockClipboard = new BlockIIClipboard();

@@ -1,0 +1,20 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block",
+    "model": "immersiveengineering:metal_device/fluid_pipe.obj.ie",
+    "textures": {
+      "#pipe": "immersiveintelligence:blocks/mechanical_device/brass_fluid_pipe",
+      "particle": "immersiveintelligence:blocks/mechanical_device/brass_fluid_pipe"
+    },
+    "custom": {
+      "flip-v": true
+    }
+  },
+  "variants": {
+    "inventory,type=brass": [{}],
+    "type": {
+      "brass": {}
+    }
+  }
+}

@@ -762,6 +762,7 @@ tile.immersiveintelligence.mechanical_device.wooden_transmission_box.name=Wooden
 tile.immersiveintelligence.mechanical_device.creative_transmission_box.name=Creative Transmission Box
 tile.immersiveintelligence.mechanical_device.electric_engine.name=Electric Engine
 tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pump
+tile.immersiveintelligence.fluid_pipe.brass.name=Brass Fluid Pipe
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
 tile.immersiveintelligence.mechanical_connector.steel_wheel.name=Steel Wheel
