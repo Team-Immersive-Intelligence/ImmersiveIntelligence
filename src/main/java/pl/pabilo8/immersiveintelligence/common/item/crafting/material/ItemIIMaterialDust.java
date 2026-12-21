@@ -37,6 +37,9 @@ public class ItemIIMaterialDust extends ItemIISubItemsBase<MaterialsDust>
 		DURALUMINIUM,
 		STAINLESS_STEEL,
 		CHROMIUM,
-		SLAG
+		@IIItemProperties(oreDict = "dustPlatinumGroupResidue")
+		PLATINUM_GROUP_RESIDUE,
+		@IIItemProperties(oreDict = "dustRareEarthBlend")
+		RARE_EARTH_BLEND
 	}
 }

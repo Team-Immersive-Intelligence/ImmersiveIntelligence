@@ -68,6 +68,13 @@
         }
       }
     ],
+    "chloroplatinic_acid": [
+      {
+        "custom": {
+          "fluid": "chloroplatinic_acid"
+        }
+      }
+    ],
     "formic_acid": [
       {
         "custom": {

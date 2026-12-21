@@ -115,7 +115,8 @@ item.immersiveintelligence.material_dust.duraluminium.name=Duraluminium Grit
 item.immersiveintelligence.material_dust.tin.name=Tin Grit
 item.immersiveintelligence.material_dust.stainless_steel.name=Stainless Steel Grit
 item.immersiveintelligence.material_dust.chromium.name=Chromium Grit
-item.immersiveintelligence.material_dust.slag.name=Slag Dust
+item.immersiveintelligence.material_dust.platinum_group_residue.name=Platinum Group Residue
+item.immersiveintelligence.material_dust.rare_earth_blend.name=Rare Earth Blend
 
 item.immersiveintelligence.material_plate.platinum.name=Platinum Plate
 item.immersiveintelligence.material_plate.zinc.name=Zinc Plate
@@ -968,6 +969,7 @@ fluid.etching_acid=Etching Acid
 fluid.hydrofluoric_acid=Hydrofluoric Acid
 fluid.hydrochloric_acid=Hydrochloric Acid
 fluid.aqua_regia=Aqua Regia
+fluid.chloroplatinic_acid=Chloroplatinic Acid
 fluid.sulfuric_acid=Sulfuric Acid
 fluid.nitric_acid=Nitric Acid
 fluid.formic_acid=Formic Acid
@@ -1020,7 +1022,6 @@ dust.sulfur=Sulfur
 dust.sawdust=Sawdust
 dust.sand=Sand
 dust.gravel=Gravel
-dust.slag=Slag Dust
 
 #Sounds
 
