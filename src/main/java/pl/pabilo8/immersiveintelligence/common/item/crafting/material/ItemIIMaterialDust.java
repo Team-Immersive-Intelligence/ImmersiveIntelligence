@@ -7,6 +7,7 @@ import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum.IIItemProperties;
 import pl.pabilo8.immersiveintelligence.common.util.item.ItemIISubItemsBase;
 import pl.pabilo8.modworks.annotations.item.GeneratedItemModels;
+import pl.pabilo8.modworks.annotations.item.GeneratedSubItemModel;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -37,6 +38,8 @@ public class ItemIIMaterialDust extends ItemIISubItemsBase<MaterialsDust>
 		DURALUMINIUM,
 		STAINLESS_STEEL,
 		CHROMIUM,
-		SLAG
+		SLAG,
+		@GeneratedSubItemModel(customTexturePath = "immersiveengineering:items/material_dust_sulfur")
+		ARSENIC
 	}
 }

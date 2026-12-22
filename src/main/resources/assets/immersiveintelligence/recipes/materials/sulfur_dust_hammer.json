@@ -1,0 +1,17 @@
+{
+  "type": "forge:ore_shapeless",
+  "result": {
+    "item": "immersiveengineering:material",
+    "data": 25
+  },
+  "ingredients": [
+    {
+      "type": "forge:ore_dict",
+      "ore": "gemSulfur"
+    },
+    {
+      "item": "immersiveengineering:tool",
+      "data": 0
+    }
+  ]
+}

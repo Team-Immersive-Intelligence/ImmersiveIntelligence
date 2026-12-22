@@ -168,6 +168,7 @@ public class IIRecipes
 		ProjectileWorkshopRecipe.registerCoreRecipes();
 
 		addSiliconProcessingRecipes();
+		addSulfurProcessingRecipes();
 		addCircuitRecipes();
 		addDataProgrammingRecipes();
 		addPrintingRecipes();
@@ -880,6 +881,15 @@ public class IIRecipes
 				ItemStack.EMPTY,
 				400, 512
 		);
+	}
+
+	public static void addSulfurProcessingRecipes()
+	{
+		CrusherRecipe.addRecipe(
+				new ItemStack(IEContent.itemMaterial, 2, 25),
+				new IngredientStack("gemSulfur"),
+				6000
+		).addToSecondaryOutput(IIContent.itemMaterialDust.getStack(MaterialsDust.ARSENIC), 1f/3f);
 	}
 
 	public static void addInkRecipes()
