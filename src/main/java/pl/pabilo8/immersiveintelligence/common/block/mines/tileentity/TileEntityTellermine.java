@@ -4,15 +4,14 @@ import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Conn
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pl.pabilo8.immersiveintelligence.common.item.tools.ItemIITrenchShovel;
@@ -42,21 +41,18 @@ public class TileEntityTellermine extends TileEntityMineBase implements IAdvance
 		}
 	}
 
-	public boolean grass = false;
 	public int digLevel = 0;
 
 	@Override
 	public void readCustomNBT(NBTTagCompound nbtTagCompound, boolean b)
 	{
-		grass = nbtTagCompound.getBoolean("grass");
-		digLevel = nbtTagCompound.getInteger("digLevel");
+		digLevel = MathHelper.clamp(nbtTagCompound.getInteger("digLevel"), 0, 15);
 		super.readCustomNBT(nbtTagCompound, b);
 	}
 
 	@Override
 	public void writeCustomNBT(NBTTagCompound nbtTagCompound, boolean b)
 	{
-		nbtTagCompound.setBoolean("grass", grass);
 		nbtTagCompound.setInteger("digLevel", digLevel);
 		super.writeCustomNBT(nbtTagCompound, b);
 	}
@@ -69,24 +65,19 @@ public class TileEntityTellermine extends TileEntityMineBase implements IAdvance
 		//Digging the mine in
 		if(this.digLevel < 15&&heldItem.getItem().getToolClasses(heldItem).contains("shovel"))
 		{
+			if(world.isRemote)
+				return true;
 			heldItem.damageItem(1, player);
 			Material material = world.getBlockState(pos.down()).getMaterial();
 			if(Arrays.stream(MATCHING_MATERIALS).noneMatch(material1 -> material1==material))
 				return true;
-			digLevel += heldItem.getItem() instanceof ItemIITrenchShovel?5: 1;
+			digLevel = MathHelper.clamp(digLevel+(heldItem.getItem() instanceof ItemIITrenchShovel?5: 1), 0, 15);
+			markDirty();
+			world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 3);
 			world.playSound(pos.getX(), pos.getY()+1, pos.getZ(), SoundEvents.BLOCK_GRASS_BREAK, SoundCategory.BLOCKS, 1f, 1f, false);
 			return true;
 		}
-		//Placing grass on top
-		else if(digLevel==15&&heldItem.getItem() instanceof ItemBlock&&((ItemBlock)heldItem.getItem()).getBlock()==Blocks.TALLGRASS)
-		{
-			grass = true;
-			if(!player.isCreative())
-				heldItem.shrink(1);
-			world.playSound(pos.getX(), pos.getY()+1, pos.getZ(), SoundEvents.BLOCK_GRASS_BREAK, SoundCategory.BLOCKS, 1f, 1f, false);
-			return true;
-		}
-		return false;
+		return digLevel==15&&placeCover(player, heldItem);
 	}
 
 	@Override

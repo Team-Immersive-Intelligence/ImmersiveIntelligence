@@ -19,6 +19,7 @@ import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.RadioStation;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
+import pl.pabilo8.immersiveintelligence.common.block.mines.tileentity.TileEntityMineBase;
 import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
 import pl.pabilo8.immersiveintelligence.common.item.tools.ItemIIMineDetector;
 import pl.pabilo8.immersiveintelligence.common.util.IIStringUtil;
@@ -57,6 +58,8 @@ public class IIConfigHandler
 
 	public static void onConfigUpdate()
 	{
+		TileEntityMineBase.setAllowedCovers(IIConfig.Weapons.Mines.allowedCovers);
+
 		ItemIIMineDetector.detectableBlocks.clear();
 		for(String s : Tools.mineDetectorWhitelist)
 			if(s.startsWith("oreDict:"))
@@ -2694,6 +2697,16 @@ public class IIConfigHandler
 
 			public static class Mines
 			{
+				@Comment({"Block registry names for covers on buried landmines and tripmines.",
+						"All variants are allowed. Tall grass includes ferns. Missing blocks are ignored."})
+				public static String[] allowedCovers = {
+						"minecraft:tallgrass", "minecraft:snow_layer",
+						"minecraft:sapling", "minecraft:deadbush",
+						"minecraft:yellow_flower", "minecraft:red_flower", "minecraft:brown_mushroom", "minecraft:red_mushroom",
+						"minecraft:carpet",
+						"weather2:sand_layer"
+				};
+
 				@Comment({
 						"Changes color of the tripmine ",
 						"0 - steel",

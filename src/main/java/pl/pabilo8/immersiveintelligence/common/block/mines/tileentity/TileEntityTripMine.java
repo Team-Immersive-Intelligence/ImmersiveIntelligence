@@ -8,9 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -49,13 +47,11 @@ public class TileEntityTripMine extends TileEntityMineBase implements IAdvancedB
 		}
 	}
 
-	public boolean grass = false;
 	public int digLevel = 0;
 
 	@Override
 	public void readCustomNBT(NBTTagCompound nbtTagCompound, boolean b)
 	{
-		grass = nbtTagCompound.getBoolean("grass");
 		digLevel = MathHelper.clamp(nbtTagCompound.getInteger("digLevel"), 0, 15);
 		super.readCustomNBT(nbtTagCompound, b);
 	}
@@ -63,7 +59,6 @@ public class TileEntityTripMine extends TileEntityMineBase implements IAdvancedB
 	@Override
 	public void writeCustomNBT(NBTTagCompound nbtTagCompound, boolean b)
 	{
-		nbtTagCompound.setBoolean("grass", grass);
 		nbtTagCompound.setInteger("digLevel", digLevel);
 		super.writeCustomNBT(nbtTagCompound, b);
 	}
@@ -167,20 +162,7 @@ public class TileEntityTripMine extends TileEntityMineBase implements IAdvancedB
 			world.playSound(pos.getX(), pos.getY()+1, pos.getZ(), SoundEvents.BLOCK_GRASS_BREAK, SoundCategory.BLOCKS, 1f, 1f, false);
 			return true;
 		}
-		//Placing grass on top
-		else if(digLevel==15&&heldItem.getItem() instanceof ItemBlock&&((ItemBlock)heldItem.getItem()).getBlock()==Blocks.TALLGRASS)
-		{
-			if(world.isRemote)
-				return true;
-			grass = true;
-			markDirty();
-			world.notifyBlockUpdate(pos, world.getBlockState(pos), world.getBlockState(pos), 3);
-			if(!player.isCreative())
-				heldItem.shrink(1);
-			world.playSound(pos.getX(), pos.getY()+1, pos.getZ(), SoundEvents.BLOCK_GRASS_BREAK, SoundCategory.BLOCKS, 1f, 1f, false);
-			return true;
-		}
-		return false;
+		return digLevel==15&&placeCover(player, heldItem);
 	}
 
 	@Override

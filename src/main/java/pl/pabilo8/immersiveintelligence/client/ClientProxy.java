@@ -36,7 +36,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.event.TextureStitchEvent.Pre;
 import net.minecraftforge.client.model.ModelLoader;
@@ -111,9 +110,7 @@ import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.factory.AmmoComponentFluid;
-import pl.pabilo8.immersiveintelligence.common.block.data_device.tileentity.TileEntityDataMerger;
 import pl.pabilo8.immersiveintelligence.common.block.fortification.tileentity.TileEntityMineSign;
-import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice.IIBlockTypes_MetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.tileentity.conveyors.*;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockAluminiumChainFenceGate.TileEntityAluminiumChainFenceGate;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockAluminiumFenceGate.TileEntityAluminiumFenceGate;
@@ -121,8 +118,6 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockSteelFenceGate.TileEntitySteelFenceGate;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockWoodenChainFenceGate.TileEntityWoodenChainFenceGate;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.gate_multiblock.multiblock.MultiblockWoodenFenceGate.TileEntityWoodenFenceGate;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.BlockIIMetalMultiblock1.MetalMultiblocks1;
-import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.TileEntityVulcanizer;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCartStation;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCratePost;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySkyCrateStation;
@@ -155,6 +150,7 @@ import pl.pabilo8.immersiveintelligence.common.item.data.ItemIIFunctionalCircuit
 import pl.pabilo8.immersiveintelligence.common.item.tools.ItemIIDrillHead.DrillHeads;
 import pl.pabilo8.immersiveintelligence.common.item.weapons.ItemIIWeaponUpgrade;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
+import pl.pabilo8.immersiveintelligence.common.util.block.BlockIIBase;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIIFluid;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIIStateMappings;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIIStateMappings.DummyEnum;
@@ -188,7 +184,7 @@ public class ClientProxy extends CommonProxy
 	public static KeyBinding keybindVehicleGunUp, keybindVehicleGunDown, keybindVehicleGunLeft, keybindVehicleGunRight;
 	private EasyNBT storedGuiData = EasyNBT.newNBT();
 
-	private HashMap<Class<? extends TileEntityItemStackRenderer>, Block> TEISRRegistryQueue = new HashMap<>();
+	private HashMap<Class<? extends TileEntityItemStackRenderer>, Block> teisrQueue = new HashMap<>();
 
 	public ClientProxy()
 	{
@@ -578,7 +574,7 @@ public class ClientProxy extends CommonProxy
 		registerTileRenderer(DecontaminatorRenderer.class);
 
 		//Rubber processing machines renderers
-		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityVulcanizer.class, new VulcanizerRenderer().subscribeToList("multiblock/vulcanizer"));
+		registerTileRenderer(VulcanizerRenderer.class);
 		registerTileRenderer(CoagulatorRenderer.class);
 
 
@@ -757,10 +753,7 @@ public class ClientProxy extends CommonProxy
 		reloadManual();
 
 		//TESR Itemstacks
-		TEISRRegistryQueue.forEach(this::registerTEISR);
-		ForgeHooksClient.registerTESRItemStack(Item.getItemFromBlock(IIContent.blockMetalMultiblock1), MetalMultiblocks1.VULCANIZER.getMeta(), TileEntityVulcanizer.class);
-
-		ForgeHooksClient.registerTESRItemStack(Item.getItemFromBlock(IIContent.blockMetalDevice), IIBlockTypes_MetalDevice.DATA_MERGER.getMeta(), TileEntityDataMerger.class);
+		teisrQueue.forEach(this::registerTEISR);
 
 		//Fix colors for fluid ammo components on client
 		for(AmmoComponent component : AmmoRegistry.getAllComponents())
@@ -797,7 +790,7 @@ public class ClientProxy extends CommonProxy
 
 				//Register the item renderer (if applicable)
 				if(teisrBlock!=null&&rt.teisrClazz()!=TileEntityItemStackRenderer.class)
-					TEISRRegistryQueue.put(rt.teisrClazz(), teisrBlock);
+					teisrQueue.put(rt.teisrClazz(), teisrBlock);
 
 			} catch(InstantiationException|IllegalAccessException e)
 			{
@@ -806,9 +799,10 @@ public class ClientProxy extends CommonProxy
 	}
 
 
-	private void registerTEISR(Class<? extends TileEntityItemStackRenderer> rendererClass, Block item)
+	private void registerTEISR(Class<? extends TileEntityItemStackRenderer> rendererClass, Block block)
 	{
-		registerTEISR(rendererClass, Item.getItemFromBlock(item));
+		//noinspection DataFlowIssue
+		registerTEISR(rendererClass, block instanceof BlockIIBase<?> iiBlock?iiBlock.itemBlock: Item.getItemFromBlock(block));
 	}
 
 	private void registerTEISR(Class<? extends TileEntityItemStackRenderer> rendererClass, Item item)

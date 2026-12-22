@@ -11,7 +11,17 @@
     }
   },
   "variants": {
-    "dummy": {
+    "inventory,type=main": [
+      {
+        "model": "immersiveintelligence:ii_empty_teisr"
+      }
+    ],
+    "inventory,type=core": [
+      {
+        "model": "immersiveintelligence:ii_empty_teisr"
+      }
+    ],
+    "type": {
       "main": {
         "model": "immersiveintelligence:smartmodel/conn_empty"
       },

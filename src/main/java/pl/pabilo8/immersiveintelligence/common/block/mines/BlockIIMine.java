@@ -9,7 +9,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -46,9 +45,6 @@ public abstract class BlockIIMine extends BlockIITileProvider<IIBlockTypes_Mine>
 		setResistance(1.0F);
 		setLightOpacity(0);
 		IIContent.TILE_ENTITIES.add(tileClass);
-		//Register both MAIN and CORE for TEISR item rendering (Mines)
-		tesrList.add(IIBlockTypes_Mine.MAIN);
-		tesrList.add(IIBlockTypes_Mine.CORE);
 	}
 
 	@Override
@@ -76,12 +72,6 @@ public abstract class BlockIIMine extends BlockIITileProvider<IIBlockTypes_Mine>
 	}
 
 	protected abstract TileEntity getMineTileEntity();
-
-	@Deprecated
-	public EnumBlockRenderType getRenderType(IBlockState state)
-	{
-		return EnumBlockRenderType.MODEL;
-	}
 
 	@Override
 	public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side)
