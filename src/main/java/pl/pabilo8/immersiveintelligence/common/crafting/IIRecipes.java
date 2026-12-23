@@ -381,6 +381,11 @@ public class IIRecipes
 			new IngredientStack("dustArsenic"), null, null,
 			IIContent.itemMaterialDye.getStack(MaterialsDye.YELLOW), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 100),
+			new FluidStack(IIContent.fluidSulfuricAcid, 100),
+			new IngredientStack("dustArsenic"), null, null,
+			IIContent.itemMaterialDye.getStack(MaterialsDye.RED), 1600, 100);
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
