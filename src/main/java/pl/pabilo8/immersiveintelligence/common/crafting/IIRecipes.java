@@ -91,6 +91,7 @@ import pl.pabilo8.immersiveintelligence.common.item.crafting.ItemIIVulcanizerMol
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialBoule.MaterialsBoule;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialCatalyst.MaterialsCatalyst;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialDust.MaterialsDust;
+import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialDye.MaterialsDye;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialGem.MaterialsGem;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialIngot.MaterialsIngot;
 import pl.pabilo8.immersiveintelligence.common.item.crafting.material.ItemIIMaterialNugget.MaterialsNugget;
@@ -375,6 +376,10 @@ public class IIRecipes
 			new FluidStack(IIContent.gasNitrogen, 1000), null,
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
 			new FluidStack(IIContent.fluidNitricAcid, 1000), ItemStack.EMPTY, 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(FluidRegistry.WATER, 200), null,
+			new IngredientStack("dustArsenic"), null, null,
+			IIContent.itemMaterialDye.getStack(MaterialsDye.YELLOW), 1600, 100);
 
 		addInkRecipes();
 
