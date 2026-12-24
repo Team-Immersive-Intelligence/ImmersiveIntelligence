@@ -392,6 +392,15 @@ public class IIRecipes
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidBrine, 750),
 				new FluidStack(FluidRegistry.WATER, 750), new Object[]{"dustSalt"}, 3200);
 
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidFertilizer, 1000),
+				new FluidStack(FluidRegistry.WATER, 1000), new Object[]{"dustAmmoniumNitrate"}, 3200);
+
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHerbicide, 1000),
+				new FluidStack(IIContent.fluidAceticAcid, 1000), new Object[]{"dustIron"}, 3200);
+
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidDecontaminant, 1000),
+				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), new Object[]{"dustSodiumCarbonate"}, 3200);
+
 		recipeRegistry.register(new RecipeLogisticTagCraftingHandler().setRegistryName(ImmersiveIntelligence.MODID, "logi_tag_applying"));
 	}
 
