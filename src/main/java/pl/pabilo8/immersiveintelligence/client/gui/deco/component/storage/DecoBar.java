@@ -53,6 +53,10 @@ public class DecoBar extends DecoComponent<DecoBar>
 	 * If true, do not auto-detect mode from dimensions.
 	 */
 	private boolean horizontalModeExplicit = false;
+	/**
+	 * If true, the bar icon is placed on bottom for vertical or on left side for horizontal bars
+	 */
+	private boolean swapIconDirection = false;
 
 	public DecoBar(int x, int y)
 	{
@@ -74,12 +78,26 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 	/**
 	 * Forces horizontal/vertical rendering mode.
-	 * If you want automatic mode based on dimensions, don't call this.
+	 *
+	 * @return this bar instance for method chaining
+	 * @implNote If you want automatic mode based on dimensions, don't call this.
 	 */
 	public DecoBar withHorizontalMode(boolean horizontal)
 	{
 		this.horizontalMode = horizontal;
 		this.horizontalModeExplicit = true;
+		return this;
+	}
+
+	/**
+	 * Sets whether the bar icon direction should be swapped when rendered.
+	 *
+	 * @param swapIconDirection true to render the icon with its direction swapped, false to use the default direction
+	 * @return this bar instance for method chaining
+	 */
+	public DecoBar withSwappedIconDirection(boolean swapIconDirection)
+	{
+		this.swapIconDirection = swapIconDirection;
 		return this;
 	}
 
@@ -361,12 +379,14 @@ public class DecoBar extends DecoComponent<DecoBar>
 
 		if(!horizontalMode)
 		{
+			float iconX = swapIconDirection?x: (x+(width*0.5f));
+
 			//Draw the icon background
 			if(drawBackground)
 			{
 				TextureAtlasSprite iconBgSprite = ClientUtils.getSprite(iconBackgroundLocation);
 				draw.drawConnectedTexColorRect(
-						x+(width*0.5f)-9, y-9, 18, 18, IIColor.WHITE,
+						iconX-9, y-9, 18, 18, IIColor.WHITE,
 						32, 32, 4, 4,
 						iconBgSprite.getMinU(), iconBgSprite.getMaxU(),
 						iconBgSprite.getMinV(), iconBgSprite.getMaxV()
@@ -375,7 +395,7 @@ public class DecoBar extends DecoComponent<DecoBar>
 			//and the icon
 			TextureAtlasSprite iconSprite = ClientUtils.getSprite(iconLocation);
 			draw.drawTexColorRect(
-					x+(width*0.5f)-8, y-8, 16, 16, IIColor.WHITE,
+					iconX-8, y-8, 16, 16, IIColor.WHITE,
 					iconSprite.getMinU(), iconSprite.getMaxU(),
 					iconSprite.getMinV(), iconSprite.getMaxV()
 			);
@@ -383,7 +403,7 @@ public class DecoBar extends DecoComponent<DecoBar>
 		}
 
 		//Horizontal mode: draw icon on the right side of the bar, centered vertically
-		float iconCX = x+width-9;
+		float iconCX = swapIconDirection?(x-9): (x+width-9);
 		float iconCY = y+(height*0.5f);
 
 		if(drawBackground)

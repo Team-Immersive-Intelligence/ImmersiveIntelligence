@@ -7,7 +7,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -38,6 +37,7 @@ import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIITileProvider;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT.SyncEvents;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIBase;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
@@ -452,7 +452,7 @@ class RotaryDevicesHandlerTest extends GameTestBasic
 		MultiblockSawmill structure = mock(MultiblockSawmill.class);
 		when(structure.getSize()).thenReturn(new int[]{3, 3, 3});
 		when(structure.getPointsOfInterest(MultiblockPOI.ROTARY_INPUT)).thenReturn(new int[]{6});
-		when(structure.getRotation("rotary_input")).thenReturn(Rotation.CLOCKWISE_180);
+		when(structure.getRotation("rotary_input")).thenReturn(MultiblockLocalFacing.CLOCKWISE_180);
 		MultiblockSawmill.INSTANCE = structure;
 		try
 		{

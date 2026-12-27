@@ -61,22 +61,47 @@
         ]
       }
     },
-    "rotations": {
+    "triggers": {
       "type": "object",
-      "description": "Stores relative rotations of multiblock POIs, used for determining port directions.",
+      "description": "Maps clicked faces to occupied sub-block IDs. None points along the machine facing. Clockwise_180 is the usual front click. Valid entries replace the default trigger.",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/definitions/localFacing"
+      },
       "additionalProperties": {
-        "anyOf": [
+        "oneOf": [
           {
-            "type": "string",
-            "description": "Rotation of this POI in multiblock",
-            "enum": ["none", "clockwise_90", "clockwise_180", "counterclockwise_90"]
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ]
+      }
+    },
+    "rotations": {
+      "type": "object",
+      "description": "Stores the local face of each named port.",
+      "additionalProperties": {
+        "$ref": "#/definitions/localFacing"
       }
     },
     "tactile": {
       "type": "object",
       "description": "Stores AMT Tactiles information. One AMT group can have multiple Tactiles."
+    }
+  },
+  "definitions": {
+    "localFacing": {
+      "type": "string",
+      "enum": ["none", "clockwise_90", "clockwise_180", "counterclockwise_90", "up", "down"]
     }
   },
   "required": ["bounds", "positions"]

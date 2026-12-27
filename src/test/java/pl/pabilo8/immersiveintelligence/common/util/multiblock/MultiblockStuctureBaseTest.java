@@ -1,20 +1,53 @@
 package pl.pabilo8.immersiveintelligence.common.util.multiblock;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.Test;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests typed POI storage and hierarchy resolution in multiblock definitions.
+ * Tests multiblock positions, local faces and point of interest groups.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @since 09.08.2026
  */
 class MultiblockStuctureBaseTest
 {
+	@Test
+	void testLocalFaces()
+	{
+		for(EnumFacing facing : EnumFacing.Plane.HORIZONTAL)
+			for(boolean mirrored : new boolean[]{false, true})
+			{
+				assertEquals(facing, MultiblockLocalFacing.NONE.apply(facing, mirrored));
+				assertEquals(facing.getOpposite(), MultiblockLocalFacing.CLOCKWISE_180.apply(facing, mirrored));
+				assertEquals(mirrored?facing.rotateYCCW(): facing.rotateY(), MultiblockLocalFacing.CLOCKWISE_90.apply(facing, mirrored));
+				assertEquals(mirrored?facing.rotateY(): facing.rotateYCCW(), MultiblockLocalFacing.COUNTERCLOCKWISE_90.apply(facing, mirrored));
+				assertEquals(EnumFacing.UP, MultiblockLocalFacing.UP.apply(facing, mirrored));
+				assertEquals(EnumFacing.DOWN, MultiblockLocalFacing.DOWN.apply(facing, mirrored));
+			}
+	}
+
+	@Test
+	void testAlternateTriggerKeepsAnchor()
+	{
+		TestMultiblock multiblock = new TestMultiblock();
+		multiblock.offset = new BlockPos(1, 2, 1);
+		BlockPos anchor = new BlockPos(10, 64, -20);
+		BlockPos trigger = new BlockPos(3, 1, 4);
+		for(EnumFacing facing : EnumFacing.Plane.HORIZONTAL)
+		{
+			BlockPos centre = anchor.offset(facing, 3).down();
+			assertEquals(anchor, multiblock.getAnchor(centre.offset(facing.rotateY(), 2), trigger, facing, false));
+			assertEquals(anchor, multiblock.getAnchor(centre.offset(facing.rotateYCCW(), 2), trigger, facing, true));
+		}
+	}
+
 	@Test
 	void testParentPOIAppliesToChildren()
 	{

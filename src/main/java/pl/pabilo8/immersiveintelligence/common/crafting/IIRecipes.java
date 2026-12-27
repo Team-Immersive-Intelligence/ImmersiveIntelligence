@@ -61,6 +61,7 @@ import pl.pabilo8.immersiveintelligence.api.protection.protection.RadiationHandl
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.AtmosphericCondenser;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.FlowBattery;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.PrintingPress;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides;
@@ -193,6 +194,7 @@ public class IIRecipes
 
 		addDecontaminatorRecipes();
 		addElectrolyzerRecipes();
+		addFlowBatteryRecipes();
 		addAtmosphericCondenserRecipes();
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 1000), null,
@@ -623,6 +625,23 @@ public class IIRecipes
 		new AtmosphericCondenserRecipe(DimensionType.THE_END.getName(),
 				new FluidStack(IIContent.gasHydrogen, 65), new FluidStack(IIContent.gasNitrogen, 30),
 				new FluidStack(IIContent.gasArgon, 5), energy, ticks, AtmosphericCondenserRecipe.IMAGE_DIRECTORY.with("end.png"));
+	}
+
+	private static void addFlowBatteryRecipes()
+	{
+		FlowBatteryRecipe.addFluid(IIContent.fluidChromiumIron, IIContent.fluidChromiumIronCharged, FlowBattery.chromiumIronEfficiency);
+		FlowBatteryRecipe.addFluid(IIContent.fluidIronChloride, IIContent.fluidIronChlorideCharged, FlowBattery.ironChlorideEfficiency);
+		FlowBatteryRecipe.addFluid(IIContent.fluidLeadAcid, IIContent.fluidLeadAcidCharged, FlowBattery.leadAcidEfficiency);
+		FlowBatteryRecipe.addFluid(IIContent.fluidZincChloride, IIContent.fluidZincChlorideCharged, FlowBattery.zincChlorideEfficiency);
+
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidIronChloride, 1000),
+				new FluidStack(IIContent.fluidBrine, 1000), new Object[]{"dustIron"}, 4800);
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidChromiumIron, 1000),
+				new FluidStack(IIContent.fluidBrine, 1000), new Object[]{"dustIron", "dustChromium"}, 6400);
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidLeadAcid, 1000),
+				new FluidStack(IIContent.fluidSulfuricAcid, 1000), new Object[]{"dustLead"}, 4800);
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidZincChloride, 1000),
+				new FluidStack(IIContent.fluidBrine, 1000), new Object[]{"dustZinc"}, 3200);
 	}
 
 	private static void addElectrolyzerRecipes()

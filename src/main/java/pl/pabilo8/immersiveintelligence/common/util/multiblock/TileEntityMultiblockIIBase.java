@@ -13,7 +13,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
-import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -38,6 +37,7 @@ import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.IIMultiblockInterfaces.IAdvancedBounds;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.IIMultiblockInterfaces.IIIInventory;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 
 import javax.annotation.Nonnull;
@@ -534,23 +534,14 @@ public abstract class TileEntityMultiblockIIBase<T extends TileEntityMultiblockI
 		return getBlockPosForPos(getPOI(poi)[0]);
 	}
 
+	/**
+	 * Gets the world face of a named port.
+	 */
+	@Nullable
 	public final EnumFacing getDirection(String name)
 	{
-		Rotation rotation = multiblock.getRotation(name);
-		if(rotation==null)
-			return null;
-		return mirrorRotation(rotation).rotate(facing);
-	}
-
-	private Rotation mirrorRotation(Rotation rot)
-	{
-		if(!mirrored)
-			return rot;
-		if(rot==Rotation.CLOCKWISE_90)
-			return Rotation.COUNTERCLOCKWISE_90;
-		if(rot==Rotation.COUNTERCLOCKWISE_90)
-			return Rotation.CLOCKWISE_90;
-		return rot;
+		MultiblockLocalFacing direction = multiblock.getRotation(name);
+		return direction==null?null: direction.apply(facing, mirrored);
 	}
 
 	public UUID getUUID()

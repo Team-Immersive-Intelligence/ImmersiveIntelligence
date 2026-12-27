@@ -123,5 +123,6 @@ public class IIManualCategoryLogistics extends IIManualCategory
 		addEntry("chemical_bath");
 		addEntry("chemical_painter");
 		addEntry("electrolyzer");
+		addEntry("flow_battery");
 	}
 }

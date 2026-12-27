@@ -217,7 +217,8 @@ public enum IIGUI implements ISerializableEnum
 	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new),
 	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new),
 	ELECTRIC_ENGINE(TileEntityElectricEngine.class, ContainerElectricEngine::new),
-	DECONTAMINATOR(TileEntityDecontaminator.class, ContainerDecontaminator::new);
+	DECONTAMINATOR(TileEntityDecontaminator.class, ContainerDecontaminator::new),
+	FLOW_BATTERY(TileEntityFlowBattery.class, ContainerFlowBattery::new);
 
 	public final Class<? extends TileEntity> teClass;
 	public final Class<? extends Entity> entityClass;
@@ -335,6 +336,7 @@ public enum IIGUI implements ISerializableEnum
 		IIGUI.CHEMICAL_BATH.setClientTileGui(GuiChemicalBath::new);
 		IIGUI.SMALL_CHEMICAL_REACTOR.setClientTileGui(GuiSmallChemicalReactor::new);
 		IIGUI.ELECTROLYZER.setClientTileGui(GuiElectrolyzer::new);
+		IIGUI.FLOW_BATTERY.setClientTileGui(GuiFlowBattery::new);
 		IIGUI.PRECISION_ASSEMBLER.setClientTileGui(GuiPrecisionAssembler::new);
 		IIGUI.FUEL_STATION.setClientTileGui(GuiFuelStation::new);
 		IIGUI.DECONTAMINATOR.setClientTileGui(GuiDecontaminator::new);
