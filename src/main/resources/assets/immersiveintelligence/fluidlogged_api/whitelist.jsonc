@@ -93,6 +93,13 @@
     "canFluidFlow": false
   },
   {
+    "blockId": [
+      "immersiveintelligence:catwalk",
+      "immersiveintelligence:catwalk_stairs"
+    ],
+    "canFluidFlow": true
+  },
+  {
     "blockId": "immersiveintelligence:harbor_support",
     "canFluidFlow": true
   },

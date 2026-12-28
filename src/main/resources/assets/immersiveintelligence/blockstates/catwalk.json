@@ -1,0 +1,711 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "immersiveintelligence:catwalk/deck",
+    "uvlock": true
+  },
+  "variants": {
+    "facing": {
+      "north": {
+        "y": 0
+      },
+      "east": {
+        "y": 90
+      },
+      "south": {
+        "y": 180
+      },
+      "west": {
+        "y": 270
+      }
+    },
+    "type": {
+      "steel": {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/empty"
+        }
+      },
+      "steel_chain": {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/fortification/steel_chain_fence"
+        }
+      },
+      "aluminium": {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "rim": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_overlay",
+          "mesh": "immersiveintelligence:blocks/empty"
+        }
+      },
+      "aluminium_chain": {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "rim": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_overlay",
+          "mesh": "immersiveintelligence:blocks/fortification/aluminium_chain_fence"
+        }
+      }
+    },
+    "layout": {
+      "open": {},
+      "inner_post": {
+        "submodel": {
+          "north_west": {
+            "model": "immersiveintelligence:catwalk/post"
+          }
+        }
+      },
+      "inner_opposite": {
+        "submodel": {
+          "north_west": {
+            "model": "immersiveintelligence:catwalk/post"
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          }
+        }
+      },
+      "single_left_inner": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right"
+          },
+          "south_west": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 270
+          }
+        }
+      },
+      "single_right_inner": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          }
+        }
+      },
+      "single_both_inner_left": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south_west": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 270
+          }
+        }
+      },
+      "single_both_inner_right": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          }
+        }
+      },
+      "single_both_inner_pair": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          },
+          "south_west": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 270
+          }
+        }
+      },
+      "corner_both_inner": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "east_right": {
+            "model": "immersiveintelligence:catwalk/right_join",
+            "y": 90
+          },
+          "south_west": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 270
+          }
+        }
+      },
+      "landing": {
+        "submodel": {
+          "north_west": {
+            "model": "immersiveintelligence:catwalk/post"
+          },
+          "north_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 90
+          }
+        }
+      },
+      "landing_corner": {
+        "submodel": {
+          "north_west": {
+            "model": "immersiveintelligence:catwalk/post"
+          },
+          "north_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 90
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          }
+        }
+      },
+      "landing_all": {
+        "submodel": {
+          "north_west": {
+            "model": "immersiveintelligence:catwalk/post"
+          },
+          "north_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 90
+          },
+          "south_east": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 180
+          },
+          "south_west": {
+            "model": "immersiveintelligence:catwalk/post",
+            "y": 270
+          }
+        }
+      },
+      "single": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right"
+          }
+        }
+      },
+      "single_left": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right"
+          }
+        }
+      },
+      "single_right": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          }
+        }
+      },
+      "single_both": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          }
+        }
+      },
+      "corner": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "east_right": {
+            "model": "immersiveintelligence:catwalk/right",
+            "y": 90
+          }
+        }
+      },
+      "corner_left": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "east_right": {
+            "model": "immersiveintelligence:catwalk/right",
+            "y": 90
+          }
+        }
+      },
+      "corner_right": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "east_right": {
+            "model": "immersiveintelligence:catwalk/right_join",
+            "y": 90
+          }
+        }
+      },
+      "corner_both": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "east_right": {
+            "model": "immersiveintelligence:catwalk/right_join",
+            "y": 90
+          }
+        }
+      },
+      "straight": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right"
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/left",
+            "y": 180
+          },
+          "south_right": {
+            "model": "immersiveintelligence:catwalk/right",
+            "y": 180
+          }
+        }
+      },
+      "straight_end": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/left_join",
+            "y": 180
+          },
+          "south_right": {
+            "model": "immersiveintelligence:catwalk/right",
+            "y": 180
+          }
+        }
+      },
+      "straight_both": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "north_right": {
+            "model": "immersiveintelligence:catwalk/right_join"
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/left_join",
+            "y": 180
+          },
+          "south_right": {
+            "model": "immersiveintelligence:catwalk/right_join",
+            "y": 180
+          }
+        }
+      },
+      "end": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "south_right": {
+            "model": "immersiveintelligence:catwalk/right",
+            "y": 180
+          }
+        }
+      },
+      "end_join": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/left_join"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "south_right": {
+            "model": "immersiveintelligence:catwalk/right_join",
+            "y": 180
+          }
+        }
+      },
+      "closed": {
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/corner"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "west": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 270
+          },
+          "west_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 270
+          }
+        }
+      }
+    },
+    "inventory,type=steel": [
+      {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/corner"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "west": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 270
+          },
+          "west_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 270
+          }
+        }
+      }
+    ],
+    "inventory,type=steel_chain": [
+      {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/fortification/steel_chain_fence"
+        },
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/corner"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "west": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 270
+          },
+          "west_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 270
+          }
+        }
+      }
+    ],
+    "inventory,type=aluminium": [
+      {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "rim": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_overlay",
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/corner"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "west": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 270
+          },
+          "west_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 270
+          }
+        }
+      }
+    ],
+    "inventory,type=aluminium_chain": [
+      {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "rim": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_overlay",
+          "mesh": "immersiveintelligence:blocks/fortification/aluminium_chain_fence"
+        },
+        "submodel": {
+          "north": {
+            "model": "immersiveintelligence:catwalk/rail"
+          },
+          "north_left": {
+            "model": "immersiveintelligence:catwalk/corner"
+          },
+          "east": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 90
+          },
+          "east_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 90
+          },
+          "south": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 180
+          },
+          "south_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 180
+          },
+          "west": {
+            "model": "immersiveintelligence:catwalk/rail",
+            "y": 270
+          },
+          "west_left": {
+            "model": "immersiveintelligence:catwalk/corner",
+            "y": 270
+          }
+        }
+      }
+    ]
+  }
+}

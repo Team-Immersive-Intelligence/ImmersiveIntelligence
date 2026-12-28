@@ -48,6 +48,7 @@ import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechan
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice1;
 import pl.pabilo8.immersiveintelligence.common.block.simple.*;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIICatwalkBase.CatwalkType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecoration.ConcreteDecorations;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
@@ -361,6 +362,9 @@ public class IIContent
 	public static final BlockIISandbags blockSandbags = new BlockIISandbags();
 	public static final BlockIIClothDecoration blockClothDecoration = new BlockIIClothDecoration();
 	public static final BlockIIMetalDecoration blockMetalDecoration = new BlockIIMetalDecoration();
+	//catwalks
+	public static final BlockIICatwalk<CatwalkType> blockCatwalk = new BlockIICatwalk<>(CatwalkType.class, Material.IRON);
+	public static final BlockIICatwalkStairs<CatwalkType> blockCatwalkStairs = new BlockIICatwalkStairs<>(CatwalkType.class, Material.IRON);
 	//harbor decorations
 	public static final BlockIIHarbor blockHarbor = new BlockIIHarbor();
 	public static final BlockIIHarborSupport blockHarborSupport = new BlockIIHarborSupport();

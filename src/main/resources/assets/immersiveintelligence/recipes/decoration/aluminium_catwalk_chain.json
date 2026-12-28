@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "fff",
+    "sss"
+  ],
+  "key": {
+    "f": {
+      "item": "immersiveintelligence:metal_fortification",
+      "data": 2
+    },
+    "s": {
+      "type": "forge:ore_dict",
+      "ore": "scaffoldingAluminum"
+    }
+  },
+  "result": {
+    "item": "immersiveintelligence:catwalk",
+    "data": 3,
+    "count": 6
+  }
+}

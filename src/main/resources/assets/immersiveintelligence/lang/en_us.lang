@@ -814,6 +814,14 @@ tile.immersiveintelligence.wooden_fortification.wooden_brass_chain_fence.name=Wo
 tile.immersiveintelligence.wooden_fortification.wooden_aluminum_chain_fence.name=Wooden Aluminium Chain Fence
 
 #Harbor Decorations
+tile.immersiveintelligence.catwalk.steel.name=Steel Catwalk
+tile.immersiveintelligence.catwalk.steel_chain.name=Steel Chain-Link Catwalk
+tile.immersiveintelligence.catwalk_stairs.steel.name=Steel Catwalk Stairs
+tile.immersiveintelligence.catwalk_stairs.steel_chain.name=Steel Chain-Link Catwalk Stairs
+tile.immersiveintelligence.catwalk.aluminium.name=Aluminium Catwalk
+tile.immersiveintelligence.catwalk_stairs.aluminium.name=Aluminium Catwalk Stairs
+tile.immersiveintelligence.catwalk.aluminium_chain.name=Aluminium Chain-Link Catwalk
+tile.immersiveintelligence.catwalk_stairs.aluminium_chain.name=Aluminium Chain-Link Catwalk Stairs
 tile.immersiveintelligence.harbor.wooden_pier.name=Wooden Pier
 tile.immersiveintelligence.harbor.wooden_quay.name=Wooden Quay
 tile.immersiveintelligence.harbor_support.wooden_pier_support.name=Wooden Pier Support
