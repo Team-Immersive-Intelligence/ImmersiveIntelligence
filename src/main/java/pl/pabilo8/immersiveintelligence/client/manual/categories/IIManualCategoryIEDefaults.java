@@ -90,6 +90,11 @@ public class IIManualCategoryIEDefaults extends IIManualCategory
 				.addSource("belt_cloth", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.CLOTH)))
 				.addSource("belt_steel", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.STEEL)))
 				.addSource("belt_rubber", getSourceForItem(IIContent.itemMotorBelt.getStack(MotorBelt.RUBBER)))
+				.addSource("axles", getSourceForItems(
+						IIContent.blockMechanicalConnector.getStack(IIBlockTypes_MechanicalConnector.WOODEN_AXLE),
+						IIContent.blockMechanicalConnector.getStack(IIBlockTypes_MechanicalConnector.STEEL_AXLE),
+						IIContent.blockMechanicalConnector.getStack(IIBlockTypes_MechanicalConnector.ALUMINIUM_AXLE)
+				))
 				.addSource("gears", getSourceForItems(
 						IIContent.itemMotorGear.getStack(MotorGear.COPPER),
 						IIContent.itemMotorGear.getStack(MotorGear.BRASS),
