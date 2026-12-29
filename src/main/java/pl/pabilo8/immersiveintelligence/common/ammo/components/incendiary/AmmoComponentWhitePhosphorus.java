@@ -2,6 +2,7 @@ package pl.pabilo8.immersiveintelligence.common.ammo.components.incendiary;
 
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import blusunrize.immersiveengineering.common.util.IEPotions;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
@@ -14,10 +15,11 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.ComponentEffectShape;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.ComponentRole;
 import pl.pabilo8.immersiveintelligence.api.ammo.parts.AmmoComponent;
-import pl.pabilo8.immersiveintelligence.common.IILogger;
+import pl.pabilo8.immersiveintelligence.api.ammo.penetration.IPenetrationHandler;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.entity.ammo.component.EntityWhitePhosphorus;
@@ -26,13 +28,14 @@ import pl.pabilo8.immersiveintelligence.common.network.messages.MessageExplosion
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 
 import javax.annotation.Nullable;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
  * @author Avalon (avalon@iiteam.net)
- * @updated 06.03.2024
- * @updated 14.9.2024
+ * @updated 29.12.2026
  * @since 10.07.2021
  */
 public class AmmoComponentWhitePhosphorus extends AmmoComponent
@@ -71,6 +74,8 @@ public class AmmoComponentWhitePhosphorus extends AmmoComponent
 		main.motionY = -dir.y*0.75;
 		main.motionZ = -dir.z*0.75;
 
+		scorchBlocks(world, blockPos);
+
 		if(size > 0.2f)
 		{
 			//Set fire to surrounding blocks in a radius
@@ -91,9 +96,8 @@ public class AmmoComponentWhitePhosphorus extends AmmoComponent
 
 		switch(shape)
 		{
-			case ORB:
-			case STAR:
-			case CONE:
+			case ORB, STAR, CONE ->
+			{
 				main.motionX = 0;
 				main.motionY = 0.4;
 				main.motionZ = 0;
@@ -111,15 +115,34 @@ public class AmmoComponentWhitePhosphorus extends AmmoComponent
 					shrap.motionZ = vecDir.z*0.125f;
 					world.spawnEntity(shrap);
 				}
-				break;
-			case LINE:
-				IILogger.info("Line!");
+			}
+			case LINE ->
+			{
 				Set<BlockPos> blocks = IIUtils.getBlocksInOrb(world, blockPos, 1f);
 				for(BlockPos block : blocks)
 					if(world.isAirBlock(block))
 						world.setBlockState(block, Blocks.FIRE.getDefaultState());
-				break;
+			}
 		}
 		world.spawnEntity(main);
+	}
+
+	private static void scorchBlocks(World world, BlockPos centre)
+	{
+		Map<IBlockState, IPenetrationHandler> handlers = new IdentityHashMap<>();
+		int radius = 4;
+		for(BlockPos pos : BlockPos.getAllInBoxMutable(centre.add(-radius, -radius, -radius), centre.add(radius, radius, radius)))
+		{
+			double distance = pos.distanceSq(centre);
+			if(distance > radius*radius||!world.isBlockLoaded(pos))
+				continue;
+			IBlockState state = world.getBlockState(pos);
+			if(state.getBlock()==Blocks.AIR)
+				continue;
+			IPenetrationHandler handler = handlers.computeIfAbsent(state, PenetrationRegistry::getPenetrationHandler);
+			IBlockState burnt = handler.getFlammableVariant(state, (int)(1000-distance*100));
+			if(burnt!=null&&burnt!=state)
+				handler.placeBurntBlock(world, pos, burnt, 3);
+		}
 	}
 }

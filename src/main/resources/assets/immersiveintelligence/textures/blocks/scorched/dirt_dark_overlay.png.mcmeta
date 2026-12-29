@@ -1,0 +1,20 @@
+{
+  "ctm": {
+    "ctm_version": 1,
+    "type": "CTM",
+    "layer": "CUTOUT_MIPPED",
+    "textures": [
+      "immersiveintelligence:blocks/scorched/dirt_dark_overlay_ctm"
+    ],
+    "extra": {
+      "connect_to": [
+        {
+          "block": "immersiveintelligence:scorched",
+          "predicate": {
+            "type": "dirt"
+          }
+        }
+      ]
+    }
+  }
+}

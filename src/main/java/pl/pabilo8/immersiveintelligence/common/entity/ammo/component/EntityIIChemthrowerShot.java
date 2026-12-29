@@ -442,19 +442,20 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 
 		Fluid fluid = fluidStack.getFluid();
 		ChemthrowerEffect effect = ChemthrowerHandler.getEffect(fluid);
-		boolean hotFluid = fluid.getTemperature(fluidStack) > 1000;
+		int temperature = fluid.getTemperature(fluidStack);
+		boolean hotFluid = temperature > 1000;
 
 		if(effect!=null)
 			applyChemthrowerEffect(hit, fluidStack, effect);
-		else if(hit.entityHit!=null&&fluid.getTemperature(fluidStack) > 500)
+		else if(hit.entityHit!=null&&temperature > 500)
 		{
-			int damage = Math.abs(fluid.getTemperature(fluidStack)-300)/500;
+			int damage = (temperature-300)/500;
 			if(hit.entityHit.attackEntityFrom(DamageSource.LAVA, damage))
 				hit.entityHit.hurtResistantTime = (int)(hit.entityHit.hurtResistantTime*0.75f);
 		}
 
-		if(hit.typeOfHit==Type.BLOCK&&ignited)
-			applyBurningBlockImpact(hit);
+		if(hit.typeOfHit==Type.BLOCK&&(ignited||hotFluid))
+			applyBurningBlockImpact(hit, temperature+(ignited?Chemthrower.ignitionTemperatureBonus: 0));
 
 		if(hit.entityHit!=null)
 		{
@@ -479,12 +480,12 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			effect.applyToBlock(world, hit, shooter, thrower, fluidStack);
 	}
 
-	private void applyBurningBlockImpact(RayTraceResult hit)
+	private void applyBurningBlockImpact(RayTraceResult hit, int temperature)
 	{
 		BlockPos pos = hit.getBlockPos();
 		IBlockState state = world.getBlockState(pos);
 		IPenetrationHandler penetration = PenetrationRegistry.getPenetrationHandler(state);
-		if(PenetrationCache.dealBlockBurnDamage(world, Chemthrower.shotBlockBurnDamage, pos, penetration))
+		if(PenetrationCache.dealBlockBurnDamage(world, Chemthrower.shotBlockBurnDamage, temperature, pos, penetration))
 			return;
 
 		EnumFacing side = hit.sideHit==null?EnumFacing.UP: hit.sideHit;

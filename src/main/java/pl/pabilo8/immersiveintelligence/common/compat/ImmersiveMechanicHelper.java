@@ -4,8 +4,11 @@ import com.comd.im.entity.EntityCannonAmmo;
 import com.comd.im.entity.EntityMotocarette;
 import com.comd.im.entity.EntityRifleBullet;
 import com.comd.im.entity.EntityTank;
+import com.comd.im.init.InitBlocks;
 import com.comd.im.reference.Reference;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.RayTraceResult;
@@ -13,6 +16,8 @@ import net.minecraft.util.math.Vec3d;
 import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry;
 import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry.ISpecialAmmoDamageHandler;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.CoreType;
+import pl.pabilo8.immersiveintelligence.api.ammo.enums.PenetrationHardness;
+import pl.pabilo8.immersiveintelligence.api.ammo.penetration.PenetrationHandlerMetal;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity.emplacement.task.target.filter.TargetEntityType;
@@ -21,9 +26,10 @@ import pl.pabilo8.immersiveintelligence.common.entity.ammo.types.EntityAmmoProje
 import javax.annotation.Nullable;
 
 /**
- * Registers Immersive Mechanic vehicles for targeting and projectile damage.
+ * Registers block penetration, vehicle targeting and projectile damage for Immersive Mechanic.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
+ * @updated 29.12.2026
  * @since 21.12.2026
  */
 public class ImmersiveMechanicHelper extends IICompatModule implements ISpecialAmmoDamageHandler
@@ -50,11 +56,31 @@ public class ImmersiveMechanicHelper extends IICompatModule implements ISpecialA
 		PenetrationRegistry.registerSpecialAmmoDamageHandler(EntityTank.class, this);
 		PenetrationRegistry.registerSpecialAmmoDamageHandler(EntityMotocarette.class, this);
 		TargetEntityType.registerVehiclePredicate(ImmersiveMechanicHelper::isVehicle);
+
+		// Immersive Mechanic registers only some ores in the Ore Dictionary during init.
+		registerLike(Blocks.IRON_ORE, InitBlocks.SULFUR_ORE_BLOCK, InitBlocks.COPPER_ORE_BLOCK,
+				InitBlocks.TIN_ORE_BLOCK, InitBlocks.BAUXITE_ORE_BLOCK);
+		registerLike(Blocks.STONE, InitBlocks.LIMESTONE, InitBlocks.POLISHED_LIMESTONE);
+		registerLike(Blocks.STONEBRICK, InitBlocks.LIMESTONE_ROUGH_BRICK, InitBlocks.LIMESTONE_BRICK);
+
+		PenetrationRegistry.batchRegisterHandler(PenetrationHandlerMetal.get("bronze"), InitBlocks.BRONZE_BLOCK);
+		PenetrationRegistry.batchRegisterHandler(PenetrationHandlerMetal.create("durabronze", PenetrationHardness.IRON, 1.33f, 250f),
+				InitBlocks.DURABRONZE_BLOCK);
+		PenetrationRegistry.batchRegisterHandler(PenetrationHandlerMetal.get("iron"), InitBlocks.IRON_FRAME);
+		registerLike(IIContent.blockGearbox, InitBlocks.CLOCK_BLOCK, InitBlocks.MECH_BLOCK);
+		registerLike(IIContent.blockMetalDevice, InitBlocks.KILN_CONTROLLER, InitBlocks.INDUSTRIAL_WORKBENCH, InitBlocks.WORKBENCH_DUMMY);
+		registerLike(IIContent.blockMetalMultiblock0, InitBlocks.VEHICLE_ASSEMBLER);
 	}
 
 	@Override
 	public void postInit()
 	{
+	}
+
+	private static void registerLike(@Nullable Block source, Block... blocks)
+	{
+		if(source!=null)
+			PenetrationRegistry.batchRegisterHandler(PenetrationRegistry.getPenetrationHandler(source.getDefaultState()), blocks);
 	}
 
 	private static boolean isVehicle(Entity entity)

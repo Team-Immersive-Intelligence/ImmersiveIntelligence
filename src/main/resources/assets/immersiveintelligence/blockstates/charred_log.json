@@ -3,43 +3,29 @@
   "defaults": {
     "transform": "forge:default-block",
     "textures": {
-      "top": "immersiveintelligence:blocks/rubber_tree/log_top",
-      "bottom": "immersiveintelligence:blocks/rubber_tree/log_top",
-      "side": "immersiveintelligence:blocks/rubber_tree/log"
+      "top": "immersiveintelligence:blocks/scorched/log_top",
+      "bottom": "immersiveintelligence:blocks/scorched/log_top",
+      "side": "immersiveintelligence:blocks/scorched/log"
     },
     "model": "immersiveengineering:ie_pillar"
   },
   "variants": {
     "inventory,type=main": [
-      {
-        "textures": {
-          "top": "immersiveintelligence:blocks/charred_log/log_top",
-          "bottom": "immersiveintelligence:blocks/charred_log/log_top",
-          "side": "immersiveintelligence:blocks/charred_log/log"
-        }
-      }
+      {}
     ],
     "type": {
-      "main": {
-        "textures": {
-          "top": "immersiveintelligence:blocks/charred_log/log_top",
-          "bottom": "immersiveintelligence:blocks/charred_log/log_top",
-          "side": "immersiveintelligence:blocks/charred_log/log"
-        }
-      }
+      "main": {}
     },
     "axis": {
       "x": {
         "x": 90,
         "y": 90
       },
-      "y": {
-      },
+      "y": {},
       "z": {
         "x": 90
       },
-      "none": {
-      }
+      "none": {}
     }
   }
 }

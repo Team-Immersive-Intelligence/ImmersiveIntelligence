@@ -31,6 +31,7 @@ import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock0.BlockIIMetalMultiblock0.MetalMultiblocks0;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.BlockIIMetalMultiblock1.MetalMultiblocks1;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.BlockIIWoodenMultiblock.WoodenMultiblocks;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched.ScorchedType;
 import pl.pabilo8.immersiveintelligence.common.compat.jei.ingredients.JEIDustStackHelper;
 import pl.pabilo8.immersiveintelligence.common.compat.jei.ingredients.JEIDustStackRenderer;
 import pl.pabilo8.immersiveintelligence.common.item.ammo.gun.ItemIIAmmoRevolver.RevolverAmmoPart;
@@ -167,6 +168,13 @@ public class JEIHelper implements IModPlugin
 	{
 		modRegistry = registryIn;
 		//Blacklist
+		jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(IIContent.blockCharredLog));
+		jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(IIContent.blockScorchedPanel, 1, OreDictionary.WILDCARD_VALUE));
+		jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(IIContent.blockScorchedSlab, 1, OreDictionary.WILDCARD_VALUE));
+		for(ScorchedType type : IIContent.blockScorched.enumValues)
+			if(type!=ScorchedType.SILT)
+				jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(IIContent.blockScorched.getStack(type));
+
 		jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(IIContent.itemPunchtape, 1, 0));
 
 		jeiHelpers.getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(IIContent.itemPrintedPage, 1, 1));

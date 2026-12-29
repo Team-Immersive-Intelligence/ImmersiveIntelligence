@@ -26,6 +26,7 @@ import pl.pabilo8.immersiveintelligence.api.ammo.enums.ComponentRole;
 import pl.pabilo8.immersiveintelligence.api.ammo.parts.AmmoComponent;
 import pl.pabilo8.immersiveintelligence.api.ammo.parts.IAmmoTypeItem;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Weapons.AtomicExplosion;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIPotions;
 import pl.pabilo8.immersiveintelligence.common.IISounds;
@@ -41,13 +42,12 @@ import java.util.List;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 06.03.2024
+ * @updated 28.12.2026
  * @ii-approved 0.3.1
  * @since 10.07.2021
  */
 public class AmmoComponentNuke extends AmmoComponent
 {
-	public static final int EXPLOSION_SIZE = 56, EXPLOSION_POWER = 64;
 	private static final int BIOME_ARRAY_SIZE = 16*16;
 	private static final int FULL_CHUNK_PACKET_MASK = 65535;
 
@@ -73,9 +73,10 @@ public class AmmoComponentNuke extends AmmoComponent
 		IIPacketHandler.sendToClient(MessageExplosion.createNukeMessage(world, pos, multiplier));
 
 		BlockPos centre = new BlockPos(pos);
-		new IIExplosion(world, owner, pos, null, EXPLOSION_SIZE*multiplier, EXPLOSION_POWER,
-				ComponentEffectShape.ORB, false, true, false)
-				.doExplosion(false);
+		float radius = AtomicExplosion.explosionSize*multiplier;
+		if(radius > 0&&AtomicExplosion.explosionPower > 0)
+			new IIExplosion(world, owner, pos, null, radius, AtomicExplosion.explosionPower, ComponentEffectShape.ORB, false, true, false)
+					.doExplosion(false);
 
 		applyEntityEffects(world, centre, multiplier);
 
@@ -89,15 +90,20 @@ public class AmmoComponentNuke extends AmmoComponent
 
 	private void applyEntityEffects(World world, BlockPos centre, float multiplier)
 	{
-		AxisAlignedBB heatBox = new AxisAlignedBB(centre).grow(75*multiplier);
-		AxisAlignedBB radiationBox = new AxisAlignedBB(centre).grow(50*multiplier);
+		float radiationRadius = AtomicExplosion.radiationRadius*multiplier;
+		float flashRadius = AtomicExplosion.flashRadius*multiplier;
+		AxisAlignedBB area = new AxisAlignedBB(centre).grow(Math.max(flashRadius, radiationRadius));
 
-		for(EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, heatBox))
+		for(EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, area))
 		{
+			double distanceSq = entity.getDistanceSqToCenter(centre);
+			if(radiationRadius > 0&&distanceSq <= radiationRadius*radiationRadius)
+				entity.addPotionEffect(new PotionEffect(IIPotions.radiation, 4000, 0));
+			if(flashRadius <= 0||distanceSq > flashRadius*flashRadius)
+				continue;
+
 			entity.addPotionEffect(new PotionEffect(IEPotions.flashed, 40, 1));
 			entity.addPotionEffect(new PotionEffect(IIPotions.nuclearHeat, 40, 0));
-			if(radiationBox.intersects(entity.getEntityBoundingBox()))
-				entity.addPotionEffect(new PotionEffect(IIPotions.radiation, 4000, 0));
 
 			entity.hurtResistantTime = 0;
 			for(ItemStack stack : entity.getArmorInventoryList())

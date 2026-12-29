@@ -342,6 +342,9 @@ public class IIContent
 	public static final BlockIIRubberLeaves blockRubberLeaves = new BlockIIRubberLeaves();
 	public static final BlockIIRubberSapling blockRubberSapling = new BlockIIRubberSapling();
 	public static final BlockIICharredLog blockCharredLog = new BlockIICharredLog();
+	public static final BlockIIScorched blockScorched = new BlockIIScorched();
+	public static final BlockIIScorchedPanel blockScorchedPanel = new BlockIIScorchedPanel();
+	public static final BlockIIScorchedSlab blockScorchedSlab = new BlockIIScorchedSlab();
 	public static final BlockIIChemicalIngredient blockChemicalIngredient = new BlockIIChemicalIngredient();
 	//metal
 	@IBatchOredictRegister(oreDict = "ore")

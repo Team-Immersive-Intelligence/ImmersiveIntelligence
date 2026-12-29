@@ -1,0 +1,51 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "immersiveintelligence:blocks/scorched/dirt",
+    "all": "immersiveintelligence:blocks/scorched/dirt",
+    "overlay": "immersiveintelligence:blocks/scorched/dirt_overlay"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#all",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#all",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#all",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#all",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#all",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16.03125, 16],
+      "faces": {
+        "up": {
+          "texture": "#overlay",
+          "tintindex": 0,
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

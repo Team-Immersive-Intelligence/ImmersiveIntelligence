@@ -23,7 +23,7 @@ import java.util.List;
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @ii-approved 0.3.1
- * @updated 14.08.2026
+ * @updated 28.12.2026
  * @since 29.03.2024
  */
 public class PenetrationCache
@@ -110,18 +110,21 @@ public class PenetrationCache
 
 	//--- Block Burning ---//
 
-	/**
-	 * Applies burning damage and converts a block when the burn threshold is reached.
-	 *
-	 * @return true if the block has a valid burnt variant
-	 */
+	@Deprecated
 	public static boolean dealBlockBurnDamage(World world, float burnDamage, BlockPos pos, IPenetrationHandler pen)
+	{
+		return dealBlockBurnDamage(world, burnDamage, Integer.MAX_VALUE, pos, pen);
+	}
+
+	/**
+	 * Applies burn damage only if the temperature in kelvin can change the block.
+	 */
+	public static boolean dealBlockBurnDamage(World world, float burnDamage, int temperature, BlockPos pos, IPenetrationHandler pen)
 	{
 		if(world.isRemote||burnDamage <= 0||!pen.hasFlammableVariant())
 			return false;
 
-		IBlockState currentState = world.getBlockState(pos);
-		IBlockState burntState = pen.getFlammableVariant(currentState);
+		IBlockState burntState = pen.getFlammableVariant(world.getBlockState(pos), temperature);
 		if(burntState==null)
 			return false;
 
@@ -133,7 +136,7 @@ public class PenetrationCache
 		else
 		{
 			clearBlockCaches(dimensionBlockPos);
-			world.setBlockState(pos, burntState, 3);
+			return pen.placeBurntBlock(world, pos, burntState, 3);
 		}
 		return true;
 	}
@@ -159,7 +162,7 @@ public class PenetrationCache
 		cache.add(new DamageBlockPos(pos, hitpoints));
 	}
 
-	private static void clearBlockCaches(DamageBlockPos pos)
+	public static void clearBlockCaches(DamageBlockPos pos)
 	{
 		blockDamage.removeIf(cached -> cached.equals(pos));
 		blockBurnDamage.removeIf(cached -> cached.equals(pos));

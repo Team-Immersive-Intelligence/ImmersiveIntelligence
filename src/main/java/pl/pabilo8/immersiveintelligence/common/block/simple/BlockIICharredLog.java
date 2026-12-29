@@ -7,19 +7,22 @@ import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIICharredLog.CharredLogs;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched.ScorchedType;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIIBase;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.IIBlockEnum;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.IIBlockProperties;
+import pl.pabilo8.immersiveintelligence.common.util.block.IIBlockInterfaces.TernaryValue;
 import pl.pabilo8.immersiveintelligence.common.util.block.ItemBlockIIBase;
-import pl.pabilo8.immersiveintelligence.common.util.item.IICategory;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -27,6 +30,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
+ * @updated 28.12.2026
  * @since 08.12.2021
  */
 public class BlockIICharredLog extends BlockIIBase<CharredLogs>
@@ -37,7 +41,8 @@ public class BlockIICharredLog extends BlockIIBase<CharredLogs>
 		this.setHardness(2.0F);
 		this.setResistance(1F);
 		this.setFlammable(true);
-		setCategory(IICategory.RESOURCES);
+		setFullCube(true);
+		setLightOpacity(255);
 	}
 
 	@Nullable
@@ -68,9 +73,7 @@ public class BlockIICharredLog extends BlockIIBase<CharredLogs>
 	@Nonnull
 	public IBlockState getStateFromMeta(int meta)
 	{
-		return this.getDefaultState()
-				.withProperty(property, CharredLogs.values()[(int)Math.floor(meta/4f)])
-				.withProperty(BlockLog.LOG_AXIS, EnumAxis.values()[MathHelper.clamp(meta%3, 0, 3)]);
+		return getDefaultState().withProperty(BlockLog.LOG_AXIS, EnumAxis.values()[meta&3]);
 	}
 
 	@Override
@@ -102,6 +105,19 @@ public class BlockIICharredLog extends BlockIIBase<CharredLogs>
 	}
 
 	@Override
+	public void getDrops(@Nonnull NonNullList<ItemStack> drops, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, int fortune)
+	{
+		drops.add(IIContent.blockScorched.getStack(ScorchedType.SILT));
+	}
+
+	@Override
+	@Nonnull
+	protected ItemStack getSilkTouchDrop(@Nonnull IBlockState state)
+	{
+		return getStack(state.getValue(property));
+	}
+
+	@Override
 	public int damageDropped(IBlockState state)
 	{
 		return state.getValue(property).getMeta()*4;
@@ -118,7 +134,7 @@ public class BlockIICharredLog extends BlockIIBase<CharredLogs>
 
 	public enum CharredLogs implements IIBlockEnum
 	{
-		@IIBlockProperties(oreDict = "logCharred")
+		@IIBlockProperties(oreDict = "logCharred", hidden = TernaryValue.TRUE)
 		MAIN
 	}
 }

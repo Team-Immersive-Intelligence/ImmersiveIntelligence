@@ -653,7 +653,32 @@ tile.immersiveintelligence.rubber_log.rebbur.name=Latex Extraction Hole
 tile.immersiveintelligence.rubber_log.stripped.name=Stripped Latex Extraction Point
 tile.immersiveintelligence.rubber_leaves.rubber.name=Rubber Tree Leaves
 tile.immersiveintelligence.rubber_sapling.rubber.name=Rubber Tree Sapling
+
 tile.immersiveintelligence.charred_log.main.name=Charred Log
+tile.immersiveintelligence.scorched.silt.name=Silt
+tile.immersiveintelligence.scorched.dirt.name=Scorched Dirt
+tile.immersiveintelligence.scorched.dirt_dark.name=Dark Scorched Dirt
+tile.immersiveintelligence.scorched.grass.name=Scorched Grass
+tile.immersiveintelligence.scorched.stone.name=Scorched Stone
+tile.immersiveintelligence.scorched.bricks.name=Scorched Bricks
+tile.immersiveintelligence.scorched.cobblestone.name=Scorched Cobblestone
+tile.immersiveintelligence.scorched.cobblestone_dark.name=Dark Scorched Cobblestone
+tile.immersiveintelligence.scorched.planks.name=Scorched Planks
+tile.immersiveintelligence.scorched.crate.name=Scorched Crate
+tile.immersiveintelligence.scorched.barrel.name=Scorched Barrel
+tile.immersiveintelligence.scorched.scaffolding.name=Scorched Scaffolding
+tile.immersiveintelligence.scorched.trapdoor_bottom.name=Scorched Trapdoor
+tile.immersiveintelligence.scorched.trapdoor_top.name=Scorched Trapdoor
+tile.immersiveintelligence.scorched.rail_ns.name=Scorched Rail
+tile.immersiveintelligence.scorched.rail_ew.name=Scorched Rail
+tile.immersiveintelligence.scorched_slab.cobblestone.name=Scorched Cobblestone Slab
+tile.immersiveintelligence.scorched_slab.stone.name=Scorched Stone Slab
+tile.immersiveintelligence.scorched_slab.bricks.name=Scorched Brick Slab
+tile.immersiveintelligence.scorched_slab.planks.name=Scorched Wooden Slab
+tile.immersiveintelligence.scorched_panel.door_bottom.name=Scorched Door
+tile.immersiveintelligence.scorched_panel.door_top.name=Scorched Door
+tile.immersiveintelligence.scorched_panel.ladder.name=Scorched Ladder
+tile.immersiveintelligence.scorched_panel.trapdoor.name=Scorched Trapdoor
 
 tile.immersiveintelligence.advanced_explosives.rdx.name=RDX Explosives
 tile.immersiveintelligence.advanced_explosives.hmx.name=HMX Explosives
@@ -3625,6 +3650,7 @@ ii.config.EffectCrates=Effect Crates
 
 #Weapon Configs
 ii.config.Ammunition=Ammunition
+ii.config.AtomicExplosion=Atomic Explosion
 ii.config.Emplacement_Weapons=Emplacement Weapons
 ii.config.Grenade=Grenade
 ii.config.Mines=Mines

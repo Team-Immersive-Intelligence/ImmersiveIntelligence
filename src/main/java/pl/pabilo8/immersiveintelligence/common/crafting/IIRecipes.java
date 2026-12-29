@@ -76,6 +76,10 @@ import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecor
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIOre.Ores;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched.ScorchedType;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorchedPanel.PanelType;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorchedSlab.SlabType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIISmallCrate.IIBlockTypes_SmallCrate;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIPrintedPage.PageType;
@@ -554,18 +558,31 @@ public class IIRecipes
 		//Decontaminate wasteland
 		DecontaminatorHandler.register(IIContent.fluidDecontaminant.getName(), new Treatment()
 		{
+			private boolean isScorchedDirt(IBlockState state)
+			{
+				if(state.getBlock()!=IIContent.blockScorched)
+					return false;
+				ScorchedType type = state.getValue(IIContent.blockScorched.property);
+				return type==ScorchedType.DIRT||type==ScorchedType.DIRT_DARK;
+			}
+
 			@Override
 			public boolean matches(World world, BlockPos pos, IBlockState state)
 			{
-				return world.getBiome(pos)==IIContent.biomeWasteland;
+				return isScorchedDirt(state)||world.getBiome(pos)==IIContent.biomeWasteland;
 			}
 
 			@Override
 			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
 			{
-				IIUtils.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
-				RadiationHandler.INSTANCE.reduceRadiationAt(world.provider.getDimension(), pos,
-						IIConfig.Machines.Decontaminator.radiationReduction);
+				if(isScorchedDirt(state)&&!world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 3))
+					return false;
+				if(world.getBiome(pos)==IIContent.biomeWasteland)
+				{
+					IIUtils.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
+					RadiationHandler.INSTANCE.reduceRadiationAt(world.provider.getDimension(), pos,
+							IIConfig.Machines.Decontaminator.radiationReduction);
+				}
 				return true;
 			}
 		});
@@ -1152,10 +1169,26 @@ public class IIRecipes
 				new ItemStack(IEContent.itemMold, 1, 0),
 				600);
 
-		//Charred log to coke dust and sawdust
-		CrusherRecipe.addRecipe(OreDictionary.getOres("dustCoke").get(0).copy(), new IngredientStack(new ItemStack(IIContent.blockCharredLog)), 2024)
-				.addToSecondaryOutput(IIContent.itemMaterial.getStack(Materials.DUST_WOOD), 1f);
+		//Scorched blocks
+		addScorchedWoodRecipe(new ItemStack(IIContent.blockCharredLog));
+		for(PanelType type : IIContent.blockScorchedPanel.enumValues)
+			addScorchedWoodRecipe(IIContent.blockScorchedPanel.getStack(type));
+		for(SlabType type : IIContent.blockScorchedSlab.enumValues)
+			if(type.fullBlock.isWood())
+				addScorchedWoodRecipe(IIContent.blockScorchedSlab.getStack(type));
+			else
+				CrusherRecipe.addRecipe(IIContent.blockScorched.getStack(ScorchedType.SILT), IIContent.blockScorchedSlab.getIngredientStack(type, 1), 2024);
+		for(ScorchedType type : IIContent.blockScorched.enumValues)
+			if(type.isWood())
+				addScorchedWoodRecipe(IIContent.blockScorched.getStack(type));
+			else if(type!=ScorchedType.SILT)
+				CrusherRecipe.addRecipe(IIContent.blockScorched.getStack(ScorchedType.SILT), IIContent.blockScorched.getIngredientStack(type, 1), 2024);
+	}
 
+	private static void addScorchedWoodRecipe(ItemStack stack)
+	{
+		CrusherRecipe.addRecipe(BlockIIScorched.getCokeDust(), new IngredientStack(stack), 2024)
+				.addToSecondaryOutput(IIContent.itemMaterial.getStack(Materials.DUST_WOOD), 1f);
 	}
 
 	public static void addRotaryPowerRecipes()
