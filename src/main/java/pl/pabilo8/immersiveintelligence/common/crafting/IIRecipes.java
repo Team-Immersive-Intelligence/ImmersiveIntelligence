@@ -359,6 +359,17 @@ public class IIRecipes
 			new FluidStack(IIContent.fluidGlycerin, 500), null, null,
 			new FluidStack(IIContent.fluidNitroglycerin, 1000), ItemStack.EMPTY, 1600, 100);
 
+		//tier tbd
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitricAcid, 200),
+			new FluidStack(IIContent.fluidSulfuricAcid, 200),
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.DUST_WOOD)), null,
+			null, IIContent.itemMaterial.getStack(Materials.NITROCELLULOSE), 1600, 100);
+
+		//tier tbd
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidNitroglycerin, 200), null,
+			new IngredientStack(IIContent.itemMaterial.getStack(Materials.NITROCELLULOSE)), null,
+			null, IIContent.itemMaterial.getStack(Materials.DUST_CORDITE), 1600, 100);
+
 		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasHydrogen, 1000), null,
 			new IngredientStack("dustSulfur"), null,
