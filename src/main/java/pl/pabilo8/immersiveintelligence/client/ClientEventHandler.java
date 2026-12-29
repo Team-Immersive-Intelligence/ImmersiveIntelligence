@@ -262,11 +262,12 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 							model.bipedLeftArm.rotateAngleX *= 0.25f;
 							model.bipedRightArm.rotateAngleX = model.bipedLeftArm.rotateAngleX;
 						}
-					else if((item instanceof ItemIIGunBase||item instanceof ItemIIRailgunOverride)&&hand!=EnumHand.OFF_HAND)
+					else if(usesGunPose(item)&&hand!=EnumHand.OFF_HAND)
 					{
 						if(right)
 						{
-							living.setRenderYawOffset(living.rotationYawHead);
+							if(living.isRiding())
+								living.setRenderYawOffset(living.rotationYawHead);
 							boolean rail = item instanceof ItemIIRailgunOverride;
 
 							model.bipedRightArm.rotateAngleX = -1.65f+model.bipedHead.rotateAngleX;
@@ -739,6 +740,20 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 	public void onRenderLiving(RenderLivingEvent.Pre<?> event)
 	{
 		IIBipedWearableLayerRenderer.install(event.getRenderer(), false);
+
+		EntityLivingBase living = event.getEntity();
+		if(IEConfig.fancyItemHolding&&!living.isRiding()&&event.getRenderer().getMainModel() instanceof ModelBiped
+				&&living.getPrimaryHand()==EnumHandSide.RIGHT&&usesGunPose(living.getHeldItemMainhand().getItem()))
+		{
+			//Align both yaw values before RenderLivingBase interpolates the body rotation.
+			living.prevRenderYawOffset = living.prevRotationYawHead;
+			living.setRenderYawOffset(living.rotationYawHead);
+		}
+	}
+
+	private static boolean usesGunPose(Item item)
+	{
+		return item instanceof ItemIIGunBase||item instanceof ItemIIRailgunOverride;
 	}
 
 	@SubscribeEvent

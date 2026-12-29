@@ -117,7 +117,7 @@ public class SubmachinegunRenderer extends IIUpgradableItemRendererAMT<ItemIISub
 			(transform==TransformType.FIRST_PERSON_RIGHT_HAND?handAngle: offHandAngle).apply(preciseAim);
 		}
 		if(item.hasIIUpgrade(stack, WeaponUpgrade.FOLDING_STOCK))
-			foldingStock.apply(preciseAim);
+			foldingStock.apply(transform==TransformType.FIXED?1f: preciseAim);
 
 
 		//Don't show muzzle flash GUI

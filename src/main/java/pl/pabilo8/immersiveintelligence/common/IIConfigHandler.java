@@ -19,6 +19,7 @@ import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.RadioStation;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.Sawmill;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
+import pl.pabilo8.immersiveintelligence.common.block.mines.tileentity.TileEntityMineBase;
 import pl.pabilo8.immersiveintelligence.common.compat.IICompatModule;
 import pl.pabilo8.immersiveintelligence.common.item.tools.ItemIIMineDetector;
 import pl.pabilo8.immersiveintelligence.common.util.IIStringUtil;
@@ -57,6 +58,8 @@ public class IIConfigHandler
 
 	public static void onConfigUpdate()
 	{
+		TileEntityMineBase.setAllowedCovers(IIConfig.Weapons.Mines.allowedCovers);
+
 		ItemIIMineDetector.detectableBlocks.clear();
 		for(String s : Tools.mineDetectorWhitelist)
 			if(s.startsWith("oreDict:"))
@@ -261,8 +264,12 @@ public class IIConfigHandler
 				@Comment({"How long should the Chemthrower Shot entity stay on ground after contact (in ticks)"})
 				public static int shotRemainingTicks = 5;
 
-				@Comment({"Maximum burn damage dealt to blocks (requires)"})
+				@Comment("Burn damage per hot or ignited chemthrower shot.")
 				public static float shotBlockBurnDamage = 25f;
+
+				@Comment("Temperature increase when a chemthrower shot ignites. (in kelvin)")
+				@RangeInt(min = 0)
+				public static int ignitionTemperatureBonus = 500;
 
 				@Comment({"Size (half of the hitbox) of the chemthrower shot entity"})
 				public static float shotEntitySize = 0.5f;
@@ -1723,6 +1730,10 @@ public class IIConfigHandler
 			@Comment("Config for Projectiles, allows for changes to projectile velocity")
 			public static Ammunition ammunition;
 			@SubConfig
+			@LangKey("ii.config.AtomicExplosion")
+			@Comment("Atomic explosion settings. The ammunition multiplier scales radii in blocks. A zero radius disables the effect.")
+			public static AtomicExplosion atomicExplosion;
+			@SubConfig
 			@LangKey("item.immersiveintelligence.submachinegun.name")
 			@Comment("Config for the Submachinegun, allows for changes to reload time, aim time, recoil and enemy attract range.")
 			public static Submachinegun submachinegun;
@@ -1759,6 +1770,70 @@ public class IIConfigHandler
 			@Comment("Config for the Light Engineers armor. Allows for changes to upgrade energy and resource usage.")
 
 			public static LightEngineerArmor lightEngineerArmor;
+
+			/**
+			 * Sets the range of each atomic explosion effect.
+			 *
+			 * @author Pabilo8 (pabilo@iiteam.net)
+			 * @since 28.12.2026
+			 */
+			public static class AtomicExplosion
+			{
+				@Comment("Radius of the initial blast.")
+				@RangeInt(min = 0, max = 128)
+				public static int explosionSize = 56;
+
+				@Comment("Initial blast power. Higher values destroy more resistant blocks.")
+				@RangeInt(min = 0)
+				public static int explosionPower = 64;
+
+				@Comment("Outer wave radius. Burns foliage and wood and removes other fragile blocks.")
+				@RangeInt(min = 0, max = 128)
+				public static int blockRemovalRadius = 52;
+
+				@Comment("Middle wave radius. Also scorches soil.")
+				@RangeInt(min = 0, max = 256)
+				public static int scorchRadius = 35;
+
+				@Comment("Inner wave radius. Also scorches stone.")
+				@RangeInt(min = 0, max = 256)
+				public static int heavyScorchRadius = 32;
+
+				@Comment("Vaporize still and flowing water inside the inner wave, regardless of its temperature.")
+				public static boolean vaporizeWater = true;
+
+				@Comment("Temperature of the inner wave in kelvin.")
+				@RangeInt(min = 0)
+				public static int innerTemperature = 1600;
+
+				@Comment("Temperature of the middle wave in kelvin.")
+				@RangeInt(min = 0)
+				public static int middleTemperature = 1000;
+
+				@Comment("Temperature of the outer wave in kelvin.")
+				@RangeInt(min = 0)
+				public static int outerTemperature = 650;
+
+				@Comment("Maximum temperature drop in kelvin at the edge of each wave.")
+				@RangeInt(min = 0)
+				public static int edgeTemperatureDrop = 300;
+
+				@Comment("Distance in blocks over which each wave cools towards its edge. Set to zero to disable cooling.")
+				@RangeInt(min = 0, max = 256)
+				public static int edgeCoolingRange = 4;
+
+				@Comment("Radius of radiation exposure and persistent fallout.")
+				@RangeInt(min = 0, max = 256)
+				public static int radiationRadius = 72;
+
+				@Comment("Radius of the initial flash and heat damage.")
+				@RangeInt(min = 0, max = 256)
+				public static int flashRadius = 75;
+
+				@Comment("Radius of the residual heat after the initial flash.")
+				@RangeInt(min = 0, max = 256)
+				public static int heatRadius = 40;
+			}
 
 			public static class LightEngineerArmor
 			{
@@ -2024,6 +2099,10 @@ public class IIConfigHandler
 					@Comment({"Time without a target before the Tesla Coil starts charging down (in ticks)."})
 					@RangeInt(min = 0)
 					public static int chargeDownDelay = 20;
+
+					@Comment("Block impact temperature in kelvin. Wood burns at 500 K, soil at 900 K and stone at 1300 K.")
+					@RangeInt(min = 0)
+					public static int temperature = 1000;
 
 					@Comment({" \"reload\" time after dealing damage (in ticks)."})
 					public static int damageDelay = 2;
@@ -2694,6 +2773,16 @@ public class IIConfigHandler
 
 			public static class Mines
 			{
+				@Comment({"Block registry names for covers on buried landmines and tripmines.",
+						"All variants are allowed. Tall grass includes ferns. Missing blocks are ignored."})
+				public static String[] allowedCovers = {
+						"minecraft:tallgrass", "minecraft:snow_layer",
+						"minecraft:sapling", "minecraft:deadbush",
+						"minecraft:yellow_flower", "minecraft:red_flower", "minecraft:brown_mushroom", "minecraft:red_mushroom",
+						"minecraft:carpet",
+						"weather2:sand_layer"
+				};
+
 				@Comment({
 						"Changes color of the tripmine ",
 						"0 - steel",
@@ -3160,6 +3249,18 @@ public class IIConfigHandler
 
 			@Comment({"Torque loss, later multiplied by belt length.", BELTS})
 			public static float[] beltTorqueLoss = new float[]{0.05f, 0.1f, 0.01f};
+
+			@Comment("Fraction of torque lost per wooden axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float woodenAxleTorqueLoss = 0.025f;
+
+			@Comment("Fraction of torque lost per steel axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float steelAxleTorqueLoss = 0.05f;
+
+			@Comment("Fraction of torque lost per aluminium axle.")
+			@RangeDouble(min = 0, max = 1)
+			public static float aluminiumAxleTorqueLoss = 0.0125f;
 
 			@Comment({"Max length of the belt, works exactly like wires (measured in blocks).", BELTS})
 			public static int[] beltLength = new int[]{8, 16, 16};

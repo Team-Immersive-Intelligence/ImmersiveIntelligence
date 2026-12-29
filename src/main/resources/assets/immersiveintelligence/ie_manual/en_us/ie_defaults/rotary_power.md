@@ -50,6 +50,8 @@ Of the three materials, steel loses the largest share of its torque when each is
 |[crafting]{source:"belt_rubber"}|
 <br>**Rubber belts** fit both iron and steel wheels.
 They reach further and carry more torque than cloth belts, and have the lowest torque loss of the three materials.
+# axles
+|[crafting]{source:"axles"}| **Axles** are an alternative rotary power transmission method, especially useful for vertical connections. **Axles** have a higher torque loss in comparison to belts and wheels, but are cheaper to construct.
 # gears
 |[item_display]{source:"gears"}| **Gears** set the ratio between the inputs and outputs of a [Gearbox](#gearboxes). Gearing down gives more torque at the cost of a lower speed.
 The Gearbox averages the torque multipliers across its three slots. Empty slots count as a zero and an empty Gearbox transmits no power.

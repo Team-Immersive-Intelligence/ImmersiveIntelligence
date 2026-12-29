@@ -39,6 +39,8 @@ import pl.pabilo8.immersiveintelligence.common.item.ammo.ItemIIAmmoCasing.Casing
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.item.IICategory;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum.IIItemProperties;
+import pl.pabilo8.modworks.annotations.item.GeneratedItemModels;
+import pl.pabilo8.modworks.annotations.item.ItemModelType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -51,6 +53,7 @@ import java.util.function.Function;
  * @since 30.08.2019
  */
 @IIItemProperties(category = IICategory.WARFARE)
+@GeneratedItemModels(itemName = "naval_mine", type = ItemModelType.ITEM_SIMPLE_AUTOREPLACED)
 public class ItemIINavalMine extends ItemIIAmmoBase<EntityNavalMine> implements IItemScrollable
 {
 	public static final String NBT_CHAIN_LENGTH = "length";

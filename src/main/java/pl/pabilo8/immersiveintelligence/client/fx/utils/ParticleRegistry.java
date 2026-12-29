@@ -27,8 +27,8 @@ import pl.pabilo8.immersiveintelligence.client.fx.utils.IIParticleUtils.Position
 import pl.pabilo8.immersiveintelligence.client.fx.utils.ParticleProgram.ParticleArgumentException;
 import pl.pabilo8.immersiveintelligence.client.render.IReloadableModelContainer;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Graphics;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Weapons.AtomicExplosion;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
-import pl.pabilo8.immersiveintelligence.common.ammo.components.nuke.AmmoComponentNuke;
 import pl.pabilo8.immersiveintelligence.common.util.*;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 
@@ -724,7 +724,7 @@ public class ParticleRegistry
 				.withProperty(ParticleProperties.MAX_LIFETIME, 400);
 
 		//Compute the particle budgets
-		float effectExtent = MathHelper.clamp(size*AmmoComponentNuke.EXPLOSION_SIZE, 1f, AmmoComponentNuke.EXPLOSION_POWER+1f);
+		float effectExtent = MathHelper.clamp(size*AtomicExplosion.explosionSize, 1f, AtomicExplosion.explosionPower+1f);
 		float logSize = 1f+MathHelper.log2(Math.max(1, (int)effectExtent));
 
 		//Shockwave
@@ -736,7 +736,7 @@ public class ParticleRegistry
 
 		//Dust Cloud
 		float cloudSize = 3.5f;
-		int steps = (int)Math.ceil(AmmoComponentNuke.EXPLOSION_SIZE/cloudSize);
+		int steps = (int)Math.ceil(AtomicExplosion.explosionSize/cloudSize);
 		for(int i = 0; i < steps; i++)
 		{
 			int delay = 2*i;
@@ -793,7 +793,7 @@ public class ParticleRegistry
 		//Nuclear mushroom top
 		int initialMushroomTime = 60+MathHelper.ceil(mushroomHeight);
 		int mushroomLifetime = Math.max(20, lifetime/2);
-		steps = (int)Math.ceil(AmmoComponentNuke.EXPLOSION_SIZE*2/coreSize);
+		steps = (int)Math.ceil(AtomicExplosion.explosionSize*2/coreSize);
 		for(int i = 0; i < steps; i++)
 		{
 			int delay = initialMushroomTime+2*i;

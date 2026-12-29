@@ -12,6 +12,7 @@ import pl.pabilo8.immersiveintelligence.common.block.fortification.BlockIIMetalC
 import pl.pabilo8.immersiveintelligence.common.block.fortification.BlockIIWoodenChainFence.WoodenFortifications;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice.IIBlockTypes_MetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice1.IIBlockTypes_MechanicalDevice1;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIICatwalkBase.CatwalkType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIISmallCrate.IIBlockTypes_SmallCrate;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIISkycrateMount.SkycrateMounts;
@@ -81,6 +82,18 @@ public class IIManualCategoryLogistics extends IIManualCategory
 						IIContent.blockMetalFortification.getStack(MetalFortifications.ALUMINIUM_CHAIN_FENCE),
 						IIContent.blockWoodenFortification.getStack(WoodenFortifications.WOODEN_STEEL_CHAIN_FENCE),
 						IIContent.blockWoodenFortification.getStack(WoodenFortifications.WOODEN_BRASS_CHAIN_FENCE)
+				))
+				.addSource("catwalks", getSourceForItems(
+						IIContent.blockCatwalk.getStack(CatwalkType.STEEL),
+						IIContent.blockCatwalk.getStack(CatwalkType.STEEL_CHAIN),
+						IIContent.blockCatwalk.getStack(CatwalkType.ALUMINIUM),
+						IIContent.blockCatwalk.getStack(CatwalkType.ALUMINIUM_CHAIN)
+				))
+				.addSource("catwalk_stairs", getSourceForItems(
+						IIContent.blockCatwalkStairs.getStack(CatwalkType.STEEL),
+						IIContent.blockCatwalkStairs.getStack(CatwalkType.STEEL_CHAIN),
+						IIContent.blockCatwalkStairs.getStack(CatwalkType.ALUMINIUM),
+						IIContent.blockCatwalkStairs.getStack(CatwalkType.ALUMINIUM_CHAIN)
 				));
 
 		addEntry("medical_crate")

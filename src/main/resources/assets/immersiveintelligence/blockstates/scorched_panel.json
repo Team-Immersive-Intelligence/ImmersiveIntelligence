@@ -1,0 +1,163 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block"
+  },
+  "variants": {
+    "inventory,type=door_bottom": [
+      {
+        "model": "door_bottom",
+        "textures": {
+          "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+          "top": "immersiveintelligence:blocks/scorched/door_top"
+        }
+      }
+    ],
+    "inventory,type=door_top": [
+      {
+        "model": "door_top",
+        "textures": {
+          "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+          "top": "immersiveintelligence:blocks/scorched/door_top"
+        }
+      }
+    ],
+    "inventory,type=ladder": [
+      {
+        "model": "ladder",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/ladder",
+          "particle": "immersiveintelligence:blocks/scorched/ladder"
+        }
+      }
+    ],
+    "inventory,type=trapdoor": [
+      {
+        "model": "trapdoor_open",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+        }
+      }
+    ],
+    "facing=north,type=door_bottom": {
+      "model": "door_bottom",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 270
+    },
+    "facing=east,type=door_bottom": {
+      "model": "door_bottom",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      }
+    },
+    "facing=south,type=door_bottom": {
+      "model": "door_bottom",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 90
+    },
+    "facing=west,type=door_bottom": {
+      "model": "door_bottom",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 180
+    },
+    "facing=north,type=door_top": {
+      "model": "door_top",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 270
+    },
+    "facing=east,type=door_top": {
+      "model": "door_top",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      }
+    },
+    "facing=south,type=door_top": {
+      "model": "door_top",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 90
+    },
+    "facing=west,type=door_top": {
+      "model": "door_top",
+      "textures": {
+        "bottom": "immersiveintelligence:blocks/scorched/door_bottom",
+        "top": "immersiveintelligence:blocks/scorched/door_top"
+      },
+      "y": 180
+    },
+    "facing=north,type=ladder": {
+      "model": "ladder",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/ladder",
+        "particle": "immersiveintelligence:blocks/scorched/ladder"
+      }
+    },
+    "facing=east,type=ladder": {
+      "model": "ladder",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/ladder",
+        "particle": "immersiveintelligence:blocks/scorched/ladder"
+      },
+      "y": 90
+    },
+    "facing=south,type=ladder": {
+      "model": "ladder",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/ladder",
+        "particle": "immersiveintelligence:blocks/scorched/ladder"
+      },
+      "y": 180
+    },
+    "facing=west,type=ladder": {
+      "model": "ladder",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/ladder",
+        "particle": "immersiveintelligence:blocks/scorched/ladder"
+      },
+      "y": 270
+    },
+    "facing=north,type=trapdoor": {
+      "model": "trapdoor_open",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+      }
+    },
+    "facing=east,type=trapdoor": {
+      "model": "trapdoor_open",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+      },
+      "y": 90
+    },
+    "facing=south,type=trapdoor": {
+      "model": "trapdoor_open",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+      },
+      "y": 180
+    },
+    "facing=west,type=trapdoor": {
+      "model": "trapdoor_open",
+      "textures": {
+        "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+      },
+      "y": 270
+    }
+  }
+}

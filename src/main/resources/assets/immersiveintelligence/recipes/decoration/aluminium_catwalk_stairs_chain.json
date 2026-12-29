@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  c",
+    " c ",
+    "c  "
+  ],
+  "key": {
+    "c": {
+      "item": "immersiveintelligence:catwalk",
+      "data": 3
+    }
+  },
+  "result": {
+    "item": "immersiveintelligence:catwalk_stairs",
+    "data": 3,
+    "count": 3
+  }
+}

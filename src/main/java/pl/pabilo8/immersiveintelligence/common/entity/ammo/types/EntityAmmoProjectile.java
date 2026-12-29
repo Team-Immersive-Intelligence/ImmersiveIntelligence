@@ -20,6 +20,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry;
+import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry.ISpecialAmmoDamageHandler;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.CoreType;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.FuseType;
 import pl.pabilo8.immersiveintelligence.api.ammo.enums.HitEffect;
@@ -49,13 +50,14 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
  * Applies projectile physics, collision effects, and flight state persistence.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 06.10.2026
+ * @updated 23.11.2026
  * @ii-approved 0.3.1
  * @since 02.02.2024
  */
@@ -236,7 +238,7 @@ public class EntityAmmoProjectile extends EntityAmmoBase<EntityAmmoProjectile>
 		if(velocity > 0)
 		{
 			//Volumetric raytrace through the projectile's flight path
-			RayTraceResult traceResult = flightTracer.stepTrace(world, getPositionVector(), getNextPositionVector(), hit -> {
+			RayTraceResult traceResult = traceFlight(hit -> {
 				if(hit!=null)
 				{
 					//Proximity fuses don't use penetration logic
@@ -272,6 +274,24 @@ public class EntityAmmoProjectile extends EntityAmmoBase<EntityAmmoProjectile>
 		posX += motionX;
 		posY += motionY;
 		posZ += motionZ;
+	}
+
+	/**
+	 * Traces normal collisions and custom vehicle hits in travel order.
+	 */
+	@Nullable
+	protected final RayTraceResult traceFlight(Predicate<RayTraceResult> onHit)
+	{
+		Vec3d start = getPositionVector();
+		Vec3d end = getNextPositionVector();
+		if(PenetrationRegistry.hasSpecialAmmoDamageHandlers())
+		{
+			List<RayTraceResult> customHits = PenetrationRegistry.traceSpecialAmmoHits(this, start, end, ignoredEntities,
+					entity -> flightTracer.traceEntity(entity, start, end));
+			return flightTracer.stepTrace(world, start, end, customHits,
+					entity -> PenetrationRegistry.getSpecialAmmoDamageHandler(entity)==null, onHit);
+		}
+		return flightTracer.stepTrace(world, start, end, onHit);
 	}
 
 	/**
@@ -408,6 +428,10 @@ public class EntityAmmoProjectile extends EntityAmmoBase<EntityAmmoProjectile>
 		Entity other = hit.entityHit;
 		if(other.isDead)
 			return false;
+
+		ISpecialAmmoDamageHandler specialHandler = PenetrationRegistry.getSpecialAmmoDamageHandler(other);
+		if(specialHandler!=null)
+			return specialHandler.handleDamage(this, hit);
 
 		//Shoot down another bullet
 		if(other instanceof EntityAmmoBase)

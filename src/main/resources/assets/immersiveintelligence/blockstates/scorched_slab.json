@@ -1,0 +1,73 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block",
+    "model": "half_slab",
+    "textures": {
+      "particle": "#all",
+      "top": "#all",
+      "bottom": "#all",
+      "side": "#all"
+    }
+  },
+  "variants": {
+    "inventory,type=cobblestone": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone"
+        }
+      }
+    ],
+    "inventory,type=stone": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/stone"
+        }
+      }
+    ],
+    "inventory,type=bricks": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/bricks"
+        }
+      }
+    ],
+    "inventory,type=planks": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/planks"
+        }
+      }
+    ],
+    "type": {
+      "cobblestone": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone"
+        }
+      },
+      "stone": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/stone"
+        }
+      },
+      "bricks": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/bricks"
+        }
+      },
+      "planks": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/planks"
+        }
+      }
+    },
+    "half": {
+      "bottom": {
+        "model": "half_slab"
+      },
+      "top": {
+        "model": "upper_slab"
+      }
+    }
+  }
+}

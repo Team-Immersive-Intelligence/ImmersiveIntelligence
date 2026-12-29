@@ -21,6 +21,7 @@ dependencies {
 	compileOnly rfg.deobf("curse.maven:bwm-suite-246760:${mkxString('bwm_suite_version')}")
 	compileOnly rfg.deobf("com.github.jbredwards:fluidlogged-api:${mkxString('fluidlogged_api_version')}")
 	compileOnly rfg.deobf("curse.maven:scape-and-run-parasites-348025:${mkxString('srparasites_version')}")
+	compileOnly rfg.deobf("curse.maven:immersive-mechanic-1558774:${mkxString('immersive_mechanic_compile_version')}")
 
 	//IE addons
 	implementation rfg.deobf("curse.maven:immersive-petroleum-268250:${mkxString('immersive_petroleum_version')}")
@@ -30,10 +31,13 @@ dependencies {
 	compileOnly rfg.deobf("curse.maven:immersive-convergence-1465236:${mkxString('immersive_convergence_version')}")
 	compileOnly rfg.deobf("curse.maven:immersive-technology-359407:${mkxString('immersive_technology_compile_version')}")
 	compileOnly rfg.deobf("curse.maven:weather-2-remastered-695602:${mkxString('weather2_compile_version')}")
+	compileOnly rfg.deobf("curse.maven:minecraft-transport-simulator-286703:${mkxString('immersive_vehicles_compile_version')}")
 
 	runtimeOnly rfg.deobf("curse.maven:immersive-technology-359407:${mkxString('immersive_technology_version')}")
 	runtimeOnly "curse.maven:reauth-237701:${mkxString('reauth_version')}"
 	runtimeOnly "curse.maven:ctm-267602:${mkxString('ctm_version')}"
+
+	compileOnly rfg.deobf("curse.maven:flans-mod-5-5-2-317310:${mkxString('flans_mod_compile_version')}")
 
 	if (mkxBool('ii_script_junit', true)) {
 		testImplementation rfg.deobf("blusunrize:ImmersiveEngineering:${mkxString('immersive_engineering_version')}")

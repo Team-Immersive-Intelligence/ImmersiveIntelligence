@@ -30,6 +30,7 @@ import pl.pabilo8.immersiveintelligence.common.ammo.cores.*;
 import pl.pabilo8.immersiveintelligence.common.ammo.propellants.*;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.BlockIIDataDevice;
 import pl.pabilo8.immersiveintelligence.common.block.fortification.*;
+import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIFluidPipe;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDecoration;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice1;
@@ -47,6 +48,7 @@ import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechan
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice1;
 import pl.pabilo8.immersiveintelligence.common.block.simple.*;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIICatwalkBase.CatwalkType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecoration.ConcreteDecorations;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
@@ -340,6 +342,9 @@ public class IIContent
 	public static final BlockIIRubberLeaves blockRubberLeaves = new BlockIIRubberLeaves();
 	public static final BlockIIRubberSapling blockRubberSapling = new BlockIIRubberSapling();
 	public static final BlockIICharredLog blockCharredLog = new BlockIICharredLog();
+	public static final BlockIIScorched blockScorched = new BlockIIScorched();
+	public static final BlockIIScorchedPanel blockScorchedPanel = new BlockIIScorchedPanel();
+	public static final BlockIIScorchedSlab blockScorchedSlab = new BlockIIScorchedSlab();
 	public static final BlockIIChemicalIngredient blockChemicalIngredient = new BlockIIChemicalIngredient();
 	//metal
 	@IBatchOredictRegister(oreDict = "ore")
@@ -360,6 +365,9 @@ public class IIContent
 	public static final BlockIISandbags blockSandbags = new BlockIISandbags();
 	public static final BlockIIClothDecoration blockClothDecoration = new BlockIIClothDecoration();
 	public static final BlockIIMetalDecoration blockMetalDecoration = new BlockIIMetalDecoration();
+	//catwalks
+	public static final BlockIICatwalk<CatwalkType> blockCatwalk = new BlockIICatwalk<>(CatwalkType.class, Material.IRON);
+	public static final BlockIICatwalkStairs<CatwalkType> blockCatwalkStairs = new BlockIICatwalkStairs<>(CatwalkType.class, Material.IRON);
 	//harbor decorations
 	public static final BlockIIHarbor blockHarbor = new BlockIIHarbor();
 	public static final BlockIIHarborSupport blockHarborSupport = new BlockIIHarborSupport();
@@ -375,6 +383,7 @@ public class IIContent
 	//devices
 	public static final BlockIIMetalDevice blockMetalDevice = new BlockIIMetalDevice();
 	public static final BlockIIMetalDevice1 blockMetalDevice1 = new BlockIIMetalDevice1();
+	public static final BlockIIFluidPipe blockFluidPipe = new BlockIIFluidPipe();
 	public static final BlockIIDataDevice blockDataConnector = new BlockIIDataDevice();
 	public static final BlockIISmallCrate blockSmallCrate = new BlockIISmallCrate();
 	public static final BlockIIClipboard blockClipboard = new BlockIIClipboard();

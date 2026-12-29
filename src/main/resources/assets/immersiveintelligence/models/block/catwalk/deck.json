@@ -1,0 +1,74 @@
+{
+  "parent": "block/block",
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, -1.55, 0],
+      "scale": [0.45, 0.45, 0.45]
+    }
+  },
+  "textures": {
+    "particle": "immersiveintelligence:blocks/common/common_steel",
+    "floor": "immersiveintelligence:blocks/metal_decoration/steel_catwalk_floor",
+    "side": "immersiveintelligence:blocks/metal_decoration/steel_catwalk_side",
+    "rim": "immersiveintelligence:blocks/metal_decoration/steel_catwalk_overlay"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 8, 16],
+      "faces": {
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#floor"
+        },
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#floor",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [0, 8, 16, 16],
+          "texture": "#side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [0, 8.005, 0],
+      "to": [16, 8.005, 16],
+      "faces": {
+        "up": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#rim"
+        }
+      }
+    },
+    {
+      "from": [0, -0.005, 0],
+      "to": [16, -0.005, 16],
+      "faces": {
+        "down": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#rim",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

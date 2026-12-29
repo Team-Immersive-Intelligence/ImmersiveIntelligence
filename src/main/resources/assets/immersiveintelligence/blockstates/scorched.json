@@ -1,0 +1,222 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block",
+    "model": "cube_all"
+  },
+  "variants": {
+    "inventory,type=silt": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/silt"
+        }
+      }
+    ],
+    "inventory,type=dirt": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/dirt"
+        }
+      }
+    ],
+    "inventory,type=dirt_dark": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/dirt_dark"
+        }
+      }
+    ],
+    "inventory,type=grass": [
+      {
+        "model": "immersiveintelligence:scorched_grass"
+      }
+    ],
+    "inventory,type=stone": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/stone"
+        }
+      }
+    ],
+    "inventory,type=bricks": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/bricks"
+        }
+      }
+    ],
+    "inventory,type=cobblestone": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone"
+        }
+      }
+    ],
+    "inventory,type=cobblestone_dark": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone_dark"
+        }
+      }
+    ],
+    "inventory,type=planks": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/planks"
+        }
+      }
+    ],
+    "inventory,type=crate": [
+      {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/crate"
+        }
+      }
+    ],
+    "inventory,type=barrel": [
+      {
+        "model": "cube_bottom_top",
+        "textures": {
+          "top": "immersiveintelligence:blocks/scorched/barrel_top",
+          "bottom": "immersiveintelligence:blocks/scorched/barrel_top",
+          "side": "immersiveintelligence:blocks/scorched/barrel_side"
+        }
+      }
+    ],
+    "inventory,type=scaffolding": [
+      {
+        "model": "cube_bottom_top",
+        "textures": {
+          "top": "immersiveintelligence:blocks/scorched/planks",
+          "bottom": "immersiveintelligence:blocks/scorched/planks",
+          "side": "immersiveintelligence:blocks/scorched/scaffolding_side"
+        }
+      }
+    ],
+    "inventory,type=trapdoor_bottom": [
+      {
+        "model": "trapdoor_bottom",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+        }
+      }
+    ],
+    "inventory,type=trapdoor_top": [
+      {
+        "model": "trapdoor_top",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+        }
+      }
+    ],
+    "inventory,type=rail_ns": [
+      {
+        "model": "rail_flat",
+        "textures": {
+          "rail": "immersiveintelligence:blocks/scorched/rails"
+        }
+      }
+    ],
+    "inventory,type=rail_ew": [
+      {
+        "model": "rail_flat",
+        "textures": {
+          "rail": "immersiveintelligence:blocks/scorched/rails"
+        },
+        "y": 90
+      }
+    ],
+    "type": {
+      "silt": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/silt"
+        }
+      },
+      "dirt": {
+        "model": "immersiveintelligence:scorched_dirt"
+      },
+      "dirt_dark": {
+        "model": "immersiveintelligence:ii_all_overlay",
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/dirt_dark",
+          "block_particle": "immersiveintelligence:blocks/scorched/dirt_dark",
+          "overlay": "immersiveintelligence:blocks/scorched/dirt_dark_overlay"
+        }
+      },
+      "grass": {
+        "model": "immersiveintelligence:scorched_grass"
+      },
+      "stone": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/stone"
+        }
+      },
+      "bricks": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/bricks"
+        }
+      },
+      "cobblestone": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone"
+        }
+      },
+      "cobblestone_dark": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/cobblestone_dark"
+        }
+      },
+      "planks": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/planks"
+        }
+      },
+      "crate": {
+        "textures": {
+          "all": "immersiveintelligence:blocks/scorched/crate"
+        }
+      },
+      "barrel": {
+        "model": "cube_bottom_top",
+        "textures": {
+          "top": "immersiveintelligence:blocks/scorched/barrel_top",
+          "bottom": "immersiveintelligence:blocks/scorched/barrel_top",
+          "side": "immersiveintelligence:blocks/scorched/barrel_side"
+        }
+      },
+      "scaffolding": {
+        "model": "cube_bottom_top",
+        "textures": {
+          "top": "immersiveintelligence:blocks/scorched/planks",
+          "bottom": "immersiveintelligence:blocks/scorched/planks",
+          "side": "immersiveintelligence:blocks/scorched/scaffolding_side"
+        }
+      },
+      "trapdoor_bottom": {
+        "model": "trapdoor_bottom",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+        }
+      },
+      "trapdoor_top": {
+        "model": "trapdoor_top",
+        "textures": {
+          "texture": "immersiveintelligence:blocks/scorched/trapdoor"
+        }
+      },
+      "rail_ns": {
+        "model": "rail_flat",
+        "textures": {
+          "rail": "immersiveintelligence:blocks/scorched/rails"
+        }
+      },
+      "rail_ew": {
+        "model": "rail_flat",
+        "textures": {
+          "rail": "immersiveintelligence:blocks/scorched/rails"
+        },
+        "y": 90
+      }
+    }
+  }
+}

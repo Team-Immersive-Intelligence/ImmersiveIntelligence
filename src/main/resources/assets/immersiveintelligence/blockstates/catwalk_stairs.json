@@ -1,0 +1,201 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "immersiveintelligence:catwalk/stairs",
+    "_comment": "Offset Y by 8 - Z pixels across the full block. A vertical span of 2 sqrt(2) pixels keeps each inclined rail 2 pixels thick."
+  },
+  "variants": {
+    "facing": {
+      "north": {
+        "y": 0
+      },
+      "east": {
+        "y": 90
+      },
+      "south": {
+        "y": 180
+      },
+      "west": {
+        "y": 270
+      }
+    },
+    "type": {
+      "steel": {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      },
+      "steel_chain": {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/fortification/steel_chain_fence"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      },
+      "aluminium": {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor_stairs",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      },
+      "aluminium_chain": {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor_stairs",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "mesh": "immersiveintelligence:blocks/fortification/aluminium_chain_fence"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      }
+    },
+    "inventory,type=steel": [
+      {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      }
+    ],
+    "inventory,type=steel_chain": [
+      {
+        "textures": {
+          "mesh": "immersiveintelligence:blocks/fortification/steel_chain_fence"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      }
+    ],
+    "inventory,type=aluminium": [
+      {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor_stairs",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "mesh": "immersiveintelligence:blocks/empty"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      }
+    ],
+    "inventory,type=aluminium_chain": [
+      {
+        "textures": {
+          "particle": "immersiveintelligence:blocks/common/common_aluminium",
+          "frame": "immersiveintelligence:blocks/common/common_aluminium",
+          "floor": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_floor_stairs",
+          "side": "immersiveintelligence:blocks/metal_decoration/aluminium_catwalk_side",
+          "mesh": "immersiveintelligence:blocks/fortification/aluminium_chain_fence"
+        },
+        "submodel": {
+          "guides": {
+            "model": "immersiveintelligence:catwalk/guides",
+            "transform": {
+              "rotation": {
+                "x": -31.717474
+              },
+              "scale": [1, 1.61803399, 0.61803399],
+              "post-rotation": {
+                "x": 58.282526
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
