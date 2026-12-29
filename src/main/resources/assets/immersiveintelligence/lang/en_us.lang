@@ -500,6 +500,7 @@ item.immersiveintelligence.railgun_grenade_4bcal.bullet.name=Railgun Grenade
 item.immersiveintelligence.bullet.component.tnt.name=TNT
 item.immersiveintelligence.bullet.component.rdx.name=RDX
 item.immersiveintelligence.bullet.component.hmx.name=HMX
+item.immersiveintelligence.bullet.component.thermite.name=Thermite
 item.immersiveintelligence.bullet.component.white_phosphorus.name=White Phosphorus
 item.immersiveintelligence.bullet.component.firework.name=Fireworks
 item.immersiveintelligence.bullet.component.tesla.name=Electrostatic Charge Emitters

@@ -24,6 +24,7 @@ import pl.pabilo8.immersiveintelligence.common.ammo.components.*;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.explosives.AmmoComponentHMX;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.explosives.AmmoComponentRDX;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.explosives.AmmoComponentTNT;
+import pl.pabilo8.immersiveintelligence.common.ammo.components.incendiary.AmmoComponentThermite;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.incendiary.AmmoComponentWhitePhosphorus;
 import pl.pabilo8.immersiveintelligence.common.ammo.components.nuke.AmmoComponentNuke;
 import pl.pabilo8.immersiveintelligence.common.ammo.cores.*;
@@ -414,6 +415,7 @@ public class IIContent
 	public static final AmmoComponent ammoComponentRDX = new AmmoComponentRDX();
 	public static final AmmoComponent ammoComponentHMX = new AmmoComponentHMX();
 	public static final AmmoComponent ammoComponentNuke = new AmmoComponentNuke();
+	public static final AmmoComponent ammoComponentThermite = new AmmoComponentThermite();
 	public static final AmmoComponent ammoComponentWhitePhosphorus = new AmmoComponentWhitePhosphorus();
 	public static final AmmoComponent ammoComponentFirework = new AmmoComponentFirework();
 	public static final AmmoComponent ammoComponentTracerPowder = new AmmoComponentTracerPowder();

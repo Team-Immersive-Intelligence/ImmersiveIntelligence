@@ -691,6 +691,7 @@ public class CommonProxy implements IGuiHandler
 		AmmoRegistry.registerComponent(IIContent.ammoComponentRDX);
 		AmmoRegistry.registerComponent(IIContent.ammoComponentHMX);
 		AmmoRegistry.registerComponent(IIContent.ammoComponentNuke);
+		AmmoRegistry.registerComponent(IIContent.ammoComponentThermite);
 		AmmoRegistry.registerComponent(IIContent.ammoComponentWhitePhosphorus);
 		AmmoRegistry.registerComponent(IIContent.ammoComponentFirework);
 		AmmoRegistry.registerComponent(IIContent.ammoComponentTracerPowder);
