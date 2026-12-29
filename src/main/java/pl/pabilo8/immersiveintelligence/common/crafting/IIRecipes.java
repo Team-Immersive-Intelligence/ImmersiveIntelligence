@@ -333,9 +333,13 @@ public class IIRecipes
 			new IngredientStack("dustSodiumHydroxide"), null,
 			null, IIContent.itemMaterial.getStack(Materials.SODIUM_CARBONATE), 1600, 100);
 
-		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 100), null,
-			new IngredientStack("plateSilicon"), null,
-			null, IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE), 1600, 100);
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 1000), null,
+			new IngredientStack("dustPotassiumHydroxide"), null,
+			null, IIContent.itemMaterial.getStack(Materials.POTASSIUM_CARBONATE), 1600, 100);
+
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO, 500),
+			new FluidStack(IIContent.fluidMethanol, 500), null, null,
+			new FluidStack(IIContent.fluidAceticAcid, 1000), ItemStack.EMPTY, 1600, 100);
 
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidSulfuricAcid, 500),
 			new FluidStack(FluidRegistry.WATER, 500), null, null,
@@ -946,10 +950,18 @@ public class IIRecipes
 		);
 
 		ArcFurnaceRecipe.addRecipe(
-				IIContent.itemMaterialBoule.getStack(MaterialsBoule.SILICON),
-				new IngredientStack("dustQuartz", 6),
+				IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE),
+				new IngredientStack("sand"),
 				ItemStack.EMPTY,
 				400, 512
+		);
+
+		ArcFurnaceRecipe.addRecipe(
+				IIContent.itemMaterialBoule.getStack(MaterialsBoule.SILICON),
+				new IngredientStack(IIContent.itemMaterial.getStack(Materials.SILICON_DIOXIDE)),
+				ItemStack.EMPTY,
+				400, 512,
+				new ItemStack(Items.COAL)
 		);
 	}
 
