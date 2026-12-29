@@ -115,7 +115,8 @@ item.immersiveintelligence.material_dust.duraluminium.name=Duraluminium Grit
 item.immersiveintelligence.material_dust.tin.name=Tin Grit
 item.immersiveintelligence.material_dust.stainless_steel.name=Stainless Steel Grit
 item.immersiveintelligence.material_dust.chromium.name=Chromium Grit
-item.immersiveintelligence.material_dust.slag.name=Slag Dust
+item.immersiveintelligence.material_dust.platinum_group_residue.name=Platinum Group Residue
+item.immersiveintelligence.material_dust.rare_earth_blend.name=Rare Earth Blend
 
 item.immersiveintelligence.material_plate.platinum.name=Platinum Plate
 item.immersiveintelligence.material_plate.zinc.name=Zinc Plate
@@ -183,7 +184,6 @@ item.immersiveintelligence.material.sodium.name=Sodium
 item.immersiveintelligence.material.potassium.name=Potassium
 item.immersiveintelligence.material.ammonium_nitrate.name=Ammonium Nitrate
 item.immersiveintelligence.material.potassium_hydroxide.name=Potassium Hydroxide
-item.immersiveintelligence.material.potassium_carbonate.name=Potassium Carbonate
 item.immersiveintelligence.material.synthetic_rubber_crumbs.name=Synthetic Rubber Crumbs
 item.immersiveintelligence.material.silicon_dioxide.name=Silicon Dioxide
 item.immersiveintelligence.material.sodium_carbonate.name=Sodium Carbonate
@@ -1010,11 +1010,16 @@ fluid.ink_yellow=Yellow Ink
 
 fluid.etching_acid=Etching Acid
 fluid.hydrofluoric_acid=Hydrofluoric Acid
+fluid.hydrochloric_acid=Hydrochloric Acid
+fluid.aqua_regia=Aqua Regia
+fluid.chloroplatinic_acid=Chloroplatinic Acid
 fluid.sulfuric_acid=Sulfuric Acid
 fluid.nitric_acid=Nitric Acid
 fluid.formic_acid=Formic Acid
 
 fluid.oxygen=Oxygen
+fluid.nitrous_oxide=Nitrous Oxide
+fluid.nitrogen_dioxide=Nitrogen Dioxide
 fluid.hydrogen=Hydrogen
 fluid.chlorine=Chlorine
 fluid.carbon_dioxide=Carbon Dioxide
@@ -1065,7 +1070,6 @@ dust.sulfur=Sulfur
 dust.sawdust=Sawdust
 dust.sand=Sand
 dust.gravel=Gravel
-dust.slag=Slag Dust
 
 #Sounds
 
