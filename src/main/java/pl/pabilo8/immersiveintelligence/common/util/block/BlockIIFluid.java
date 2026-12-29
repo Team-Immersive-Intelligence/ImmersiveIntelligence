@@ -1,6 +1,7 @@
 package pl.pabilo8.immersiveintelligence.common.util.block;
 
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
+import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect_Potion;
 import blusunrize.immersiveengineering.common.util.IEDamageSources;
 import net.minecraft.block.material.Material;
@@ -25,6 +26,7 @@ import pl.pabilo8.immersiveintelligence.common.entity.ammo.component.EntityGasCl
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.function.Function;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -38,6 +40,7 @@ public class BlockIIFluid extends BlockFluidClassic
 	private int flammability = 0;
 	private int fireSpread = 0;
 	private PotionEffect[] potionEffects;
+	private ChemthrowerEffect chemthrowerEffect = null;
 
 	public BlockIIFluid(String name, Fluid fluid, Material material)
 	{
@@ -110,11 +113,22 @@ public class BlockIIFluid extends BlockFluidClassic
 
 	public void addToChemthrower()
 	{
-		if(potionEffects!=null)
-			ChemthrowerHandler.registerEffect(this.definedFluid,
-					isAcid?new ChemthrowerEffect_Acid(potionEffects): new ChemthrowerEffect_Potion(null, 0, potionEffects));
+		if(chemthrowerEffect==null&&potionEffects!=null)
+			this.chemthrowerEffect = isAcid?new ChemthrowerEffect_Acid(potionEffects): new ChemthrowerEffect_Potion(null, 0, potionEffects);
+		if(chemthrowerEffect!=null)
+			ChemthrowerHandler.registerEffect(this.definedFluid, chemthrowerEffect);
 		if(flammability > 0)
 			ChemthrowerHandler.registerFlammable(this.definedFluid);
+	}
+
+	public void setChemthrowerEffect(Function<PotionEffect[], ChemthrowerEffect> effectFunction)
+	{
+		this.chemthrowerEffect = effectFunction.apply(this.potionEffects);
+	}
+
+	public void setChemthrowerEffect(ChemthrowerEffect chemthrowerEffect)
+	{
+		this.chemthrowerEffect = chemthrowerEffect;
 	}
 
 	public static class ChemthrowerEffect_Acid extends ChemthrowerEffect_Potion

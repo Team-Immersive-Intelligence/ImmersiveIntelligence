@@ -1,0 +1,53 @@
+{
+  "origins": {
+    "fluid": [
+      8,
+      -16,
+      8
+    ],
+    "container_fluids": [
+      8,
+      -16,
+      8
+    ],
+    "fluid_input": [
+      8,
+      -16,
+      8
+    ],
+    "fluid_output": [
+      -15,
+      12,
+      13
+    ],
+    "fluid_gauge": [
+      -8,
+      14,
+      39
+    ],
+    "fluid_pipe_holder": [
+      8,
+      -16,
+      8
+    ],
+    "fluid_back": [
+      8,
+      -16,
+      8
+    ],
+    "fluid_pipe": [
+      8,
+      -16,
+      8
+    ]
+  },
+  "hierarchy": {
+    "container_fluids": "fluid",
+    "fluid_input": "fluid",
+    "fluid_output": "fluid",
+    "fluid_gauge": "fluid",
+    "fluid_pipe_holder": "fluid",
+    "fluid_back": "fluid",
+    "fluid_pipe": "fluid"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "origins": {
+    "drone": [
+      0.271,
+      8.5123,
+      -0.629
+    ],
+    "sprinkler": [
+      0.5,
+      0.5,
+      -0.5
+    ],
+    "motor_left": [
+      0.5,
+      10.735,
+      -11.125
+    ],
+    "propeller_left": [
+      0.5,
+      14.72,
+      -12.5
+    ],
+    "air_left": [
+      0.5,
+      15.3451,
+      -12.5
+    ],
+    "motor_right": [
+      0.5,
+      10.735,
+      10.125
+    ],
+    "propeller_right": [
+      0.5,
+      14.72,
+      11.5
+    ],
+    "air_right": [
+      0.5,
+      15.3451,
+      11.5
+    ],
+    "stabiliser": [
+      -13,
+      3,
+      3
+    ]
+  },
+  "hierarchy": {
+    "sprinkler": "drone",
+    "motor_left": "drone",
+    "propeller_left": "motor_left",
+    "air_left": "propeller_left",
+    "motor_right": "drone",
+    "propeller_right": "motor_right",
+    "air_right": "propeller_right",
+    "stabiliser": "drone"
+  }
+}

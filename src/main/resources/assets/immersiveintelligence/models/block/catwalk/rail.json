@@ -1,0 +1,59 @@
+{
+  "textures": {
+    "particle": "immersiveintelligence:blocks/common/common_steel",
+    "frame": "immersiveintelligence:blocks/common/common_steel",
+    "mesh": "immersiveintelligence:blocks/empty"
+  },
+  "elements": [
+    {
+      "from": [2, 22, 0],
+      "to": [14, 24, 2],
+      "faces": {
+        "up": {
+          "uv": [3.5, 0, 6.5, 0.5],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [3.5, 0, 6.5, 0.5],
+          "texture": "#frame"
+        },
+        "north": {
+          "uv": [3.5, 0, 6.5, 0.5],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [3.5, 0, 6.5, 0.5],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "from": [2, 8, 1],
+      "to": [8, 22, 1],
+      "faces": {
+        "north": {
+          "uv": [9, 0, 15, 14],
+          "texture": "#mesh"
+        },
+        "south": {
+          "uv": [10, 0, 16, 14],
+          "texture": "#mesh"
+        }
+      }
+    },
+    {
+      "from": [8, 8, 1],
+      "to": [14, 22, 1],
+      "faces": {
+        "north": {
+          "uv": [9, 0, 15, 14],
+          "texture": "#mesh"
+        },
+        "south": {
+          "uv": [8, 0, 14, 14],
+          "texture": "#mesh"
+        }
+      }
+    }
+  ]
+}

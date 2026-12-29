@@ -110,6 +110,16 @@ public class FactoryTracer
 	@Nullable
 	public RayTraceResult stepTrace(World world, Vec3d posStart, Vec3d posEnd, Predicate<RayTraceResult> onHit)
 	{
+		return stepTrace(world, posStart, posEnd, Collections.emptyList(), null, onHit);
+	}
+
+	/**
+	 * Processes supplied entity hits in travel order together with normal collisions.
+	 */
+	@Nullable
+	public RayTraceResult stepTrace(World world, Vec3d posStart, Vec3d posEnd, List<RayTraceResult> customHits,
+									@Nullable Predicate<Entity> includeEntity, Predicate<RayTraceResult> onHit)
+	{
 		Vec3d difference = posEnd.subtract(posStart);
 		double totalDist = difference.lengthVector();
 		double stepLength = MathHelper.clamp(precision, 0.0625, 1);
@@ -117,7 +127,8 @@ public class FactoryTracer
 		Vec3d step = difference.scale(1d/totalSteps);
 
 		//Cache entities
-		List<Entity> allEntities = allowEntities?listAllEntities(world, posStart, posEnd): null;
+		List<Entity> allEntities = allowEntities?listAllEntities(world, posStart, posEnd, includeEntity): null;
+		int nextCustomHit = 0;
 		Set<BlockPos> tracedBlocks = new HashSet<>();
 
 		for(int i = 0; i < totalSteps; i++)
@@ -140,13 +151,21 @@ public class FactoryTracer
 				}
 
 			//Process all collisions in travel order.
+			while(allowEntities&&nextCustomHit < customHits.size())
+			{
+				RayTraceResult hit = customHits.get(nextCustomHit);
+				if(i < totalSteps-1&&posStart.squareDistanceTo(hit.hitVec) > posStart.squareDistanceTo(stepEnd))
+					break;
+				stepTraces.add(hit);
+				nextCustomHit++;
+			}
 			stepTraces.sort(Comparator.comparingDouble(trace -> stepStart.squareDistanceTo(trace.hitVec)));
 			for(RayTraceResult trace : stepTraces)
 			{
 				if(trace.typeOfHit==Type.ENTITY)
 				{
 					Entity owner = entityOwners.get(trace);
-					if(owner==null||allEntities==null||!allEntities.remove(owner))
+					if(owner!=null&&(allEntities==null||!allEntities.remove(owner)))
 						continue;
 				}
 				else
@@ -158,8 +177,11 @@ public class FactoryTracer
 		return null;
 	}
 
+	/**
+	 * Returns the closest hit on the entity or one of its parts.
+	 */
 	@Nullable
-	private RayTraceResult traceEntity(Entity entity, Vec3d posStart, Vec3d posEnd)
+	public RayTraceResult traceEntity(Entity entity, Vec3d posStart, Vec3d posEnd)
 	{
 		Entity[] parts = entity.getParts();
 		if(parts==null)
@@ -226,13 +248,15 @@ public class FactoryTracer
 		return traces;
 	}
 
-	private List<Entity> listAllEntities(@Nonnull World world, @Nonnull Vec3d posStart, @Nonnull Vec3d posEnd)
+	private List<Entity> listAllEntities(@Nonnull World world, @Nonnull Vec3d posStart, @Nonnull Vec3d posEnd,
+										 @Nullable Predicate<Entity> includeEntity)
 	{
 		List<Entity> entities = world.getEntitiesWithinAABB(Entity.class,
 				new AxisAlignedBB(posStart.x, posStart.y, posStart.z, posEnd.x, posEnd.y, posEnd.z)
 						.expand(aabb.minX, aabb.minY, aabb.minZ)
 						.expand(aabb.maxX, aabb.maxY, aabb.maxZ),
-				entity -> entity.getParts()!=null||(entity.canBeCollidedWith()&&!entity.noClip)
+				entity -> (entity.getParts()!=null||(entity.canBeCollidedWith()&&!entity.noClip))
+						&&(includeEntity==null||includeEntity.test(entity))
 		);
 		entities.removeAll(entityFilter);
 		return entities;

@@ -1,0 +1,8 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl drone_mini
+map_Kd immersiveintelligence:entity/drone_mini
+newmtl decor_plane
+map_Kd immersiveintelligence:particle/decor_plane
+newmtl none
+Kd 1 1 1

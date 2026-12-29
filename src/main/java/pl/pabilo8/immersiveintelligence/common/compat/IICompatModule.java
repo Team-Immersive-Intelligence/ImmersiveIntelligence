@@ -49,6 +49,7 @@ public abstract class IICompatModule
 		moduleMinModVersions.put("immersivetech", "1.11.211");
 		//it is the only IE addon which has a _ between words
 		moduleClasses.put("immersive_energy", ImmersiveEnergyHelper.class);
+		moduleClasses.put("im", ImmersiveMechanicHelper.class);
 		moduleClasses.put("baubles", BaublesHelper.class);
 		moduleClasses.put("opencomputers", OpenComputersHelper.class);
 		moduleClasses.put("computercraft", ComputerCraftHelper.class);
@@ -56,6 +57,7 @@ public abstract class IICompatModule
 		moduleClasses.put("mysticalmechanics", MysticalMechanicsAPIHelper.class);
 		moduleClasses.put("tfc", TerrafirmaHelper.class);
 		moduleClasses.put("betterwithmods", BetterWithModsHelper.class);
+		moduleClasses.put("flansmod", FlansModHelper.class);
 		moduleClasses.put("deeperdepths", DeeperDepthsHelper.class);
 		moduleClasses.put("nb", NetherBackportHelper.class);
 		moduleClasses.put("thaumcraft", ThaumcraftHelper.class);
@@ -64,6 +66,7 @@ public abstract class IICompatModule
 		moduleClasses.put("fluidlogged_api", FluidloggedAPIHelper.class);
 		moduleClasses.put("srparasites", ParasitesHelper.class);
 		moduleClasses.put("weather2remaster", Weather2CompatHandler.class);
+		moduleClasses.put("mts", ImmersiveVehiclesHelper.class);
 	}
 
 	public static void doModulesPreInit(FMLPreInitializationEvent event)

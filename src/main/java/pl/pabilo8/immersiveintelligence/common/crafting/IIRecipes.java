@@ -17,7 +17,9 @@ import blusunrize.immersiveengineering.common.util.EnergyHelper;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Utils;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockCrops;
 import net.minecraft.block.BlockShulkerBox;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -29,7 +31,10 @@ import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.DimensionType;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -41,6 +46,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.IForgeRegistryModifiable;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
+import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler;
+import pl.pabilo8.immersiveintelligence.api.DecontaminatorHandler.Treatment;
 import pl.pabilo8.immersiveintelligence.api.LogisticTag;
 import pl.pabilo8.immersiveintelligence.api.PackerHandler;
 import pl.pabilo8.immersiveintelligence.api.PackerHandler.CapacitorChargeHandler;
@@ -52,6 +59,7 @@ import pl.pabilo8.immersiveintelligence.api.ammo.parts.IAmmoTypeItem;
 import pl.pabilo8.immersiveintelligence.api.crafting.*;
 import pl.pabilo8.immersiveintelligence.api.crafting.PrintingRecipe.PrintFunction;
 import pl.pabilo8.immersiveintelligence.api.data.DataPacket;
+import pl.pabilo8.immersiveintelligence.api.protection.protection.RadiationHandler;
 import pl.pabilo8.immersiveintelligence.api.upgrade.Upgrade;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Machines.AtmosphericCondenser;
@@ -61,6 +69,7 @@ import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Override
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides.Chemthrower;
 import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Overrides.Railgun;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
+import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.BlockIIDataDevice.IIBlockTypes_Connector;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDecoration.IIBlockTypes_MetalDecoration;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice.IIBlockTypes_MetalDevice;
@@ -69,6 +78,10 @@ import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecor
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIOre.Ores;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorched.ScorchedType;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorchedPanel.PanelType;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIScorchedSlab.SlabType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIISmallCrate.IIBlockTypes_SmallCrate;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIMinecart.Minecarts;
 import pl.pabilo8.immersiveintelligence.common.item.ItemIIPrintedPage.PageType;
@@ -194,6 +207,7 @@ public class IIRecipes
 
 		addPackerHandling();
 
+		addDecontaminatorRecipes();
 		addElectrolyzerRecipes();
 		addAtmosphericCondenserRecipes();
 
@@ -420,6 +434,15 @@ public class IIRecipes
 		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidBrine, 750),
 				new FluidStack(FluidRegistry.WATER, 750), new Object[]{"dustSalt"}, 3200);
 
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidFertilizer, 1000),
+				new FluidStack(FluidRegistry.WATER, 1000), new Object[]{"dustAmmoniumNitrate"}, 3200);
+
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidHerbicide, 1000),
+				new FluidStack(IIContent.fluidAceticAcid, 1000), new Object[]{"dustIron"}, 3200);
+
+		MixerRecipe.addRecipe(new FluidStack(IIContent.fluidDecontaminant, 1000),
+				new FluidStack(IIContent.fluidSodiumHypochlorite, 1000), new Object[]{"dustSodiumCarbonate"}, 3200);
+
 		recipeRegistry.register(new RecipeLogisticTagCraftingHandler().setRegistryName(ImmersiveIntelligence.MODID, "logi_tag_applying"));
 	}
 
@@ -573,6 +596,78 @@ public class IIRecipes
 			public int[] getInkTypesRequired(DataPacket data)
 			{
 				return new int[]{0, 0, 0, PrintingPress.printInkUsageLogiTag};
+			}
+		});
+	}
+
+	private static void addDecontaminatorRecipes()
+	{
+		//Decontaminate wasteland
+		DecontaminatorHandler.register(IIContent.fluidDecontaminant.getName(), new Treatment()
+		{
+			private boolean isScorchedDirt(IBlockState state)
+			{
+				if(state.getBlock()!=IIContent.blockScorched)
+					return false;
+				ScorchedType type = state.getValue(IIContent.blockScorched.property);
+				return type==ScorchedType.DIRT||type==ScorchedType.DIRT_DARK;
+			}
+
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return isScorchedDirt(state)||world.getBiome(pos)==IIContent.biomeWasteland;
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
+			{
+				if(isScorchedDirt(state)&&!world.setBlockState(pos, Blocks.DIRT.getDefaultState(), 3))
+					return false;
+				if(world.getBiome(pos)==IIContent.biomeWasteland)
+				{
+					IIUtils.restoreBiome(world, pos, biome -> biome==IIContent.biomeWasteland);
+					RadiationHandler.INSTANCE.reduceRadiationAt(world.provider.getDimension(), pos,
+							IIConfig.Machines.Decontaminator.radiationReduction);
+				}
+				return true;
+			}
+		});
+
+		//Fertilise soil and crops
+		DecontaminatorHandler.register(IIContent.fluidFertilizer.getName(), new Treatment()
+		{
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return state.getBlock()==Blocks.DIRT||
+						state.getBlock() instanceof BlockCrops crop&&!crop.isMaxAge(state);
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
+			{
+				if(state.getBlock()==Blocks.DIRT)
+					return world.setBlockState(pos, Blocks.GRASS.getDefaultState(), 3);
+				BlockCrops crop = (BlockCrops)state.getBlock();
+				crop.grow(world, pos, state);
+				return world.getBlockState(pos)!=state;
+			}
+		});
+
+		//Remove unwanted vegetation
+		DecontaminatorHandler.register(IIContent.fluidHerbicide.getName(), new Treatment()
+		{
+			@Override
+			public boolean matches(World world, BlockPos pos, IBlockState state)
+			{
+				return state.getBlock()==Blocks.GRASS||state.getBlock()==Blocks.TALLGRASS||state.getBlock() instanceof BlockCrops;
+			}
+
+			@Override
+			public boolean apply(WorldServer world, BlockPos pos, IBlockState state, int dose)
+			{
+				return world.setBlockState(pos, (state.getBlock()==Blocks.GRASS?Blocks.DIRT: Blocks.AIR).getDefaultState(), 3);
 			}
 		});
 	}
@@ -1124,10 +1219,26 @@ public class IIRecipes
 				new ItemStack(IEContent.itemMold, 1, 0),
 				600);
 
-		//Charred log to coke dust and sawdust
-		CrusherRecipe.addRecipe(OreDictionary.getOres("dustCoke").get(0).copy(), new IngredientStack(new ItemStack(IIContent.blockCharredLog)), 2024)
-				.addToSecondaryOutput(IIContent.itemMaterial.getStack(Materials.DUST_WOOD), 1f);
+		//Scorched blocks
+		addScorchedWoodRecipe(new ItemStack(IIContent.blockCharredLog));
+		for(PanelType type : IIContent.blockScorchedPanel.enumValues)
+			addScorchedWoodRecipe(IIContent.blockScorchedPanel.getStack(type));
+		for(SlabType type : IIContent.blockScorchedSlab.enumValues)
+			if(type.fullBlock.isWood())
+				addScorchedWoodRecipe(IIContent.blockScorchedSlab.getStack(type));
+			else
+				CrusherRecipe.addRecipe(IIContent.blockScorched.getStack(ScorchedType.SILT), IIContent.blockScorchedSlab.getIngredientStack(type, 1), 2024);
+		for(ScorchedType type : IIContent.blockScorched.enumValues)
+			if(type.isWood())
+				addScorchedWoodRecipe(IIContent.blockScorched.getStack(type));
+			else if(type!=ScorchedType.SILT)
+				CrusherRecipe.addRecipe(IIContent.blockScorched.getStack(ScorchedType.SILT), IIContent.blockScorched.getIngredientStack(type, 1), 2024);
+	}
 
+	private static void addScorchedWoodRecipe(ItemStack stack)
+	{
+		CrusherRecipe.addRecipe(BlockIIScorched.getCokeDust(), new IngredientStack(stack), 2024)
+				.addToSecondaryOutput(IIContent.itemMaterial.getStack(Materials.DUST_WOOD), 1f);
 	}
 
 	public static void addRotaryPowerRecipes()

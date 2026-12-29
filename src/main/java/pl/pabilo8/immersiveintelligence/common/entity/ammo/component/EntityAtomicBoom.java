@@ -3,35 +3,55 @@ package pl.pabilo8.immersiveintelligence.common.entity.ammo.component;
 import com.elytradev.mirage.event.GatherLightsEvent;
 import com.elytradev.mirage.lighting.IEntityLightEventConsumer;
 import com.elytradev.mirage.lighting.Light;
+import com.google.common.collect.ImmutableSet;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.block.BlockLog;
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.common.Optional.Interface;
 import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import pl.pabilo8.immersiveintelligence.api.ammo.PenetrationRegistry;
+import pl.pabilo8.immersiveintelligence.api.ammo.penetration.IPenetrationHandler;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.RadiationHandler;
 import pl.pabilo8.immersiveintelligence.api.protection.protection.capability.IRadiationEmitter;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Weapons.AtomicExplosion;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIPotions;
+import pl.pabilo8.immersiveintelligence.common.util.IIMath;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
 
 /**
+ * Applies residual heat, fallout and the expanding scorch wave after an atomic explosion.
+ *
  * @author Pabilo8 (pabilo@iiteam.net)
+ * @updated 28.12.2026
  * @since 19.12.2020
  */
 @Interface(iface = "com.elytradev.mirage.lighting.IEntityLightEventConsumer", modid = "mirage")
 public class EntityAtomicBoom extends Entity implements IEntityAdditionalSpawnData, IEntityLightEventConsumer, IRadiationEmitter
 {
+	private static final int LIFETIME = 400, WAVE_DELAY = 20, WAVE_DURATION = 40;
+	private static final Set<Material> FRAGILE = ImmutableSet.of(Material.WOOD, Material.CLOTH, Material.CARPET,
+			Material.CORAL, Material.GLASS, Material.SNOW, Material.CRAFTED_SNOW, Material.WEB, Material.CAKE,
+			Material.CIRCUITS, Material.PACKED_ICE, Material.ICE);
+
+	private final Map<IBlockState, IPenetrationHandler> handlers = new IdentityHashMap<>();
 	public float size = 0;
 	public int progress = 0;
 	private boolean falloutRegistered = false;
@@ -54,114 +74,164 @@ public class EntityAtomicBoom extends Entity implements IEntityAdditionalSpawnDa
 		if(world.isRemote)
 			return;
 
+		BlockPos centre = getPosition();
 		if(!falloutRegistered)
 		{
-			//Create radioactive zone
-			RadiationHandler.INSTANCE.addOrIncreaseRadiationCenter(world, getPosition(), 72*size, Math.max(1f, size));
+			if(getRadiationRadius() > 0)
+				RadiationHandler.INSTANCE.addOrIncreaseRadiationCenter(world, centre, getRadiationRadius(), Math.max(1f, size));
 			falloutRegistered = true;
 		}
 
-		if(!world.isRemote)
+		float heat = AtomicExplosion.heatRadius*size;
+		if(heat > 0&&progress%10==0)
+			for(EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, new AxisAlignedBB(centre).grow(heat)))
+				if(entity.getDistanceSqToCenter(centre) <= heat*heat&&!entity.isPotionActive(IIPotions.nuclearHeat))
+					entity.addPotionEffect(new PotionEffect(IIPotions.nuclearHeat, LIFETIME, 0, false, false));
+
+		int step = progress-WAVE_DELAY;
+		if(step > 0&&step <= WAVE_DURATION)
+			applyWave(centre, step);
+
+		if(++progress > LIFETIME)
+			setDead();
+	}
+
+	private void applyWave(BlockPos centre, int step)
+	{
+		int maxRadius = Math.max(AtomicExplosion.heavyScorchRadius, Math.max(AtomicExplosion.scorchRadius, AtomicExplosion.blockRemovalRadius));
+		double radius = maxRadius*(double)size;
+		double radiusSq = radius*radius;
+		if(size <= 0||radiusSq <= 0)
+			return;
+
+		// Sweep equal areas. Each column belongs to exactly one tick, including the centre.
+		double innerSq = step==1?-1: radiusSq*(step-1)/WAVE_DURATION;
+		double outerSq = step==WAVE_DURATION?radiusSq: radiusSq*step/WAVE_DURATION;
+		int limit = IIMath.floor(Math.sqrt(outerSq));
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for(int dx = -limit; dx <= limit; dx++)
 		{
-			//Apply nuclear heat server-side; radiation exposure is handled centrally.
-			if(progress%10==0)
+			int dxSq = IIMath.pow2(dx);
+			int edge = IIMath.floor(Math.sqrt(outerSq-dxSq));
+			for(int dz = -edge; dz <= edge; dz++)
 			{
-				AxisAlignedBB aabb = new AxisAlignedBB(getPosition()).grow(40*size);
-				for(EntityLivingBase entity : world.getEntitiesWithinAABB(EntityLivingBase.class, aabb))
-					if(!entity.isPotionActive(IIPotions.nuclearHeat)) //Do not apply twice to not break the visual effect
-						entity.addPotionEffect(new PotionEffect(IIPotions.nuclearHeat, 400, 0, false, false));
-			}
-			//Destroy / burn blocks with nuclear heat
-			if(progress > 20&&progress < 60)
-			{
-				final int border = (int)((8*size*16)/40);
-				final int prog = (progress-20)*border;
-				final int heightDiff = (int)(70*size);
-				BlockPos position = getPosition();
+				int horizontalSq = dxSq+IIMath.pow2(dz);
+				if(horizontalSq <= innerSq)
+					continue;
 
-				for(int hh = position.getY()-heightDiff; hh <= position.getY()+heightDiff; hh++)
+				double scale = size*(1-0.15*rand.nextFloat());
+				double edgeRadius = maxRadius*scale;
+				if(horizontalSq > edgeRadius*edgeRadius)
+					continue;
+
+				int x = centre.getX()+dx, z = centre.getZ()+dz;
+				Chunk chunk = world.getChunkProvider().getLoadedChunk(x>>4, z>>4);
+				if(chunk!=null)
 				{
-					for(int x = position.getX()-prog; x <= position.getX()+prog; x++)
-					{
-						for(int z = position.getZ()-prog; z <= position.getZ()-prog+border; z++)
-							destroyFoliage(x, hh, z, EnumFacing.SOUTH);
-						for(int z = position.getZ()+prog-border; z <= position.getZ()+prog; z++)
-							destroyFoliage(x, hh, z, EnumFacing.NORTH);
-					}
-
-					for(int z = position.getZ()-prog; z <= position.getZ()+prog; z++)
-					{
-						for(int x = position.getX()-prog; x <= position.getX()-prog+border; x++)
-							destroyFoliage(x, hh, z, EnumFacing.EAST);
-						for(int x = position.getX()+prog-border; x <= position.getX()+prog; x++)
-							destroyFoliage(x, hh, z, EnumFacing.WEST);
-					}
-
+					int height = IIMath.floor(Math.sqrt(edgeRadius*edgeRadius-horizontalSq));
+					scorchOrbColumn(chunk, pos.setPos(x, centre.getY(), z), horizontalSq, height, scale);
 				}
 			}
 		}
 
-		progress++;
-
-		if(!world.isRemote&&progress > 400)
-			setDead();
+		// Each wave ends when the sweep reaches its configured radius.
+		clearWaveDrops(centre, AtomicExplosion.heavyScorchRadius, innerSq, outerSq);
+		clearWaveDrops(centre, AtomicExplosion.scorchRadius, innerSq, outerSq);
+		clearWaveDrops(centre, AtomicExplosion.blockRemovalRadius, innerSq, outerSq);
 	}
 
-	private void destroyFoliage(int x, int y, int z, EnumFacing facing)
+	private void clearWaveDrops(BlockPos centre, int baseRadius, double innerSq, double outerSq)
 	{
-		BlockPos pp = new BlockPos(x, y, z);
-		if(!world.isOutsideBuildHeight(pp))
+		double radius = baseRadius*(double)size;
+		double radiusSq = radius*radius;
+		if(radius <= 0||radiusSq <= innerSq||radiusSq > outerSq)
+			return;
+
+		for(EntityItem item : world.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(centre).grow(radius)))
+			if(item.getDistanceSqToCenter(centre) <= radiusSq)
+				item.setDead();
+	}
+
+	// Process one vertical slice of the orb. Only the outer waves need a surface check.
+	private void scorchOrbColumn(Chunk chunk, BlockPos.MutableBlockPos pos, int horizontalSq, int height, double scale)
+	{
+		int x = pos.getX(), centreY = pos.getY(), z = pos.getZ();
+		double innerRadius = AtomicExplosion.heavyScorchRadius*scale;
+		double middleRadius = AtomicExplosion.scorchRadius*scale;
+		double outerRadius = AtomicExplosion.blockRemovalRadius*scale;
+		double innerSq = innerRadius*innerRadius;
+		double outerSq = outerRadius*outerRadius;
+		int bottom = Math.max(0, centreY-height);
+		int top = Math.min(chunk.getTopFilledSegment()+15, centreY+height);
+		for(int y = top; y >= bottom; y--)
 		{
-			IBlockState state = world.getBlockState(pp);
+			IBlockState state = chunk.getBlockState(x, y, z);
 			Material material = state.getMaterial();
-			boolean b = material==Material.WOOD||
-					material==Material.CLOTH||
-					material==Material.CARPET||
-					material==Material.CACTUS||
-					material==Material.CORAL||
-					material==Material.GLASS||
-					material==Material.PLANTS||
-					material==Material.SNOW||
-					material==Material.CRAFTED_SNOW||
-					material==Material.LEAVES||
-					material==Material.WEB||
-					material==Material.CAKE||
-					material==Material.VINE||
-					material==Material.CIRCUITS||
-					material==Material.PACKED_ICE||
-					material==Material.ICE;
+			Block block = state.getBlock();
+			if(material==Material.AIR||block==IIContent.blockScorchedPanel||block==IIContent.blockScorchedSlab)
+				continue;
 
-
-			if(progress < 38)
+			int distanceSq = horizontalSq+IIMath.pow2(y-centreY);
+			boolean inOrb = innerSq > 0&&distanceSq <= innerSq;
+			if(block==Blocks.WATER||block==Blocks.FLOWING_WATER)
 			{
-				if(b)
-					world.setBlockToAir(pp);
+				if(inOrb&&AtomicExplosion.vaporizeWater)
+					world.setBlockState(pos.setPos(x, y, z), Blocks.AIR.getDefaultState(), 2);
+				continue;
 			}
-			else
-			{
-				if(progress < 52&&material==Material.WOOD&&state.getPropertyKeys().contains(BlockLog.LOG_AXIS))
-					world.setBlockState(pp, IIContent.blockCharredLog.getDefaultState().withProperty(BlockLog.LOG_AXIS, state.getValue(BlockLog.LOG_AXIS)));
-				else if(b)
-					world.setBlockToAir(pp);
+			if(!inOrb&&(material==Material.GROUND||material==Material.SAND||block==Blocks.STONE||block==Blocks.STAINED_HARDENED_CLAY)
+					&&chunk.getBlockState(x, y+1, z).isOpaqueCube())
+				continue;
 
-				if(material==Material.PLANTS||material==Material.SNOW||material==Material.CRAFTED_SNOW||material==Material.LEAVES||material==Material.WEB||material==Material.CAKE||material==Material.VINE||material==Material.CIRCUITS||material==Material.PACKED_ICE||material==Material.ICE)
-					world.setBlockToAir(pp);
+			IPenetrationHandler handler = handlers.computeIfAbsent(state, PenetrationRegistry::getPenetrationHandler);
+			pos.setPos(x, y, z);
+			if(!handler.hasFlammableVariant())
+			{
+				if(outerSq > 0&&distanceSq <= outerSq&&block!=IIContent.blockScorched&&FRAGILE.contains(material))
+					world.setBlockToAir(pos);
+				continue;
 			}
 
-
+			// Only the middle wave scorches soil. Only the inner wave scorches rock.
+			double distance = Math.sqrt(distanceSq);
+			int inner = waveTemperature(AtomicExplosion.innerTemperature, innerRadius, distance);
+			int middle = waveTemperature(AtomicExplosion.middleTemperature, middleRadius, distance);
+			int temperature = switch(handler.getPenetrationHardness())
+			{
+				case GROUND -> middle;
+				case ROCK, BRICKS -> inner;
+				default -> Math.max(Math.max(inner, middle), waveTemperature(AtomicExplosion.outerTemperature, outerRadius, distance));
+			};
+			IBlockState burnt = handler.getFlammableVariant(state, temperature);
+			if(burnt==null||burnt==state)
+				continue;
+			// Only the full heat of the inner wave can burn the replacement again.
+			if(inner > 0&&inner==AtomicExplosion.innerTemperature)
+			{
+				IPenetrationHandler next = handlers.computeIfAbsent(burnt, PenetrationRegistry::getPenetrationHandler);
+				IBlockState second = next.getFlammableVariant(burnt, temperature);
+				if(second!=null)
+					burnt = second;
+			}
+			handler.placeBurntBlock(world, pos, burnt, 2);
 		}
+	}
+
+	private static int waveTemperature(int temperature, double radius, double distance)
+	{
+		if(radius <= 0||distance > radius)
+			return 0;
+		int range = AtomicExplosion.edgeCoolingRange;
+		double depth = radius-distance;
+		if(depth >= range)
+			return temperature;
+		return Math.max(0, temperature-(int)Math.round(AtomicExplosion.edgeTemperatureDrop*(1-depth/range)));
 	}
 
 	@Override
 	public float getBrightness()
 	{
 		return 15;
-	}
-
-	@Override
-	public int getBrightnessForRender()
-	{
-		return super.getBrightnessForRender();
 	}
 
 	@Override
@@ -198,7 +268,7 @@ public class EntityAtomicBoom extends Entity implements IEntityAdditionalSpawnDa
 	@Override
 	public float getRadiationRadius()
 	{
-		return 60*size;
+		return AtomicExplosion.radiationRadius*size;
 	}
 
 	@Override
@@ -210,7 +280,7 @@ public class EntityAtomicBoom extends Entity implements IEntityAdditionalSpawnDa
 	@Override
 	public boolean isRadiationActive()
 	{
-		return !isDead&&progress <= 400;
+		return !isDead&&progress <= LIFETIME&&getRadiationRadius() > 0;
 	}
 
 	@Override

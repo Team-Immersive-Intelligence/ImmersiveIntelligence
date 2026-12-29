@@ -1,0 +1,60 @@
+{
+  "origins": {
+    "lid_right": [
+      0,
+      16,
+      -8
+    ],
+    "lid_left": [
+      16,
+      16,
+      -8
+    ],
+    "clamp": [
+      8,
+      -16,
+      8
+    ],
+    "clamp_left": [
+      24,
+      -16,
+      8
+    ],
+    "clamp_right": [
+      9,
+      -16,
+      8
+    ],
+    "conveyor": [
+      0,
+      0,
+      0
+    ],
+    "item_input": [
+      8,
+      -16,
+      8
+    ],
+    "item": [
+      8,
+      -16,
+      8
+    ],
+    "item_output": [
+      -15,
+      12,
+      13
+    ],
+    "container_items_preview": [
+      8,
+      -16,
+      8
+    ]
+  },
+  "hierarchy": {
+    "clamp_left": "clamp",
+    "clamp_right": "clamp",
+    "item_input": "item",
+    "item_output": "item"
+  }
+}

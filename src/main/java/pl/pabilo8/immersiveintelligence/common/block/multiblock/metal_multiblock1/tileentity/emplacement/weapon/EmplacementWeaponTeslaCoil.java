@@ -93,7 +93,7 @@ public class EmplacementWeaponTeslaCoil extends EmplacementWeapon
 			BlockPos blockPosition = currentTarget.getPosition();
 			if(blockPosition==null||!te.getWorld().isBlockLoaded(blockPosition))
 				return super.onUpdate(te, baseNeeds, currentTarget);
-			PenetrationCache.dealBlockBurnDamage(te.getWorld(), TeslaCoil.damage, blockPosition,
+			PenetrationCache.dealBlockBurnDamage(te.getWorld(), TeslaCoil.damage, TeslaCoil.temperature, blockPosition,
 					PenetrationRegistry.getPenetrationHandler(te.getWorld().getBlockState(blockPosition)));
 		}
 		else

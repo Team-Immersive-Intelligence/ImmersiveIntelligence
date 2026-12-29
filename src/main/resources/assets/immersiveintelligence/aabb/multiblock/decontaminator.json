@@ -1,0 +1,96 @@
+{
+  "bounds": {
+    "model_aabb_1": [0, 0, 0, 16, 16, 16],
+    "model_aabb_2": [0, 0, 8.6, 7.3, 7, 16],
+    "model_aabb_3": [0, 0, 0, 7.3, 7, 7.4],
+    "model_aabb_4": [8.7, 0, 0, 16, 7, 7.4],
+    "model_aabb_5": [15, 1, 0, 16, 16, 16],
+    "model_aabb_6": [0, 0, 0, 15, 1, 16],
+    "model_aabb_7": [0, 0, 0, 16, 1, 15],
+    "model_aabb_8": [0, 1, 15, 16, 16, 16],
+    "model_aabb_9": [1, 0, 0, 16, 1, 16],
+    "model_aabb_10": [0, 1, 0, 1, 10, 16],
+    "model_aabb_11": [0, 0, 1, 16, 1, 16],
+    "model_aabb_12": [0, 1, 0, 16, 16, 1],
+    "model_aabb_13": [1, 0, 2, 13, 4, 14],
+    "model_aabb_14": [4, 4, 5, 10, 16, 11],
+    "model_aabb_15": [7, 0, 15, 9, 2, 16],
+    "model_aabb_16": [6, 0, 14, 10, 3, 15],
+    "model_aabb_17": [15, 1, 11, 16, 5, 15],
+    "model_aabb_18": [14, 0, 10, 16, 1, 16],
+    "model_aabb_19": [4, 0, 5, 10, 2, 11],
+    "model_aabb_20": [5, 0, 6, 9, 16, 10],
+    "model_aabb_21": [14, 2, 5, 16, 13, 13],
+    "model_aabb_22": [7, 0, 0, 12, 2, 9],
+    "model_aabb_23": [12, 0, 6, 14, 3, 10],
+    "model_aabb_24": [13, 13, 4, 16, 15, 14],
+    "model_aabb_25": [13, 0, 4, 16, 2, 14],
+    "model_aabb_26": [0, 2, 5, 6, 13, 13],
+    "model_aabb_27": [7, 2, 5, 15, 13, 13],
+    "model_aabb_28": [0, 13, 4, 16, 15, 14],
+    "model_aabb_29": [0, 0, 4, 16, 2, 14],
+    "model_aabb_30": [9, 1, 0, 13, 16, 10],
+    "model_aabb_31": [0, 1, 1, 13, 16, 16],
+    "model_aabb_32": [6, 0, 8, 14, 6, 16],
+    "model_aabb_33": [8, 0, 0, 14, 1, 6],
+    "model_aabb_34": [0, 0, 10, 4, 1, 16],
+    "model_aabb_35": [9, 0, 0, 13, 3, 10],
+    "model_aabb_36": [9, 0, 15, 13, 3, 16]
+  },
+  "name": "II:Decontaminator",
+  "master": [0, 0, 0],
+  "positions": {
+    "1": ["model_aabb_7", "model_aabb_8"],
+    "7": ["model_aabb_5", "model_aabb_6"],
+    "8": ["model_aabb_9", "model_aabb_10"],
+    "13": ["model_aabb_11", "model_aabb_12"],
+    "32": "model_aabb_4",
+    "35": "model_aabb_3",
+    "47": "model_aabb_2",
+    "53": ["model_aabb_21", "model_aabb_22", "model_aabb_23", "model_aabb_24", "model_aabb_25"],
+    "54": ["model_aabb_26", "model_aabb_27", "model_aabb_28", "model_aabb_29", "model_aabb_30"],
+    "57": ["model_aabb_13", "model_aabb_14", "model_aabb_15", "model_aabb_16", "model_aabb_17", "model_aabb_18"],
+    "58": ["model_aabb_31", "model_aabb_32", "model_aabb_33", "model_aabb_34"],
+    "70": "model_aabb_35",
+    "73": ["model_aabb_19", "model_aabb_20"],
+    "74": "model_aabb_36",
+    "0,2,3,11,12,14,15,16,17,18,19,20,22,23,24,26,27,28,29,30,31,33,34,36,38,39,40,42,43,44,45,46": "model_aabb_1"
+  },
+  "poi": {
+    "input_data": 3,
+    "input_energy": 15,
+    "input_redstone": 12,
+    "input_liquid": 0
+  },
+  "rotations": {
+    "input_data": "counterclockwise_90",
+    "input_energy": "counterclockwise_90",
+    "input_redstone": "clockwise_90",
+    "input_liquid": "clockwise_90"
+  },
+  "tactile_transforms": {
+    "all": {
+      "offset": [0, 0, 0]
+    },
+    "south": {
+      "rotation": [0, 0, 0],
+      "flip_xz_size": false
+    },
+    "west": {
+      "rotation": [0, 90, 0],
+      "flip_xz_size": true
+    },
+    "north": {
+      "rotation": [0, 180, 0],
+      "flip_xz_size": false
+    },
+    "east": {
+      "rotation": [0, 270, 0],
+      "flip_xz_size": true
+    },
+    "mirrored": {}
+  },
+  "tactile": {
+    "_schema": "immersiveintelligence:models/block/multiblock/decontaminator/decontaminator.obj.amt"
+  }
+}

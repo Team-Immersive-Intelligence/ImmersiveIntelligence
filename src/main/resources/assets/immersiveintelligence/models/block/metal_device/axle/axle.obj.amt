@@ -1,0 +1,20 @@
+{
+    "origins": {
+        "shaft": [
+            8,
+            8,
+            8
+        ],
+        "end_negative": [
+            8,
+            8,
+            15.5
+        ],
+        "end_positive": [
+            8,
+            8,
+            0.5
+        ]
+    },
+    "hierarchy": {}
+}

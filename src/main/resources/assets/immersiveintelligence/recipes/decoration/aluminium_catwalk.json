@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "fff",
+    "sss"
+  ],
+  "key": {
+    "f": {
+      "type": "forge:ore_dict",
+      "ore": "fenceAluminum"
+    },
+    "s": {
+      "type": "forge:ore_dict",
+      "ore": "scaffoldingAluminum"
+    }
+  },
+  "result": {
+    "item": "immersiveintelligence:catwalk",
+    "data": 2,
+    "count": 6
+  }
+}

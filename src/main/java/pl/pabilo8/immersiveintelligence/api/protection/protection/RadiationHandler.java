@@ -138,6 +138,33 @@ public final class RadiationHandler implements INBTSerializable<NBTTagCompound>
 		return center!=null&&setRadiationStrength(dimension, position, center.getStrength()+change);
 	}
 
+	/**
+	 * Reduces the strength of persistent sources that reach the treated block.
+	 */
+	public void reduceRadiationAt(int dimension, @Nonnull BlockPos position, float amount)
+	{
+		Map<Long, List<RadiationCenter>> index = centerIndex.get(dimension);
+		if(index==null||amount <= 0)
+			return;
+		List<RadiationCenter> sources = index.get(chunkKey(position.getX()>>4, position.getZ()>>4));
+		if(sources==null)
+			return;
+
+		for(int i = sources.size()-1; i >= 0; i--)
+		{
+			RadiationCenter source = sources.get(i);
+			if(source.getPosition().distanceSq(position) >= source.getRadius()*source.getRadius())
+				continue;
+			if(source.getStrength() <= amount)
+				removeRadiationCenter(dimension, source.getPosition());
+			else
+			{
+				source.setStrength(source.getStrength()-amount);
+				IISaveData.setDirty();
+			}
+		}
+	}
+
 	public boolean setRadiationRadius(@Nonnull World world, @Nonnull BlockPos position, float radius)
 	{
 		return setRadiationRadius(world.provider.getDimension(), position, radius);

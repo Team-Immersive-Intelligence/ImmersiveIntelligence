@@ -1,0 +1,402 @@
+{
+  "origins": {
+    "drone1": [
+      -26.729,
+      34.5123,
+      16.371
+    ],
+    "motor_left1": [
+      -26.5,
+      36.735,
+      11.875
+    ],
+    "propeller_left1": [
+      -26.5,
+      40.72,
+      10.5
+    ],
+    "motor_right1": [
+      -26.5,
+      36.735,
+      20.125
+    ],
+    "propeller_right1": [
+      -26.5,
+      40.72,
+      21.5
+    ],
+    "stabiliser1": [
+      -33,
+      29,
+      20
+    ],
+    "beehive1": [
+      -17.625,
+      35,
+      15.25
+    ],
+    "frame1": [
+      -18.4,
+      25.3,
+      21.0067
+    ],
+    "launch_pad1": [
+      -34,
+      26,
+      16
+    ],
+    "drone_maket1": [
+      -26.729,
+      34.5123,
+      16.371
+    ],
+    "load_big1": [
+      -18.1667,
+      44.5,
+      16
+    ],
+    "load_medium1": [
+      -21.75,
+      44.5,
+      16
+    ],
+    "load_mini1": [
+      -29.5,
+      44.5,
+      16
+    ],
+    "open1": [
+      -18,
+      44.5,
+      13.5
+    ],
+    "door_right1": [
+      -25.5,
+      31.75,
+      24
+    ],
+    "door_left1": [
+      -25.5,
+      31.75,
+      8
+    ],
+    "drone2": [
+      26.729,
+      34.5123,
+      16.371
+    ],
+    "motor_left2": [
+      26.5,
+      36.735,
+      11.875
+    ],
+    "propeller_left2": [
+      26.5,
+      40.72,
+      10.5
+    ],
+    "motor_right2": [
+      26.5,
+      36.735,
+      20.125
+    ],
+    "propeller_right2": [
+      26.5,
+      40.72,
+      21.5
+    ],
+    "stabiliser2": [
+      33,
+      29,
+      20
+    ],
+    "beehive2": [
+      17.625,
+      35,
+      15.25
+    ],
+    "frame2": [
+      18.4,
+      25.3,
+      21.0067
+    ],
+    "launch_pad2": [
+      34,
+      26,
+      16
+    ],
+    "drone_maket2": [
+      26.729,
+      34.5123,
+      16.371
+    ],
+    "load_big2": [
+      18.1667,
+      44.5,
+      16
+    ],
+    "load_medium2": [
+      21.75,
+      44.5,
+      16
+    ],
+    "load_mini2": [
+      29.5,
+      44.5,
+      16
+    ],
+    "open2": [
+      18,
+      44.5,
+      13.5
+    ],
+    "door_right2": [
+      25.5,
+      31.75,
+      24
+    ],
+    "door_left2": [
+      25.5,
+      31.75,
+      8
+    ],
+    "drone3": [
+      9.729,
+      34.5123,
+      35.371
+    ],
+    "motor_left3": [
+      9.5,
+      36.735,
+      30.875
+    ],
+    "propeller_left3": [
+      5.5,
+      40.72,
+      42.5
+    ],
+    "motor_right3": [
+      9.5,
+      36.735,
+      39.125
+    ],
+    "propeller_right3": [
+      -5.5,
+      40.72,
+      42.5
+    ],
+    "stabiliser3": [
+      16,
+      29,
+      39
+    ],
+    "beehive3": [
+      0.625,
+      35,
+      34.25
+    ],
+    "frame3": [
+      1.4,
+      25.3,
+      35.0067
+    ],
+    "launch_pad3": [
+      0,
+      26,
+      50
+    ],
+    "drone_maket3": [
+      -1.7245,
+      34.3133,
+      45.4388
+    ],
+    "load_big3": [
+      1.1667,
+      44.5,
+      35
+    ],
+    "load_medium3": [
+      4.75,
+      44.5,
+      35
+    ],
+    "load_mini3": [
+      -0.5,
+      44.5,
+      45
+    ],
+    "open3": [
+      1,
+      44.5,
+      32.5
+    ],
+    "door_right3": [
+      -8,
+      31.75,
+      43
+    ],
+    "door_left3": [
+      8,
+      31.75,
+      42
+    ],
+    "drone4": [
+      2.183,
+      34.9278,
+      -15.4048
+    ],
+    "motor_left4": [
+      6.125,
+      36.735,
+      -12
+    ],
+    "propeller_left4": [
+      5.5,
+      40.72,
+      -10.5
+    ],
+    "motor_right4": [
+      3.375,
+      36.735,
+      -17.5
+    ],
+    "propeller_right4": [
+      -5.5,
+      40.72,
+      -10.5
+    ],
+    "stabiliser4": [
+      -0.5,
+      31.75,
+      -20.9583
+    ],
+    "beehive4": [
+      0.625,
+      35,
+      -18.25
+    ],
+    "frame4": [
+      8.5046,
+      25.6591,
+      -2.4545
+    ],
+    "launch_pad4": [
+      0,
+      26,
+      -18
+    ],
+    "drone_maket4": [
+      -1.7245,
+      34.3133,
+      -29.4388
+    ],
+    "load_big4": [
+      0,
+      44.5,
+      -1.4417
+    ],
+    "load_medium4": [
+      0,
+      44.5,
+      -5.8833
+    ],
+    "load_mini4": [
+      0,
+      44.5,
+      -13.1
+    ],
+    "open4": [
+      2.5,
+      44.5,
+      -1
+    ],
+    "door_right4": [
+      -8,
+      31.75,
+      -10
+    ],
+    "door_left4": [
+      8,
+      31.75,
+      -10
+    ],
+    "drone_spawn1": [
+      -73,
+      35,
+      16
+    ],
+    "drone_spawn2": [
+      69,
+      35,
+      16
+    ],
+    "drone_spawn3": [
+      -1,
+      35,
+      80
+    ],
+    "drone_spawn4": [
+      -1,
+      35,
+      -48
+    ]
+  },
+  "hierarchy": {
+    "motor_left1": "drone1",
+    "propeller_left1": "motor_left1",
+    "motor_right1": "drone1",
+    "propeller_right1": "motor_right1",
+    "stabiliser1": "drone1",
+    "frame1": "beehive1",
+    "launch_pad1": "frame1",
+    "drone_maket1": "frame1",
+    "load_big1": "beehive1",
+    "load_medium1": "load_big1",
+    "load_mini1": "load_medium1",
+    "open1": "beehive1",
+    "door_right1": "beehive1",
+    "door_left1": "beehive1",
+    "motor_left2": "drone2",
+    "propeller_left2": "motor_left2",
+    "motor_right2": "drone2",
+    "propeller_right2": "motor_right2",
+    "stabiliser2": "drone2",
+    "frame2": "beehive2",
+    "launch_pad2": "frame2",
+    "drone_maket2": "frame2",
+    "load_big2": "beehive2",
+    "load_medium2": "load_big2",
+    "load_mini2": "load_medium2",
+    "open2": "beehive2",
+    "door_right2": "beehive2",
+    "door_left2": "beehive2",
+    "motor_left3": "drone3",
+    "propeller_left3": "motor_left3",
+    "motor_right3": "drone3",
+    "propeller_right3": "motor_right3",
+    "stabiliser3": "drone3",
+    "frame3": "beehive3",
+    "launch_pad3": "frame3",
+    "drone_maket3": "frame3",
+    "load_big3": "beehive3",
+    "load_medium3": "load_big3",
+    "load_mini3": "load_medium3",
+    "open3": "beehive3",
+    "door_right3": "beehive3",
+    "door_left3": "beehive3",
+    "motor_left4": "drone4",
+    "propeller_left4": "motor_left4",
+    "motor_right4": "drone4",
+    "propeller_right4": "motor_right4",
+    "stabiliser4": "drone4",
+    "frame4": "beehive4",
+    "launch_pad4": "frame4",
+    "drone_maket4": "frame4",
+    "load_big4": "beehive4",
+    "load_medium4": "load_big4",
+    "load_mini4": "load_medium4",
+    "open4": "beehive4",
+    "door_right4": "beehive4",
+    "door_left4": "beehive4"
+  }
+}

@@ -1,9 +1,14 @@
 # meta
-Chain Fences and Gates
+Chain Fences, Gates, Catwalks
 Three Meters and Growing!
 # fence_blocks
 |[crafting]{source:"fence_blocks"}|
-The chain fence can serve as a stylish, industrial looking barrier between factory zones. They offer low amounts of protection against a full scale invasion, but are enough to deter unwanted guests from your base. Available in several flavors!
+The **Chain Fence** can serve as a stylish, industrial looking barrier between factory zones. They offer low amounts of protection against a full scale invasion, but are enough to deter unwanted guests from your base. Available in several flavors!
+# catwalks
+|[crafting]{source:"catwalks"}| **Catwalks** are a special type of scaffoldings with safety rails installed, they allow easy and safe traversal above rooms full of industrial machinery. **Catwalks** can be made of steel or aluminum. For additional safety needs, a mesh fence may be installed between the safety rails.
+# catwalk_stairs
+|[crafting]{source:"catwalk_stairs"}|
+Catwalk stairs are used to connect catwalk platforms placed at different heights.
 # multiblock_gates
 If standard size fence gates are too small for your needs, the **Engineering Department** offers large-scale fencing deployments fit for any industrial or military installation.<br>
 # upgrades

@@ -2,6 +2,7 @@ package pl.pabilo8.immersiveintelligence.common.util.item;
 
 import blusunrize.immersiveengineering.api.ComparableItemStack;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -11,6 +12,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.ArrayUtils;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
+import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 
 import javax.annotation.Nonnull;
@@ -205,5 +207,14 @@ public class ItemIISubItemsBase<E extends Enum<E> & IIItemEnum> extends ItemIIBa
 	public IngredientStack getIngredientStack(E subItem, int amount)
 	{
 		return new IngredientStack(getStack(subItem, amount));
+	}
+
+	@SideOnly(Side.CLIENT)
+	@Nonnull
+	@Override
+	public ModelResourceLocation getItemModel(@Nullable IIItemEnum subItem)
+	{
+		assert subItem!=null;
+		return new ModelResourceLocation(IIReference.RES_II.with(this.itemName+"/"+subItem.getName()), "inventory");
 	}
 }

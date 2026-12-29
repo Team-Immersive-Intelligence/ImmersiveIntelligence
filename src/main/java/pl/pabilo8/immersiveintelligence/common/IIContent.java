@@ -1,9 +1,18 @@
 package pl.pabilo8.immersiveintelligence.common;
 
 import blusunrize.immersiveengineering.api.MultiblockHandler.IMultiblock;
+import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect;
+import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect_Potion;
+import blusunrize.immersiveengineering.common.util.FakePlayerUtil;
 import net.minecraft.block.Block;
+import net.minecraft.block.IGrowable;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.HorseArmorType;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.init.MobEffects;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
@@ -11,7 +20,14 @@ import net.minecraft.item.ItemArmor.ArmorMaterial;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.RayTraceResult.Type;
+import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.EnumHelper;
+import net.minecraftforge.event.entity.player.BonemealEvent;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
@@ -30,6 +46,7 @@ import pl.pabilo8.immersiveintelligence.common.ammo.cores.*;
 import pl.pabilo8.immersiveintelligence.common.ammo.propellants.*;
 import pl.pabilo8.immersiveintelligence.common.block.data_device.BlockIIDataDevice;
 import pl.pabilo8.immersiveintelligence.common.block.fortification.*;
+import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIFluidPipe;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDecoration;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.metal_device.BlockIIMetalDevice1;
@@ -47,6 +64,7 @@ import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechan
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice;
 import pl.pabilo8.immersiveintelligence.common.block.rotary_device.BlockIIMechanicalDevice1;
 import pl.pabilo8.immersiveintelligence.common.block.simple.*;
+import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIICatwalkBase.CatwalkType;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIConcreteDecoration.ConcreteDecorations;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIMetalBase.Metals;
 import pl.pabilo8.immersiveintelligence.common.block.simple.BlockIIPaintedTinSheetmetal.PaintedColors;
@@ -84,6 +102,7 @@ import pl.pabilo8.immersiveintelligence.common.util.block.BlockIISlab;
 import pl.pabilo8.immersiveintelligence.common.util.block.BlockIIStairs;
 import pl.pabilo8.immersiveintelligence.common.world.BiomeWasteland;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -340,6 +359,9 @@ public class IIContent
 	public static final BlockIIRubberLeaves blockRubberLeaves = new BlockIIRubberLeaves();
 	public static final BlockIIRubberSapling blockRubberSapling = new BlockIIRubberSapling();
 	public static final BlockIICharredLog blockCharredLog = new BlockIICharredLog();
+	public static final BlockIIScorched blockScorched = new BlockIIScorched();
+	public static final BlockIIScorchedPanel blockScorchedPanel = new BlockIIScorchedPanel();
+	public static final BlockIIScorchedSlab blockScorchedSlab = new BlockIIScorchedSlab();
 	public static final BlockIIChemicalIngredient blockChemicalIngredient = new BlockIIChemicalIngredient();
 	//metal
 	@IBatchOredictRegister(oreDict = "ore")
@@ -360,6 +382,9 @@ public class IIContent
 	public static final BlockIISandbags blockSandbags = new BlockIISandbags();
 	public static final BlockIIClothDecoration blockClothDecoration = new BlockIIClothDecoration();
 	public static final BlockIIMetalDecoration blockMetalDecoration = new BlockIIMetalDecoration();
+	//catwalks
+	public static final BlockIICatwalk<CatwalkType> blockCatwalk = new BlockIICatwalk<>(CatwalkType.class, Material.IRON);
+	public static final BlockIICatwalkStairs<CatwalkType> blockCatwalkStairs = new BlockIICatwalkStairs<>(CatwalkType.class, Material.IRON);
 	//harbor decorations
 	public static final BlockIIHarbor blockHarbor = new BlockIIHarbor();
 	public static final BlockIIHarborSupport blockHarborSupport = new BlockIIHarborSupport();
@@ -375,6 +400,7 @@ public class IIContent
 	//devices
 	public static final BlockIIMetalDevice blockMetalDevice = new BlockIIMetalDevice();
 	public static final BlockIIMetalDevice1 blockMetalDevice1 = new BlockIIMetalDevice1();
+	public static final BlockIIFluidPipe blockFluidPipe = new BlockIIFluidPipe();
 	public static final BlockIIDataDevice blockDataConnector = new BlockIIDataDevice();
 	public static final BlockIISmallCrate blockSmallCrate = new BlockIISmallCrate();
 	public static final BlockIIClipboard blockClipboard = new BlockIIClipboard();
@@ -437,19 +463,21 @@ public class IIContent
 	public static BlockIIFluid blockFluidAmmonia, blockFluidMethanol;
 	public static BlockIIFluid blockFluidRocketPropellant;
 	public static BlockIIFluid blockFluidBrine;
+	public static BlockIIFluid blockFluidFertilizer, blockFluidHerbicide, blockFluidDecontaminant, blockFluidPurifyingAgent;
 	public static BlockIIFluid blockGasHydrogen, blockGasOxygen, blockGasChlorine, blockGasCO2, blockGasCO;
 	public static BlockIIFluid blockGasNitrousOxide, blockGasNitrogenDioxide;
 	public static BlockIIFluid blockGasMustardGas;
 	public static BlockIIFluid blockFluidLatex;
 	public static BlockIIFluid blockFluidPanzerConcrete, blockFluidUberConcrete;
 	public static BlockIIFluid blockAcetaldol, blockAtropine, blockGlycerin, blockAceticAcid, blockHydrazine, blockMonomethylHydrazine, blockNitroglycerin, blockHydrogenPeroxide, blockNitrogenTetroxide, blockSodiumHypochlorite;
-	public static BlockIIFluid blockButadiene, blockSulfurDioxide, blockSulfurTrioxide, blockHydrogenSulfide, blockArgon, blockNitrogen, blockTearGas, blockPhosgene, blockSarin, blocktabun;
+	public static BlockIIFluid blockButadiene, blockSulfurDioxide, blockSulfurTrioxide, blockHydrogenSulfide, blockArgon, blockNitrogen, blockTearGas, blockPhosgene, blockSarin, blockTabun;
 	//fluids
 	public static Fluid fluidInkBlack, fluidInkCyan, fluidInkMagenta, fluidInkYellow;
 	public static Fluid fluidEtchingAcid, fluidSulfuricAcid, fluidHydrofluoricAcid, fluidHydrochloricAcid, fluidAquaRegia, fluidChloroplatinicAcid, fluidNitricAcid, fluidFormicAcid;
 	public static Fluid fluidAmmonia, fluidMethanol;
 	public static Fluid fluidRocketPropellant;
 	public static Fluid fluidBrine;
+	public static Fluid fluidFertilizer, fluidHerbicide, fluidDecontaminant, fluidPurifyingAgent;
 	public static Fluid gasHydrogen, gasOxygen, gasChlorine, gasCO2, gasCO;
 	public static Fluid gasNitrousOxide, gasNitrogenDioxide;
 	public static Fluid gasMustardGas;
@@ -475,6 +503,9 @@ public class IIContent
 		IIContent.fluidFormicAcid = makeFluid("formic_acid", IIColor.fromHex("a3b1b1"), false, 1221, 1784);
 		IIContent.fluidNitricAcid = makeFluid("nitric_acid", IIColor.fromHex("cbcbc2"), false, 1510, 2500);
 		IIContent.fluidBrine = makeFluid("brine", IIColor.fromHex("757cbd"), false, 1030, 1002);
+		IIContent.fluidFertilizer = makeFluid("fertilizer", IIColor.fromHex("dd4d2c23"), false, 1000, 1000);
+		IIContent.fluidHerbicide = makeFluid("herbicide", IIColor.fromHex("dd6d5c41"), false, 1000, 1000);
+		IIContent.fluidDecontaminant = makeFluid("decontaminant", IIColor.fromHex("dd546f4d"), false, 1000, 1000);
 		IIContent.gasHydrogen = makeFluid("hydrogen", IIColor.fromHex("97e2fc"), true, -1000+100, 88);
 		IIContent.gasOxygen = makeFluid("oxygen", IIColor.fromHex("97e2fc"), true, -1000+200, 204);
 		IIContent.gasNitrousOxide = makeFluid("nitrous_oxide", IIColor.fromHex("e6e6e6"), true, -1000+100, 88);
@@ -530,6 +561,69 @@ public class IIContent
 				.setPotionEffects(new PotionEffect(IIPotions.corrosion, 40, 1));
 		IIContent.blockFluidFormicAcid = new BlockIIFluid("formic_acid", IIContent.fluidFormicAcid, Material.WATER);
 		IIContent.blockFluidBrine = new BlockIIFluid("brine", IIContent.fluidBrine, Material.WATER);
+		IIContent.blockFluidFertilizer = new BlockIIFluid("fertilizer", IIContent.fluidFertilizer, Material.WATER);
+		IIContent.blockFluidFertilizer.setChemthrowerEffect(new ChemthrowerEffect()
+		{
+			@Override
+			public void applyToEntity(EntityLivingBase target, @Nullable EntityPlayer shooter, ItemStack thrower, Fluid fluid)
+			{
+
+			}
+
+			@Override
+			public void applyToBlock(World world, RayTraceResult mop, @Nullable EntityPlayer shooter, ItemStack thrower, Fluid fluid)
+			{
+				BlockPos pos = mop.getBlockPos();
+				if(shooter==null)
+					shooter = FakePlayerUtil.getFakePlayer(world);
+				if(shooter!=null)
+				{
+					//Usually contacts with farmland, meaning the crop is a block up
+					if(!(world.getBlockState(pos).getBlock() instanceof IGrowable))
+						pos = pos.up();
+
+					//Simulate bonemeal action (perhaps some mods handle it differently)
+					IBlockState state = world.getBlockState(pos);
+					MinecraftForge.EVENT_BUS.post(new BonemealEvent(shooter, world, pos, state,
+							EnumHand.MAIN_HAND, new ItemStack(Items.DYE, 64)));
+
+					//Grow
+					if(state.getBlock() instanceof IGrowable growable)
+						if(growable.canGrow(world, pos, state, world.isRemote))
+							if(!world.isRemote)
+								if(growable.canUseBonemeal(world, world.rand, pos, state))
+									growable.grow(world, world.rand, pos, state);
+				}
+			}
+		});
+		IIContent.blockFluidHerbicide = new BlockIIFluid("herbicide", IIContent.fluidHerbicide, Material.WATER);
+		IIContent.blockFluidHerbicide.setPotionEffects(new PotionEffect(MobEffects.POISON, 60, 1));
+		IIContent.blockFluidHerbicide.setChemthrowerEffect(effects -> new ChemthrowerEffect_Potion(null, 0, effects)
+		{
+			@Override
+			public void applyToBlock(World world, RayTraceResult mop, @Nullable EntityPlayer shooter, ItemStack thrower, Fluid fluid)
+			{
+				if(mop.typeOfHit==Type.BLOCK)
+				{
+					BlockPos pos = mop.getBlockPos();
+					if(!(world.getBlockState(pos).getBlock() instanceof IGrowable))
+						pos = pos.up();
+
+					IBlockState state = world.getBlockState(pos);
+					while(state.getBlock() instanceof IGrowable)
+					{
+						if(!state.getBlock().isFullCube(state))
+							world.setBlockToAir(pos);
+						else
+							world.setBlockState(pos, Blocks.DIRT.getDefaultState());
+
+						pos = pos.up();
+						state = world.getBlockState(pos);
+					}
+				}
+			}
+		});
+		IIContent.blockFluidDecontaminant = new BlockIIFluid("decontaminant", IIContent.fluidDecontaminant, Material.WATER);
 		IIContent.blockFluidLatex = new BlockIIFluid("latex", IIContent.fluidLatex, Material.WATER);
 		IIContent.blockFluidPanzerConcrete = new BlockIIFluid("liquid_panzerconcrete", IIContent.fluidPanzerConcrete, Material.WATER);
 		IIContent.blockFluidUberConcrete = new BlockIIFluid("liquid_uberconcrete", IIContent.fluidUberConcrete, Material.WATER);
@@ -570,7 +664,7 @@ public class IIContent
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1), new PotionEffect(IIPotions.poisonirritant, 40, 0), new PotionEffect(MobEffects.BLINDNESS, 40, 0));
 		IIContent.blockPhosgene = new BlockIIFluid("phosgene_gas", IIContent.gasPhosgene, Material.WATER)
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1), new PotionEffect(IIPotions.suffocatordelayed1, 60, 0), new PotionEffect(IIPotions.poisonirritant, 120, 0));
-		IIContent.blocktabun = new BlockIIFluid("tabun", IIContent.gastabun, Material.WATER)
+		IIContent.blockTabun = new BlockIIFluid("tabun", IIContent.gastabun, Material.WATER)
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1), new PotionEffect(IIPotions.neuroparalitic, 480, 0), new PotionEffect(MobEffects.HUNGER, 360, 4));
 		IIContent.blockSarin = new BlockIIFluid("sarin_gas", IIContent.gasSarin, Material.WATER)
 				.setPotionEffects(new PotionEffect(IIPotions.suffocator, 60, 1), new PotionEffect(MobEffects.NAUSEA, 120, 0), new PotionEffect(IIPotions.neuroparalitic, 240, 2));
@@ -597,6 +691,11 @@ public class IIContent
 		IIContent.fluidFormicAcid = FluidRegistry.getFluid("formic_acid");
 		IIContent.fluidNitricAcid = FluidRegistry.getFluid("nitric_acid");
 		IIContent.fluidBrine = FluidRegistry.getFluid("brine");
+		IIContent.fluidFertilizer = FluidRegistry.getFluid("fertilizer");
+		IIContent.fluidHerbicide = FluidRegistry.getFluid("herbicide");
+		IIContent.fluidDecontaminant = FluidRegistry.getFluid("decontaminant");
+		if(IIContent.fluidPurifyingAgent!=null)
+			IIContent.fluidPurifyingAgent = FluidRegistry.getFluid("purifying_agent");
 		IIContent.gasHydrogen = FluidRegistry.getFluid("hydrogen");
 		IIContent.gasOxygen = FluidRegistry.getFluid("oxygen");
 		IIContent.gasNitrousOxide = FluidRegistry.getFluid("nitrous_oxide");

@@ -9,7 +9,7 @@
         },
         {
           "time": 1.0,
-          "visibility": true
+          "visibility": false
         }
       ]
     },
@@ -21,7 +21,7 @@
         },
         {
           "time": 1.0,
-          "visibility": true
+          "visibility": false
         }
       ]
     },
@@ -33,7 +33,7 @@
         },
         {
           "time": 1.0,
-          "visibility": true
+          "visibility": false
         }
       ]
     },
@@ -45,7 +45,7 @@
         },
         {
           "time": 1.0,
-          "visibility": true
+          "visibility": false
         }
       ]
     }

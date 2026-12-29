@@ -1,0 +1,28 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl common_machinebase
+map_Kd immersiveintelligence:blocks/common/common_machinebase
+newmtl common_bottom
+map_Kd immersiveintelligence:blocks/common/common_bottom
+newmtl common_steel
+map_Kd immersiveintelligence:blocks/common/common_steel
+newmtl common_rough_steel
+map_Kd immersiveintelligence:blocks/common/common_rough_steel
+newmtl common_concrete
+map_Kd immersiveintelligence:blocks/common/common_concrete
+newmtl common_thingies
+map_Kd immersiveintelligence:blocks/common/common_thingies
+newmtl common_wooden_base_light
+map_Kd immersiveintelligence:blocks/common/common_wooden_base_light
+newmtl drone_mini
+map_Kd immersiveintelligence:entity/drone_mini
+newmtl decontaminator
+map_Kd immersiveintelligence:blocks/multiblock/decontaminator
+newmtl decontaminator2
+map_Kd immersiveintelligence:blocks/common/decontaminator2
+newmtl common_cable_and_pipe
+map_Kd immersiveintelligence:blocks/common/common_cable_and_pipe
+newmtl decor_plane
+map_Kd immersiveintelligence:particle/decor_plane
+newmtl none
+Kd 1 1 1

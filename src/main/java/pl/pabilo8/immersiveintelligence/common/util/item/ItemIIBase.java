@@ -3,6 +3,7 @@ package pl.pabilo8.immersiveintelligence.common.util.item;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import blusunrize.immersiveengineering.common.items.IEItemInterfaces.IColouredItem;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
@@ -11,6 +12,7 @@ import pl.pabilo8.immersiveintelligence.ImmersiveIntelligence;
 import pl.pabilo8.immersiveintelligence.client.IIClientUtils;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
+import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum.IIItemProperties;
 
 import javax.annotation.Nonnull;
@@ -62,5 +64,12 @@ public class ItemIIBase extends Item implements IColouredItem
 	public IngredientStack getIngredientStack(int amount)
 	{
 		return new IngredientStack(getStack(amount));
+	}
+
+	@SideOnly(Side.CLIENT)
+	@Nonnull
+	public ModelResourceLocation getItemModel(@Nullable IIItemEnum subItem)
+	{
+		return new ModelResourceLocation(IIReference.RES_II.with(this.itemName), "inventory");
 	}
 }

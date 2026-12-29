@@ -7,6 +7,8 @@ import org.reflections.scanners.Scanners;
 import org.reflections.util.ClasspathHelper;
 import org.reflections.util.ConfigurationBuilder;
 import org.reflections.util.FilterBuilder;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoBar;
+import pl.pabilo8.immersiveintelligence.client.gui.deco.component.storage.DecoBarGroup;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoResource;
 import pl.pabilo8.immersiveintelligence.client.gui.deco.util.DecoTemplate;
 import pl.pabilo8.immersiveintelligence.common.util.ResLoc;
@@ -17,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
@@ -26,6 +28,42 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public class DecoGuiTest
 {
+	@Test
+	public void testBarGroupLayout()
+	{
+		checkBarGroupLayout(false, false, 10, 26);
+		checkBarGroupLayout(false, true, 18, 36);
+		checkBarGroupLayout(true, false, 10, 26);
+		checkBarGroupLayout(true, true, 18, 36);
+	}
+
+	private void checkBarGroupLayout(boolean horizontal, boolean spaced, int step, int extent)
+	{
+		TestBarGroup group = new TestBarGroup(horizontal, spaced);
+		assertEquals(horizontal?52: extent, group.width);
+		assertEquals(horizontal?extent: 52, group.height);
+		assertEquals(group.x, group.bars.get(0).x);
+		assertEquals(group.y, group.bars.get(0).y);
+		assertEquals(group.x+(horizontal?0: step), group.bars.get(1).x);
+		assertEquals(group.y+(horizontal?step: 0), group.bars.get(1).y);
+	}
+
+	private static final class TestBarGroup extends DecoBarGroup
+	{
+		private final List<DecoBar> bars = new ArrayList<>();
+
+		private TestBarGroup(boolean horizontal, boolean spaced)
+		{
+			super(3, 34);
+			withHorizontalMode(horizontal);
+			if(spaced)
+				withSpacing();
+			for(int i = 0; i < 2; i++)
+				withBar(bar -> bars.add(bar.withSize(horizontal?52: 10, horizontal?10: 52)));
+			assertTrue(initialize());
+		}
+	}
+
 	@Test
 	public void testAnnotationPresent()
 	{

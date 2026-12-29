@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 public class DecoBarGroup extends DecoComponent<DecoBarGroup>
 {
 	private final List<DecoBar> bars = new ArrayList<>();
+	private boolean hasSpacing, horizontal;
 	protected ResLoc backgroundLocation, iconBackgroundLocation;
 
 	public DecoBarGroup(int x, int y)
@@ -36,6 +37,18 @@ public class DecoBarGroup extends DecoComponent<DecoBarGroup>
 		return this;
 	}
 
+	public DecoBarGroup withSpacing()
+	{
+		hasSpacing = true;
+		return this;
+	}
+
+	public DecoBarGroup withHorizontalMode(boolean horizontal)
+	{
+		this.horizontal = horizontal;
+		return this;
+	}
+
 	public DecoBarGroup withBar(Consumer<DecoBar> bar)
 	{
 		DecoBar newBar = new DecoBar(0, 0);
@@ -47,24 +60,41 @@ public class DecoBarGroup extends DecoComponent<DecoBarGroup>
 	@Override
 	protected boolean initialize()
 	{
-		if(!bars.isEmpty())
+		if(bars.isEmpty())
+			return false;
+
+		int length = 0;
+		for(DecoBar bar : bars)
+			length = Math.max(length, horizontal?bar.width: bar.height);
+
+		int offset = 0, firstInset = 0;
+		for(DecoBar bar : bars)
 		{
-			withSize(
-					6+bars.stream().mapToInt(b -> b.width).sum(),
-					bars.stream().mapToInt(b -> b.height).max().getAsInt()
-			);
-			int offset = 0;
-			for(DecoBar bar : bars)
+			bar.withHorizontalMode(horizontal).withBackgroundLocation(backgroundLocation, iconBackgroundLocation);
+			int thickness = horizontal?bar.height: bar.width;
+			int slot = hasSpacing?Math.max(18, thickness): thickness;
+			//Centre each bar in its slot and keep the first bar at the group origin.
+			int inset = (slot-thickness)/2;
+			if(offset==0)
+				firstInset = inset;
+			int position = offset+inset-firstInset;
+			if(horizontal)
 			{
-				bar.x = x+offset;
-				bar.y = y;
-				bar.withBackgroundLocation(backgroundLocation, iconBackgroundLocation);
-				offset += bar.width;
+				bar.x = hasSpacing?x: x+length-bar.width;
+				bar.y = y+position;
 			}
-			return true;
+			else
+			{
+				bar.x = x+position;
+				bar.y = y;
+			}
+			offset += slot;
 		}
 
-		return false;
+		if(!hasSpacing)
+			offset += 6;
+		withSize(horizontal?length: offset, horizontal?offset: length);
+		return true;
 	}
 
 	@Override
@@ -78,18 +108,19 @@ public class DecoBarGroup extends DecoComponent<DecoBarGroup>
 		for(DecoBar bar : bars)
 			bar.drawBarBackground(draw);
 
-		//Draw common icon background
-		TextureAtlasSprite iconBgSprite = ClientUtils.getSprite(iconBackgroundLocation);
-		draw.drawConnectedTexColorRect(
-				x-3, y-9, width, 18, IIColor.WHITE,
-				32, 32, 4, 4,
-				iconBgSprite.getMinU(), iconBgSprite.getMaxU(),
-				iconBgSprite.getMinV(), iconBgSprite.getMaxV()
-		);
-
-		//Draw icons
+		if(!hasSpacing)
+		{
+			TextureAtlasSprite iconBgSprite = ClientUtils.getSprite(iconBackgroundLocation);
+			draw.drawConnectedTexColorRect(
+					horizontal?x+width-18: x-3, horizontal?y-3: y-9,
+					horizontal?18: width, horizontal?height: 18, IIColor.WHITE,
+					32, 32, 4, 4,
+					iconBgSprite.getMinU(), iconBgSprite.getMaxU(),
+					iconBgSprite.getMinV(), iconBgSprite.getMaxV()
+			);
+		}
 		for(DecoBar bar : bars)
-			bar.drawIcon(draw, false);
+			bar.drawIcon(draw, hasSpacing);
 
 		draw.finish();
 

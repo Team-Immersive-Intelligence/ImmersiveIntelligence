@@ -30,6 +30,7 @@ import pl.pabilo8.immersiveintelligence.api.rotary.capability.RotaryStorage;
 import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryLimits;
 import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryManager;
 import pl.pabilo8.immersiveintelligence.api.rotary.value.RotaryPower;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.MechanicalDevices;
 import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.multiblock.MultiblockSawmill;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multiblock.tileentity.TileEntitySawmill;
@@ -252,7 +253,211 @@ class RotaryDevicesHandlerTest extends GameTestBasic
 		assertPower(replacement.received, 80, 16);
 	}
 
+	//--- Axles ---//
+
+	@Test
+	void exposesOnlyOppositeAxlePorts()
+	{
+		TileEntityAxleBase axle = new TileEntityAxleAluminium();
+		for(EnumFacing facing : VALUES)
+		{
+			axle.setFacing(facing);
+			AxisAlignedBB bounds = axle.getBoundingBox();
+			assertEquals(facing.getAxis()==Axis.X?1: .375, bounds.maxX-bounds.minX);
+			assertEquals(facing.getAxis()==Axis.Y?1: .375, bounds.maxY-bounds.minY);
+			assertEquals(facing.getAxis()==Axis.Z?1: .375, bounds.maxZ-bounds.minZ);
+			RotaryStorage storage = axle.rotary.getStorage();
+			assertSame(storage, RotaryConnections.getPort(axle, facing, false));
+			assertSame(storage, RotaryConnections.getPort(axle, facing.getOpposite(), true));
+			assertNull(RotaryConnections.getPort(axle, facing, true));
+			assertNull(RotaryConnections.getPort(axle, facing.getOpposite(), false));
+			for(EnumFacing side : VALUES)
+			{
+				boolean aligned = side.getAxis()==facing.getAxis();
+				assertEquals(aligned, axle.hasCapability(CapabilityRotaryEnergy.ROTARY_ENERGY, side));
+				assertSame(aligned?storage: null, RotaryConnections.getRotaryCapability(axle, side));
+			}
+		}
+		assertPower(axle.rotary.getStorage().transmitRotaryPower(RotaryPower.of(80, 16)), 80, 16*(1-MechanicalDevices.aluminiumAxleTorqueLoss));
+	}
+
+	@Test
+	void losesTorqueOncePerAxleAndStopsAfterDisconnection()
+	{
+		node(-1, 0).source(80, 16, EAST);
+		TestRotaryDevice sink = node(2, 0).input(WEST);
+		TileEntityAxleWooden wood = new TileEntityAxleWooden()
+		{
+			@Override
+			public void updateTileForEvent(SyncEvents event)
+			{
+			}
+		};
+		TileEntityAxleSteel steel = new TileEntityAxleSteel()
+		{
+			@Override
+			public void updateTileForEvent(SyncEvents event)
+			{
+			}
+		};
+		wood.setPos(BlockPos.ORIGIN);
+		steel.setPos(BlockPos.ORIGIN.east());
+		for(TileEntityAxleBase axle : Arrays.asList(wood, steel))
+		{
+			axle.setWorld(world);
+			axle.setFacing(WEST);
+			tiles.put(axle.getPos(), axle);
+		}
+
+		resolve(3, steel::update, wood::update);
+		assertSame(RotaryPower.STOPPED, sink.received);
+		resolve(1, steel::update, wood::update);
+		assertPower(sink.received, 80, 16*(1-MechanicalDevices.woodenAxleTorqueLoss)*(1-MechanicalDevices.steelAxleTorqueLoss));
+
+		tiles.remove(wood.getPos());
+		RotaryConnections.invalidate(world);
+		resolve(2, steel::update);
+		assertSame(RotaryPower.STOPPED, sink.received);
+	}
+
+	//--- Axle Animation ---//
+
+	@Test
+	void sharesTheLowestAxleRotationAlongEachAxis() throws ReflectiveOperationException
+	{
+		useClientWorld();
+		for(EnumFacing positive : Arrays.asList(EAST, UP, SOUTH))
+		{
+			tiles.clear();
+			TileEntityAxleBase low = woodenAxle(BlockPos.ORIGIN.offset(positive.getOpposite()), positive.getOpposite());
+			TileEntityAxleBase middle = new TileEntityAxleSteel();
+			middle.setWorld(world);
+			middle.setPos(BlockPos.ORIGIN);
+			middle.setFacing(positive);
+			tiles.put(middle.getPos(), middle);
+			TileEntityAxleBase high = woodenAxle(BlockPos.ORIGIN.offset(positive), positive);
+			low.rotary.getStorage().setRotationSpeed(90);
+			middle.rotary.getStorage().setRotationSpeed(45);
+
+			//Reverse tick order
+			high.update();
+			middle.update();
+			low.update();
+			low.update();
+			middle.update();
+			high.update();
+
+			for(TileEntityAxleBase axle : Arrays.asList(low, middle, high))
+			{
+				assertEquals(.25f, axle.getDisplayedRotationProgress(0));
+				assertEquals(.375f, axle.getDisplayedRotationProgress(.5f));
+			}
+		}
+	}
+
+	@Test
+	void splitsAndRejoinsAxlesOnlyAcrossLoadedAlignedNeighbours() throws ReflectiveOperationException
+	{
+		useClientWorld();
+		TileEntityAxleBase low = woodenAxle(BlockPos.ORIGIN, UP);
+		TileEntityAxleBase middle = woodenAxle(BlockPos.ORIGIN.up(), NORTH);
+		TileEntityAxleBase high = woodenAxle(BlockPos.ORIGIN.up(2), DOWN);
+		low.rotary.getStorage().setRotationSpeed(90);
+		high.rotary.getStorage().setRotationSpeed(45);
+
+		//Perpendicular axle
+		low.update();
+		middle.update();
+		high.update();
+		assertEquals(0f, middle.getDisplayedRotationProgress(.5f));
+		assertEquals(.0625f, high.getDisplayedRotationProgress(.5f));
+
+		//Join the shaft
+		middle.setFacing(DOWN);
+		low.update();
+		middle.update();
+		high.update();
+		assertEquals(.375f, high.getDisplayedRotationProgress(.5f));
+
+		//Split the shaft
+		tiles.remove(middle.getPos());
+		low.update();
+		high.update();
+		assertEquals(.625f, low.getDisplayedRotationProgress(.5f));
+		assertEquals(.5625f, high.getDisplayedRotationProgress(.5f));
+
+		//Unloaded neighbour
+		tiles.put(middle.getPos(), middle);
+		unloaded.add(middle.getPos());
+		clearInvocations(world);
+		low.update();
+		high.update();
+		verify(world, never()).getTileEntity(middle.getPos());
+		assertEquals(.6875f, high.getDisplayedRotationProgress(.5f));
+	}
+
+	private void useClientWorld() throws ReflectiveOperationException
+	{
+		java.lang.reflect.Field remote = World.class.getField("isRemote");
+		remote.setAccessible(true);
+		remote.setBoolean(world, true);
+	}
+
 	//--- Motor Belts ---//
+
+	@Test
+	void drivesPumpThroughAxlesPlacedFromThePumpTowardsTheWheel()
+	{
+		TestRotaryDevice source = node(0, -1).source(80, 32, SOUTH);
+		TileEntityWheelBase driver = wheel(new TileEntityWheelIron()
+		{
+			@Override
+			public void onChange()
+			{
+			}
+		}, 0);
+		TileEntityWheelBase driven = wheel(new TileEntityWheelIron()
+		{
+			@Override
+			public void onChange()
+			{
+			}
+		}, 4);
+		belt(driver, driven);
+
+		TileEntityMechanicalPump pump = new TileEntityMechanicalPump()
+		{
+			@Override
+			public void updateTileForEvent(SyncEvents event)
+			{
+			}
+		};
+		pump.setWorld(world);
+		pump.setPos(new BlockPos(4, -1, -3));
+		pump.setFacing(NORTH);
+		tiles.put(pump.getPos(), pump);
+		TileEntityMechanicalPump upper = new TileEntityMechanicalPump();
+		upper.setWorld(world);
+		upper.setPos(pump.getPos().up());
+		upper.dummy = true;
+		tiles.put(upper.getPos(), upper);
+
+		TileEntityAxleBase nearPump = woodenAxle(upper.getPos().south(), NORTH);
+		TileEntityAxleBase nearWheel = woodenAxle(nearPump.getPos().south(), NORTH);
+		resolve(4, nearPump::update, nearWheel::update, pump.rotary::update);
+		assertEquals(BeltStatus.NORMAL, driven.beltStatus);
+		float efficiency = 1-MechanicalDevices.woodenAxleTorqueLoss;
+		assertPower(pump.rotary.getPower(), 80, 32*.95f*efficiency*efficiency);
+
+		//Reverse the drive
+		tiles.remove(upper.getPos());
+		node(4, -3).source(60, 16, SOUTH);
+		source.source = RotaryPower.STOPPED;
+		source.output().input(SOUTH);
+		RotaryConnections.invalidate(world);
+		resolve(4, nearPump::update, nearWheel::update);
+		assertPower(source.received, 60, 16*efficiency*efficiency*.95f);
+	}
 
 	@Test
 	void usesPulleyRatioAndLosesTorqueOnceWithACustomConnector()
@@ -560,6 +765,11 @@ class RotaryDevicesHandlerTest extends GameTestBasic
 		RotaryPower.of(80, 16).applyTo(box.rotary.getStorage());
 		syncRotaryReading(box, box.rotary.getStorage(), clientBox, clientBox.rotary.getStorage(), "energy");
 
+		TileEntityAxleSteel axle = new TileEntityAxleSteel();
+		TileEntityAxleSteel clientAxle = new TileEntityAxleSteel();
+		RotaryPower.of(80, 16).applyTo(axle.rotary.getStorage());
+		syncRotaryReading(axle, axle.rotary.getStorage(), clientAxle, clientAxle.rotary.getStorage(), "rotary");
+
 		TileEntityMechanicalPump pump = new TileEntityMechanicalPump();
 		TileEntityMechanicalPump clientPump = new TileEntityMechanicalPump();
 		RotaryPower.of(80, 16).applyTo(pump.rotary.getStorage());
@@ -707,6 +917,22 @@ class RotaryDevicesHandlerTest extends GameTestBasic
 		tiles.put(node.getPos(), node);
 		nodes.add(node);
 		return node;
+	}
+
+	private TileEntityAxleWooden woodenAxle(BlockPos pos, EnumFacing facing)
+	{
+		TileEntityAxleWooden axle = new TileEntityAxleWooden()
+		{
+			@Override
+			public void updateTileForEvent(SyncEvents event)
+			{
+			}
+		};
+		axle.setWorld(world);
+		axle.setPos(pos);
+		axle.setFacing(facing);
+		tiles.put(pos, axle);
+		return axle;
 	}
 
 	private TileEntityWheelBase wheel(TileEntityWheelBase wheel, int x)

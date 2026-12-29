@@ -2,6 +2,7 @@ package pl.pabilo8.immersiveintelligence.client.render.multiblock.metal;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraftforge.client.model.obj.OBJModel;
 import pl.pabilo8.immersiveintelligence.api.upgrade.UpgradeTechTree;
@@ -31,7 +32,7 @@ public class EmplacementRenderer extends IIMultiblockRenderer<TileEntityEmplacem
 {
 	private static final Map<Class<? extends EmplacementWeapon>, EmplacementWeaponRenderer<?>> weaponRenderers = new HashMap<>();
 	private AMTCachedModel<TileEntityEmplacement> model;
-	private IIAnimationCachedMap animationOpen;
+	private IIAnimationCachedMap animationOpen, animationFlipped;
 
 
 	@Override
@@ -44,6 +45,9 @@ public class EmplacementRenderer extends IIMultiblockRenderer<TileEntityEmplacem
 
 		//Apply platform and door animation
 		animationOpen.apply(te.door.getProgress(partialTicks));
+		//Apply additional mirroring, so the drawn yaw angle matches the multiblock logic
+		if(te.mirrored)
+			animationFlipped.apply(0f);
 
 		//Apply weapon animations
 		if(te.currentWeapon!=null)
@@ -59,6 +63,24 @@ public class EmplacementRenderer extends IIMultiblockRenderer<TileEntityEmplacem
 
 		//Render the model
 		model.render(tes, buf);
+
+		//Bring back the culling
+		applyStandardMirroring(te, false);
+	}
+
+	@Override
+	protected void mirrorRender()
+	{
+		GlStateManager.disableCull();
+		GlStateManager.scale(-1, 1, 1);
+		GlStateManager.translate(-1, 0, 0);
+	}
+
+	@Override
+	protected void unMirrorRender()
+	{
+		GlStateManager.enableCull();
+		super.unMirrorRender();
 	}
 
 	@Override
@@ -99,6 +121,7 @@ public class EmplacementRenderer extends IIMultiblockRenderer<TileEntityEmplacem
 				.build();
 
 		this.animationOpen = IIAnimationCachedMap.create(this.model, IIReference.RES_II.with("emplacement/open"));
+		this.animationFlipped = IIAnimationCachedMap.create(this.model, IIReference.RES_II.with("emplacement/flipped"));
 		UpgradeTechTree.getTreeFor(TileEntityEmplacement.class)
 				.withBaseModelLocation(modelDir.with("upgrade_preview_base.obj"));
 		for(EmplacementWeaponRenderer<?> weaponRenderer : weaponRenderers.values())

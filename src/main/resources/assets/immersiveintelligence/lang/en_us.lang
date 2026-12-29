@@ -653,7 +653,32 @@ tile.immersiveintelligence.rubber_log.rebbur.name=Latex Extraction Hole
 tile.immersiveintelligence.rubber_log.stripped.name=Stripped Latex Extraction Point
 tile.immersiveintelligence.rubber_leaves.rubber.name=Rubber Tree Leaves
 tile.immersiveintelligence.rubber_sapling.rubber.name=Rubber Tree Sapling
+
 tile.immersiveintelligence.charred_log.main.name=Charred Log
+tile.immersiveintelligence.scorched.silt.name=Silt
+tile.immersiveintelligence.scorched.dirt.name=Scorched Dirt
+tile.immersiveintelligence.scorched.dirt_dark.name=Dark Scorched Dirt
+tile.immersiveintelligence.scorched.grass.name=Scorched Grass
+tile.immersiveintelligence.scorched.stone.name=Scorched Stone
+tile.immersiveintelligence.scorched.bricks.name=Scorched Bricks
+tile.immersiveintelligence.scorched.cobblestone.name=Scorched Cobblestone
+tile.immersiveintelligence.scorched.cobblestone_dark.name=Dark Scorched Cobblestone
+tile.immersiveintelligence.scorched.planks.name=Scorched Planks
+tile.immersiveintelligence.scorched.crate.name=Scorched Crate
+tile.immersiveintelligence.scorched.barrel.name=Scorched Barrel
+tile.immersiveintelligence.scorched.scaffolding.name=Scorched Scaffolding
+tile.immersiveintelligence.scorched.trapdoor_bottom.name=Scorched Trapdoor
+tile.immersiveintelligence.scorched.trapdoor_top.name=Scorched Trapdoor
+tile.immersiveintelligence.scorched.rail_ns.name=Scorched Rail
+tile.immersiveintelligence.scorched.rail_ew.name=Scorched Rail
+tile.immersiveintelligence.scorched_slab.cobblestone.name=Scorched Cobblestone Slab
+tile.immersiveintelligence.scorched_slab.stone.name=Scorched Stone Slab
+tile.immersiveintelligence.scorched_slab.bricks.name=Scorched Brick Slab
+tile.immersiveintelligence.scorched_slab.planks.name=Scorched Wooden Slab
+tile.immersiveintelligence.scorched_panel.door_bottom.name=Scorched Door
+tile.immersiveintelligence.scorched_panel.door_top.name=Scorched Door
+tile.immersiveintelligence.scorched_panel.ladder.name=Scorched Ladder
+tile.immersiveintelligence.scorched_panel.trapdoor.name=Scorched Trapdoor
 
 tile.immersiveintelligence.advanced_explosives.rdx.name=RDX Explosives
 tile.immersiveintelligence.advanced_explosives.hmx.name=HMX Explosives
@@ -762,9 +787,13 @@ tile.immersiveintelligence.mechanical_device.wooden_transmission_box.name=Wooden
 tile.immersiveintelligence.mechanical_device.creative_transmission_box.name=Creative Transmission Box
 tile.immersiveintelligence.mechanical_device.electric_engine.name=Electric Engine
 tile.immersiveintelligence.mechanical_device1.mechanical_pump.name=Mechanical Pump
+tile.immersiveintelligence.fluid_pipe.brass.name=Brass Fluid Pipe
 
 tile.immersiveintelligence.mechanical_connector.iron_wheel.name=Iron Wheel
 tile.immersiveintelligence.mechanical_connector.steel_wheel.name=Steel Wheel
+tile.immersiveintelligence.mechanical_connector.wooden_axle.name=Wooden Axle
+tile.immersiveintelligence.mechanical_connector.steel_axle.name=Steel Axle
+tile.immersiveintelligence.mechanical_connector.aluminium_axle.name=Aluminium Axle
 
 tile.immersiveintelligence.small_crate.wooden_crate_box.name=Small Wooden Crate (Box)
 tile.immersiveintelligence.small_crate.wooden_crate_cube.name=Small Wooden Crate (Cube)
@@ -810,6 +839,14 @@ tile.immersiveintelligence.wooden_fortification.wooden_brass_chain_fence.name=Wo
 tile.immersiveintelligence.wooden_fortification.wooden_aluminum_chain_fence.name=Wooden Aluminium Chain Fence
 
 #Harbor Decorations
+tile.immersiveintelligence.catwalk.steel.name=Steel Catwalk
+tile.immersiveintelligence.catwalk.steel_chain.name=Steel Chain-Link Catwalk
+tile.immersiveintelligence.catwalk_stairs.steel.name=Steel Catwalk Stairs
+tile.immersiveintelligence.catwalk_stairs.steel_chain.name=Steel Chain-Link Catwalk Stairs
+tile.immersiveintelligence.catwalk.aluminium.name=Aluminium Catwalk
+tile.immersiveintelligence.catwalk_stairs.aluminium.name=Aluminium Catwalk Stairs
+tile.immersiveintelligence.catwalk.aluminium_chain.name=Aluminium Chain-Link Catwalk
+tile.immersiveintelligence.catwalk_stairs.aluminium_chain.name=Aluminium Chain-Link Catwalk Stairs
 tile.immersiveintelligence.harbor.wooden_pier.name=Wooden Pier
 tile.immersiveintelligence.harbor.wooden_quay.name=Wooden Quay
 tile.immersiveintelligence.harbor_support.wooden_pier_support.name=Wooden Pier Support
@@ -872,6 +909,12 @@ tile.immersiveintelligence.metal_multiblock1.vulcanizer.name=Vulcanizer
 tile.immersiveintelligence.metal_multiblock1.coagulator.name=Coagulator
 
 tile.immersiveintelligence.metal_multiblock1.fuel_station.name=Fuel Station
+tile.immersiveintelligence.metal_multiblock1.decontaminator.name=Decontaminator
+entity.decontamination_drone.name=Decontamination Drone
+gui.immersiveintelligence.decontaminator.drone=Drone %s
+ii.gui_tooltip.decontaminator.fluid=Spray fluid: %s/%s mB
+ii.gui_tooltip.decontaminator.building=Building drone: %s%%
+ii.gui_tooltip.decontaminator.condition=Drone armour: %s%%
 tile.immersiveintelligence.metal_multiblock1.emplacement.name=Emplacement
 tile.immersiveintelligence.metal_multiblock1.radar.name=Radar
 
@@ -992,9 +1035,14 @@ fluid.nitrogen=Nitrogen
 fluid.tear_gas=Tear Gas
 fluid.phosgene=Phosgene
 fluid.sarin=Sarin
-fluid.tabun=tabun
+fluid.tabun=Tabun
 
 fluid.brine=Brine
+fluid.fertilizer=Fertilizer
+fluid.herbicide=Herbicide
+fluid.decontaminant=Decontamination Agent
+fluid.purifying_agent=Purifying Agent
+
 fluid.liquid_panzerconcrete=Liquid Panzerconcrete
 fluid.liquid_uberconcrete=Liquid Uberconcrete
 
@@ -1196,6 +1244,7 @@ entity.field_howitzer.name=Field Howitzer
 entity.field_flak.name=Field Flak
 entity.field_gun.name=Field Gun
 entity.tripod_periscope.name=Tripod Periscope
+entity.decontaminator_drone.name=Decontaminator Drone
 
 entity.hans.name=Hans
 entity.parachute.name=Parachute
@@ -3605,6 +3654,7 @@ ii.config.EffectCrates=Effect Crates
 
 #Weapon Configs
 ii.config.Ammunition=Ammunition
+ii.config.AtomicExplosion=Atomic Explosion
 ii.config.Emplacement_Weapons=Emplacement Weapons
 ii.config.Grenade=Grenade
 ii.config.Mines=Mines

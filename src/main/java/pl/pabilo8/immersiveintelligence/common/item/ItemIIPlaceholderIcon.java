@@ -30,7 +30,7 @@ public class ItemIIPlaceholderIcon extends ItemIISubItemsBase<Icons>
 		return this.getUnlocalizedName();
 	}
 
-	@GeneratedItemModels(itemName = "placeholder_icon")
+	@GeneratedItemModels(itemName = "placeholder_icon", onlyInAnnotated = true)
 	public enum Icons implements IIItemEnum
 	{
 		@GeneratedSubItemModel(customTexturePath = "immersiveintelligence:gui/upgrade/emplacement/autocannon")
@@ -61,5 +61,6 @@ public class ItemIIPlaceholderIcon extends ItemIISubItemsBase<Icons>
 		EMPLACEMENT_TESLA,
 		@GeneratedSubItemModel(customTexturePath = "immersiveintelligence:gui/upgrade/flagpole/unit_post")
 		FLAGPOLE_UNIT_POST,
+		DECONTAMINATOR_DRONE;
 	}
 }

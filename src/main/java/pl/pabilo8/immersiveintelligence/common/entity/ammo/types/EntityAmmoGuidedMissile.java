@@ -42,9 +42,9 @@ public class EntityAmmoGuidedMissile extends EntityAmmoMissile
 	public EntityAmmoGuidedMissile setHomingTarget(@Nullable Entity target)
 	{
 		if(target==null||target==this||target.world!=world||!target.isEntityAlive())
-			homingTarget.set(target);
-		else
 			homingTarget.set(null);
+		else
+			homingTarget.set(target);
 		return this;
 	}
 

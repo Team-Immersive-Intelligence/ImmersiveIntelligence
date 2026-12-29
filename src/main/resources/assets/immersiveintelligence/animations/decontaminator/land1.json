@@ -1,0 +1,485 @@
+{
+  "comment": "Made by Pabilo8 with Blockbench",
+  "groups": {
+    "stabiliser1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [7, 0, 0]
+        },
+        {
+          "time": 0.50666,
+          "transform": [7, 0, 0]
+        },
+        {
+          "time": 0.57334,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "drone1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.14666,
+          "transform": [0, 0, 1.5]
+        },
+        {
+          "time": 0.33334,
+          "transform": [0, 0, -2.5]
+        },
+        {
+          "time": 0.4,
+          "transform": [0, 0, 7.5]
+        },
+        {
+          "time": 0.46666,
+          "transform": [0, 0, -9.5455]
+        },
+        {
+          "time": 0.50666,
+          "transform": [0, 0, -7.5]
+        },
+        {
+          "time": 0.66666,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [49, 7, 0]
+        },
+        {
+          "time": 0.14666,
+          "transform": [49.2, 8, 0]
+        },
+        {
+          "time": 0.33334,
+          "transform": [48.6, 5.9, 0]
+        },
+        {
+          "time": 0.4,
+          "transform": [47, 12, 0]
+        },
+        {
+          "time": 0.44,
+          "transform": [39.64288, 12.27644, 0]
+        },
+        {
+          "time": 0.46666,
+          "transform": [33.08, 7.6, 0]
+        },
+        {
+          "time": 0.49334,
+          "transform": [24.52057, 2.91541, 0]
+        },
+        {
+          "time": 0.54666,
+          "transform": [14.84102, -0.94679, 0]
+        },
+        {
+          "time": 0.58666,
+          "transform": [7.5, 0.03, 0]
+        },
+        {
+          "time": 0.62666,
+          "transform": [1.25, 0.02, 0]
+        },
+        {
+          "time": 0.66666,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "scale": [
+        {
+          "time": 0,
+          "transform": [1, 1, 1]
+        },
+        {
+          "time": 0.6795,
+          "transform": [1, 1, 1]
+        },
+        {
+          "time": 0.68,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "motor_left1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, -6]
+        },
+        {
+          "time": 0.46666,
+          "transform": [0, 0, -6]
+        },
+        {
+          "time": 0.53334,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "motor_right1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 7]
+        },
+        {
+          "time": 0.46666,
+          "transform": [0, 0, 7]
+        },
+        {
+          "time": 0.53334,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "door_right1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.02666,
+          "transform": [-9.31099, 25.18441, 1.56229]
+        },
+        {
+          "time": 0.05334,
+          "transform": [-16.04894, 49.1879, 7.44209]
+        },
+        {
+          "time": 0.08,
+          "transform": [-21.08602, 67.48136, 13.1049]
+        },
+        {
+          "time": 0.10666,
+          "transform": [-22.29906, 82.52046, 19.67934]
+        },
+        {
+          "time": 0.89334,
+          "transform": [-22.29906, 82.52046, 19.67934]
+        },
+        {
+          "time": 0.92,
+          "transform": [-21.08602, 67.48136, 13.1049]
+        },
+        {
+          "time": 0.94666,
+          "transform": [-16.04894, 49.1879, 7.44209]
+        },
+        {
+          "time": 0.97334,
+          "transform": [-9.31099, 25.18441, 1.56229]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.10666,
+          "transform": [0.56382, 0.20521, 0.6]
+        },
+        {
+          "time": 0.89334,
+          "transform": [0.56382, 0.20521, 0.6]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "door_left1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.02666,
+          "transform": [9.31099, -25.18441, 1.56229]
+        },
+        {
+          "time": 0.05334,
+          "transform": [16.04894, -49.1879, 7.44209]
+        },
+        {
+          "time": 0.08,
+          "transform": [21.08602, -67.48136, 13.1049]
+        },
+        {
+          "time": 0.10666,
+          "transform": [22.29906, -82.52046, 19.67934]
+        },
+        {
+          "time": 0.89334,
+          "transform": [22.29906, -82.52046, 19.67934]
+        },
+        {
+          "time": 0.92,
+          "transform": [21.08602, -67.48136, 13.1049]
+        },
+        {
+          "time": 0.94666,
+          "transform": [16.04894, -49.1879, 7.44209]
+        },
+        {
+          "time": 0.97334,
+          "transform": [9.31099, -25.18441, 1.56229]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.10666,
+          "transform": [0.56382, -0.20521, -0.6]
+        },
+        {
+          "time": 0.89334,
+          "transform": [0.56382, -0.20521, -0.6]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "propeller_left1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.48,
+          "transform": [0, 1440, 0]
+        }
+      ]
+    },
+    "propeller_right1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.48,
+          "transform": [0, -1440, 0]
+        }
+      ]
+    },
+    "launch_pad1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [-7, 0, 0]
+        },
+        {
+          "time": 0.08,
+          "transform": [-7, 0, 0]
+        },
+        {
+          "time": 0.24,
+          "transform": [10, 0, 0]
+        },
+        {
+          "time": 0.52,
+          "transform": [10, 0, 0]
+        },
+        {
+          "time": 0.61334,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.8,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.97334,
+          "transform": [-7, 0, 0]
+        }
+      ]
+    },
+    "frame1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, -90]
+        },
+        {
+          "time": 0.08,
+          "transform": [0, 0, -90]
+        },
+        {
+          "time": 0.24,
+          "transform": [0, 0, 5]
+        },
+        {
+          "time": 0.28,
+          "transform": [0, 0, -2]
+        },
+        {
+          "time": 0.33334,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.52,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.54666,
+          "transform": [0, 0, 2.5]
+        },
+        {
+          "time": 0.61334,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.68,
+          "transform": [0, 0, -1.5]
+        },
+        {
+          "time": 0.97334,
+          "transform": [0, 0, -92.5]
+        },
+        {
+          "time": 1,
+          "transform": [0, 0, -90]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "open1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "load_big1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [-9, 0, 0]
+        }
+      ]
+    },
+    "load_mini1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ]
+    },
+    "load_medium1": {
+      "rotation": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        }
+      ],
+      "position": [
+        {
+          "time": 0,
+          "transform": [-6, 0, 0]
+        }
+      ]
+    },
+    "drone_maket1": {
+      "position": [
+        {
+          "time": 0.68,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.88,
+          "transform": [-5, 0, 0]
+        }
+      ],
+      "scale": [
+        {
+          "time": 0,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.66666,
+          "transform": [0, 0, 0]
+        },
+        {
+          "time": 0.68,
+          "transform": [1, 1, 1]
+        }
+      ]
+    }
+  }
+}

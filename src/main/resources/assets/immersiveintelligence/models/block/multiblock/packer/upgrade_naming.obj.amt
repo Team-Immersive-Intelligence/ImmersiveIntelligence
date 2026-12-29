@@ -1,0 +1,29 @@
+{
+  "origins": {
+    "naming": [
+      17,
+      25,
+      -11.5
+    ],
+    "naming1": [
+      18.5,
+      24.6339,
+      8.3743
+    ],
+    "naming2": [
+      18,
+      21,
+      -8
+    ],
+    "naming3": [
+      17.4231,
+      26.499,
+      -4.4734
+    ]
+  },
+  "hierarchy": {
+    "naming1": "naming",
+    "naming2": "naming",
+    "naming3": "naming"
+  }
+}

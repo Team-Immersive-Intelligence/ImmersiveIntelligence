@@ -83,6 +83,8 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 	@Getter
 	private EntityLivingBase shooter;
 	private int stoppedTicks;
+	@SyncNBT
+	public boolean visualOnly;
 
 	public EntityIIChemthrowerShot(World world)
 	{
@@ -274,6 +276,8 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			return false;
 		}
 
+		if(visualOnly)
+			return false;
 		if(!ignited&&canIgnite()&&target.isBurning())
 			setFire(3);
 		handleFluidImpact(hit, fluidStack);
@@ -299,7 +303,7 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			hitPosition = hitPosition.subtract(direction.scale(0.05d/length));
 
 		stopAt(hitPosition);
-		if(state.getMaterial()!=Material.AIR)
+		if(!visualOnly&&state.getMaterial()!=Material.AIR)
 			state.getBlock().onEntityCollidedWithBlock(world, pos, state, this);
 		return true;
 	}
@@ -412,7 +416,7 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 	 */
 	public boolean canIgnite()
 	{
-		return ChemthrowerHandler.isFlammable(fluidStack==null?null: fluidStack.getFluid());
+		return !visualOnly&&ChemthrowerHandler.isFlammable(fluidStack==null?null: fluidStack.getFluid());
 	}
 
 	@Override
@@ -433,24 +437,25 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 
 	private void handleFluidImpact(RayTraceResult hit, FluidStack fluidStack)
 	{
-		if(fluidStack==null||fluidStack.getFluid()==null)
+		if(visualOnly||fluidStack==null||fluidStack.getFluid()==null)
 			return;
 
 		Fluid fluid = fluidStack.getFluid();
 		ChemthrowerEffect effect = ChemthrowerHandler.getEffect(fluid);
-		boolean hotFluid = fluid.getTemperature(fluidStack) > 1000;
+		int temperature = fluid.getTemperature(fluidStack);
+		boolean hotFluid = temperature > 1000;
 
 		if(effect!=null)
 			applyChemthrowerEffect(hit, fluidStack, effect);
-		else if(hit.entityHit!=null&&fluid.getTemperature(fluidStack) > 500)
+		else if(hit.entityHit!=null&&temperature > 500)
 		{
-			int damage = Math.abs(fluid.getTemperature(fluidStack)-300)/500;
+			int damage = (temperature-300)/500;
 			if(hit.entityHit.attackEntityFrom(DamageSource.LAVA, damage))
 				hit.entityHit.hurtResistantTime = (int)(hit.entityHit.hurtResistantTime*0.75f);
 		}
 
-		if(hit.typeOfHit==Type.BLOCK&&ignited)
-			applyBurningBlockImpact(hit);
+		if(hit.typeOfHit==Type.BLOCK&&(ignited||hotFluid))
+			applyBurningBlockImpact(hit, temperature+(ignited?Chemthrower.ignitionTemperatureBonus: 0));
 
 		if(hit.entityHit!=null)
 		{
@@ -475,12 +480,12 @@ public class EntityIIChemthrowerShot extends Entity implements ISyncNBTEntity<En
 			effect.applyToBlock(world, hit, shooter, thrower, fluidStack);
 	}
 
-	private void applyBurningBlockImpact(RayTraceResult hit)
+	private void applyBurningBlockImpact(RayTraceResult hit, int temperature)
 	{
 		BlockPos pos = hit.getBlockPos();
 		IBlockState state = world.getBlockState(pos);
 		IPenetrationHandler penetration = PenetrationRegistry.getPenetrationHandler(state);
-		if(PenetrationCache.dealBlockBurnDamage(world, Chemthrower.shotBlockBurnDamage, pos, penetration))
+		if(PenetrationCache.dealBlockBurnDamage(world, Chemthrower.shotBlockBurnDamage, temperature, pos, penetration))
 			return;
 
 		EnumFacing side = hit.sideHit==null?EnumFacing.UP: hit.sideHit;
