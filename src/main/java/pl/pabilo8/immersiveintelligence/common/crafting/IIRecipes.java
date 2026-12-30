@@ -381,6 +381,12 @@ public class IIRecipes
 			new FluidStack(IIContent.fluidHydrazine, 150), ItemStack.EMPTY, 1600, 100);
 
 		//tier 2
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidHydrazine, 500),
+			new FluidStack(IIContent.fluidMethanol, 500), null,
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.PLATINUM)),
+			new FluidStack(IIContent.fluidMonomethylHydrazine, 1000), ItemStack.EMPTY, 2400, 120);
+
+		//tier 2
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasButadiene, 1000), null,
 			new IngredientStack("dustSulfur"),
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.IRON)), null,
@@ -716,7 +722,7 @@ public class IIRecipes
 		new ElectrolyzerRecipe(new FluidStack(IIContent.gasCO2, 750), new FluidStack(IIContent.gasCO, 500),
 				new FluidStack(IIContent.gasOxygen, 250), 160, 160);
 		RefineryRecipe.addRecipe(new FluidStack(IIContent.fluidRocketPropellant, 8),
-				new FluidStack(IIContent.gasOxygen, 4), new FluidStack(IIContent.gasHydrogen, 4), 1024);
+				new FluidStack(IIContent.gasOxygen, 4), new FluidStack(IEContent.fluidBiodiesel, 4), 1024);
 
 	}
 
