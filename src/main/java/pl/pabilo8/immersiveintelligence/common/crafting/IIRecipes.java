@@ -391,6 +391,11 @@ public class IIRecipes
 			new IngredientStack("dustIron"), null, null,
 			IIContent.itemMaterialDye.getStack(MaterialsDye.BLACK), 1600, 100);
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.fluidAmmonia, 200),
+			new FluidStack(IIContent.fluidBrine, 100),
+			new IngredientStack("dustCopper"), null, null,
+			IIContent.itemMaterialDye.getStack(MaterialsDye.BLUE), 1600, 100);
+
 /**
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 200),
 				new FluidStack(FluidRegistry.WATER, 200),
