@@ -1,0 +1,97 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "transform": "forge:default-block",
+    "textures": {
+      "particle": "immersiveintelligence:blocks/metal_device/data_device"
+    },
+    "custom": {
+      "flip-v": true
+    }
+  },
+  "variants": {
+    "inventory,type=circuit_mount": [
+      {
+        "model": "immersiveintelligence:connector/mounted_circuit.obj.ie",
+        "transform": {
+          "translation": [0.5, 0.125, 0.5],
+          "gui": {
+            "rotation": [
+              {
+                "x": 40
+              }, {
+                "y": 135
+              }
+            ],
+            "scale": 0.625
+          }
+        }
+      }
+    ],
+    "type": {
+      "circuit_mount": {
+        "model": "immersiveengineering:smartmodel/connector",
+        "custom": {
+          "base": "immersiveintelligence:block/connector/mounted_circuit.obj.ie",
+          "layers": ["SOLID"]
+        }
+      }
+    },
+    "facing": {
+      "north": {
+        "transform": {
+          "rotation": {
+            "x": 90
+          },
+          "translation": [0.5, -0.5, 0]
+        }
+      },
+      "south": {
+        "transform": {
+          "rotation": [
+            {
+              "y": 180
+            }, {
+              "x": 90
+            }
+          ],
+          "translation": [-0.5, -0.5, 0]
+        }
+      },
+      "west": {
+        "transform": {
+          "rotation": [
+            {
+              "y": 90
+            }, {
+              "x": 90
+            }
+          ],
+          "translation": [0, -0.5, -0.5]
+        }
+      },
+      "east": {
+        "transform": {
+          "rotation": [
+            {
+              "y": -90
+            }, {
+              "x": 90
+            }
+          ],
+          "translation": [0, -0.5, 0.5]
+        }
+      },
+      "up": {},
+      "down": {}
+    },
+    "boolean0": {
+      "false": {},
+      "true": {}
+    },
+    "_1dynamicrender": {
+      "false": {},
+      "true": {}
+    }
+  }
+}

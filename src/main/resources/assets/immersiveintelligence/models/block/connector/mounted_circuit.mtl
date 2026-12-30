@@ -1,0 +1,14 @@
+# Made by Pabilo8 with Blockbench
+
+newmtl circuit_basic
+map_Kd immersiveintelligence:blocks/multiblock/circuits/circuit_basic
+newmtl circuit_processor
+map_Kd immersiveintelligence:blocks/multiblock/circuits/circuit_processor
+newmtl circuit_advanced
+map_Kd immersiveintelligence:blocks/multiblock/circuits/circuit_advanced
+newmtl circuit_cryptographic
+map_Kd immersiveintelligence:blocks/multiblock/circuits/circuit_cryptographic
+newmtl data_device
+map_Kd immersiveintelligence:blocks/metal_device/data_device
+newmtl none
+Kd 1 1 1

@@ -213,6 +213,8 @@ public enum IIGUI implements ISerializableEnum
 	INVENTORY_INTERFACE_OUTPUT(TileEntityInventoryInterface.class, ContainerInventoryInterface::getOutputGui),
 	INVENTORY_INTERFACE_VALUE(TileEntityInventoryInterface.class, ContainerInventoryInterface::getOutputGui),
 
+	DATA_REDSTONE_CONNECTOR(TileEntityDataRedstoneConnector.class, ContainerDataRedstoneConnector::new),
+
 	BACKPACK((player, stack, hand) -> stack.getItem()==IIContent.itemBackpack?new ContainerBackpack(player, stack, hand): null),
 	BACKPACK_BLOCK(TileEntityStorageBackpack.class, ContainerBackpackBlock::new),
 	STEAM_ENGINE(TileEntitySteamEngine.class, ContainerSteamEngine::new),
@@ -326,6 +328,7 @@ public enum IIGUI implements ISerializableEnum
 		IIGUI.STEAM_ENGINE.setClientTileGui(GuiSteamEngine::new);
 		IIGUI.ELECTRIC_ENGINE.setClientTileGui(GuiElectricEngine::new);
 
+		IIGUI.DATA_REDSTONE_CONNECTOR.setClientTileGui(GuiDataRedstoneConnector::new);
 		IIGUI.DATA_REDSTONE_INTERFACE_DATA
 				.setClientTileGui(GuiDataRedstoneInterface::getDataGUI);
 		IIGUI.DATA_REDSTONE_INTERFACE_REDSTONE

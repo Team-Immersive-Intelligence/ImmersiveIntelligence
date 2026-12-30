@@ -1,15 +1,19 @@
 package pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.tileentity;
 
+import blusunrize.immersiveengineering.api.TargetingInfo;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
+import blusunrize.immersiveengineering.api.energy.wires.IImmersiveConnectable;
 import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
 import blusunrize.immersiveengineering.api.energy.wires.WireType;
 import blusunrize.immersiveengineering.api.energy.wires.redstone.IRedstoneConnector;
 import blusunrize.immersiveengineering.api.energy.wires.redstone.RedstoneWireNetwork;
+import lombok.Getter;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -23,8 +27,9 @@ import pl.pabilo8.immersiveintelligence.api.data.types.*;
 import pl.pabilo8.immersiveintelligence.api.data.types.generic.DataType;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.IIGUI;
-import pl.pabilo8.immersiveintelligence.common.IILogger;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
+import pl.pabilo8.immersiveintelligence.common.block.data_device.DataDeviceUtils;
+import pl.pabilo8.immersiveintelligence.common.block.data_device.RedstoneConversionOutput;
 import pl.pabilo8.immersiveintelligence.common.block.multiblock.metal_multiblock1.multiblock.MultiblockRedstoneInterface;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.ILocalizedEnum;
@@ -44,6 +49,7 @@ import java.util.Objects;
 /**
  * @author Pabilo8 (pabilo@iiteam.net)
  * @updated 03.04.2026
+ * @updated 02.12.2026
  * @ii-approved 0.3.1
  * @since 28.06.2019
  */
@@ -57,14 +63,14 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 	public NonNullList<ItemStack> inventory;
 	@SyncNBT(events = {SyncEvents.TILE_RECIPE_CHANGED})
 	public int punchtapeReadProgress = 0;
+	@SyncNBT(events = {SyncEvents.TILE_RECIPE_CHANGED})
+	public RedstoneConversionOutput redstoneOutput = new RedstoneConversionOutput();
 
 	protected MultiblockRedstoneNetwork<TileEntityRedstoneDataInterface> redstoneNetwork;
 
-	byte[] redstoneOutput = new byte[16];
-	byte[] recentSignals = new byte[16]; // For duplicate detection
-
-	@SyncNBT(events = {SyncEvents.TILE_CLIENT_MESSAGE})
-	public boolean deactivateUnusedSignals = true; // Always do it initially once
+	private byte[] recentSignals = new byte[16];
+	private boolean refreshSignals = true;
+	private boolean refreshNetwork = true;
 
 	public TileEntityRedstoneDataInterface()
 	{
@@ -88,63 +94,39 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 	@Override
 	public void onChange()
 	{
-
-	}
-
-	@Override
-	public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
-	{
-		super.readCustomNBT(nbt, descPacket);
-		try
+		TileEntityRedstoneDataInterface master = master();
+		if(!world.isRemote&&master!=null)
 		{
-			if(nbt.hasKey("redstoneOutput"))
-				redstoneOutput = nbt.getByteArray("redstoneOutput");
-			else
-				redstoneOutput = new byte[16];
-		} catch(Exception e)
-		{
-			IILogger.error("TileEntityRedstoneDataInterface encountered an error reading connection NBT.");
-			IILogger.error(e);
+			boolean force = master.refreshSignals;
+			master.refreshSignals = false;
+			master.reactToRedstoneChange(getNetwork().channelValues, force);
 		}
 	}
 
-	@Override
-	public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket)
+	private ConversionSetting[] outputRules()
 	{
-		super.writeCustomNBT(nbt, descPacket);
-		try
-		{
-			if(redstoneOutput!=null)
-				nbt.setByteArray("redstoneOutput", redstoneOutput);
-		} catch(Exception e)
-		{
-			IILogger.error("TileEntityRedstoneDataInterface encountered an error writing NBT");
-			IILogger.error(e);
-		}
+		ConversionSetting[] rules = new ConversionSetting[16];
+		for(ConversionSetting setting : redstoneSettings)
+			rules[setting.getColor().getMetadata()] = setting;
+		return rules;
+	}
+
+	private void clearChangedOutputs(ConversionSetting[] previous)
+	{
+		ConversionSetting[] current = outputRules();
+		boolean changed = false;
+		for(int channel = 0; channel < current.length; channel++)
+			if(previous[channel]==null||!previous[channel].matchesRule(current[channel]))
+				changed |= redstoneOutput.clear(channel);
+		if(changed)
+			getNetwork().updateValues();
 	}
 
 	@Override
 	protected void onUpdate()
 	{
-
-		//Go through all redstone Settings and check if there are any Inputs that need to be reset
-		if(deactivateUnusedSignals)
-		{
-			boolean[] skipReset = new boolean[16];
-
-			for(ConversionSetting setting : redstoneSettings)
-			{
-				skipReset[setting.getColor().getMetadata()] = true;
-			}
-			for(int index = 0; index < skipReset.length; index++)
-			{
-				if(!skipReset[index])
-					redstoneOutput[index] = 0;
-			}
-
-			redstoneNetwork.getNetwork().updateValues();
-			deactivateUnusedSignals = false;
-		}
+		if(!world.isRemote)
+			updateRedstone();
 
 		//Progress punchtape reading
 		ItemStack punchtapeRedstone = inventory.get(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_REDSTONE);
@@ -156,24 +138,52 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 			this.punchtapeReadProgress = 0;
 
 		//Check for possibility to output
-		if(punchtapeReadProgress >= 100&&inventory.get(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_OUTPUT).isEmpty())
+		if(!world.isRemote&&punchtapeReadProgress >= 100&&inventory.get(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_OUTPUT).isEmpty())
 		{
 			punchtapeReadProgress = 0;
 			//Read and transfer punchtape to output slot
 			if(!punchtapeRedstone.isEmpty())
 			{
+				ConversionSetting[] previous = outputRules();
 				inventory.set(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_OUTPUT, processPunchtape(punchtapeRedstone, redstoneSettings));
 				inventory.set(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_REDSTONE, ItemStack.EMPTY);
-				reactToRedstoneChange(null);
+				clearChangedOutputs(previous);
 			}
 			else if(!punchtapeData.isEmpty())
 			{
 				inventory.set(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_OUTPUT, processPunchtape(punchtapeData, dataSettings));
 				inventory.set(MultiblockRedstoneInterface.SLOT_PUNCHTAPE_DATA, ItemStack.EMPTY);
+				refreshSignals = true;
 			}
+			markDirty();
 			updateTileForEvent(SyncEvents.TILE_RECIPE_CHANGED);
 		}
 
+	}
+
+	private void updateRedstone()
+	{
+		boolean changed = redstoneOutput.expire(world.getTotalWorldTime());
+		if(refreshNetwork)
+		{
+			BlockPos mountPos = getBlockPosForPos(multiblock.getPointOfInterest("redstone"));
+			if(!world.isBlockLoaded(mountPos))
+				return;
+			refreshNetwork = false;
+			ConversionSetting[] current = outputRules();
+			for(int channel = 0; channel < current.length; channel++)
+				if(current[channel]==null)
+					redstoneOutput.clear(channel);
+			RedstoneWireNetwork.updateConnectors(mountPos, world, new RedstoneWireNetwork());
+		}
+		else if(changed)
+			getNetwork().updateValues();
+
+		if(refreshSignals)
+		{
+			refreshSignals = false;
+			reactToRedstoneChange(getNetwork().channelValues, true);
+		}
 	}
 
 	private ItemStack processPunchtape(ItemStack punchtape, Collection<ConversionSetting> settings)
@@ -214,16 +224,26 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 	@Override
 	public void receiveData(DataPacket packet, int pos)
 	{
+		if(world.isRemote)
+			return;
+		boolean changed = false;
+		long tick = world.getTotalWorldTime();
 		for(ConversionSetting setting : redstoneSettings)
-			redstoneOutput[setting.getColor().getMetadata()] = setting.getRedstoneFromData(packet);
-		redstoneNetwork.getNetwork().updateValues();
+			changed |= redstoneOutput.apply(setting, packet, tick);
+		if(changed)
+		{
+			markDirty();
+			getNetwork().updateValues();
+		}
 	}
 
 	@Override
 	public RedstoneWireNetwork getNetwork()
 	{
 		TileEntityRedstoneDataInterface master = master();
-		return master==null?redstoneNetwork.getNetwork(): master.redstoneNetwork.getNetwork();
+		if(master!=null)
+			return master.redstoneNetwork.getNetwork();
+		return redstoneNetwork==null?new RedstoneWireNetwork(): redstoneNetwork.getNetwork();
 	}
 
 	@Override
@@ -232,47 +252,25 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 		TileEntityRedstoneDataInterface master = master();
 		if(master!=null)
 			master.redstoneNetwork.setNetwork(net);
-		else redstoneNetwork.setNetwork(net);
+		else if(redstoneNetwork!=null)
+			redstoneNetwork.setNetwork(net);
 	}
 
-	private void reactToRedstoneChange(byte[] signals)
+	private void reactToRedstoneChange(byte[] signals, boolean force)
 	{
-
-		// Filter duplicate signals from the Restone Network, in particular when the restone network is updating
-		if(signals!=null)
-		{
-			if(!Arrays.equals(signals, this.recentSignals))
-			{
-				this.recentSignals = signals;
-			}
-			else
-			{
-				return;
-			}
-		}
+		if(!force&&Arrays.equals(signals, recentSignals))
+			return;
+		recentSignals = signals.clone();
 
 		DataPacket packet = new DataPacket();
-		//Go through all the redstone->data conversion rules
 		for(ConversionSetting setting : dataSettings)
 		{
-			byte value;
-			if(signals==null)
-			{
-				value = redstoneOutput[setting.getColor().getMetadata()];
-			}
-			else
-			{
-				value = signals[setting.getColor().getMetadata()];
-			}
-			packet.set(setting.getVariable(), setting.getDataFromRedstone(value));
-
+			int channel = setting.getColor().getMetadata();
+			packet.set(setting.getVariable(), setting.getDataFromRedstone(signals[channel]));
 		}
-		//Send the packet
-		if(!packet.isEmpty())
-		{
-			sendData(packet, getDirection("data").getOpposite(), multiblock.getPointOfInterest("data"));
-		}
-
+		EnumFacing direction = getDirection("data");
+		if(!packet.isEmpty()&&direction!=null)
+			sendData(packet, direction.getOpposite(), multiblock.getPointOfInterest("data"));
 	}
 
 	@Override
@@ -285,13 +283,32 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 	public void updateInput(byte[] signals)
 	{
 		TileEntityRedstoneDataInterface master = master();
+		if(master!=null&&!world.isRemote)
+			master.redstoneOutput.contribute(signals);
+	}
+
+	@Override
+	public void connectCable(WireType type, TargetingInfo target, IImmersiveConnectable other)
+	{
+		super.connectCable(type, target, other);
+		RedstoneWireNetwork.updateConnectors(getPos(), world, new RedstoneWireNetwork());
+	}
+
+	@Override
+	public void removeCable(Connection connection)
+	{
+		super.removeCable(connection);
+		if(connection!=null&&!world.isRemote&&master()!=null)
+			getNetwork().removeFromNetwork(this);
+	}
+
+	@Override
+	public void onConnectivityUpdate(BlockPos pos, int dimension)
+	{
+		super.onConnectivityUpdate(pos, dimension);
+		TileEntityRedstoneDataInterface master = master();
 		if(master!=null)
-		{
-			for(int i = 0; i < 16; i += 1)
-				if(signals[i] < master.redstoneOutput[i])
-					signals[i] = master.redstoneOutput[i];
-			master.reactToRedstoneChange(signals);
-		}
+			master.refreshNetwork = true;
 	}
 
 	@Override
@@ -369,6 +386,7 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 		private ConversionMode mode = ConversionMode.BOOLEAN;
 		private EnumDyeColor color = EnumDyeColor.WHITE;
 		private char variable = 'a';
+		private OutputStyle outputStyle = OutputStyle.CONSTANT;
 
 		public ConversionSetting()
 		{
@@ -379,20 +397,34 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 		{
 			if(settings.size() < 3)
 				return;
-			DataType mode = settings.get("mode");
-			DataType color = settings.get("color");
-			DataType variable = settings.get("variable");
 
-			if(mode instanceof DataTypeString)
-				this.mode = IIUtils.enumValue(ConversionMode.class, ((DataTypeString)mode).value);
-			if(color instanceof DataTypeInteger)
-				this.color = EnumDyeColor.byMetadata(((DataTypeInteger)color).value);
-			if(variable instanceof DataTypeString&&!variable.toString().isEmpty())
-			{
-				char variableName = variable.toString().charAt(0);
-				if(DataPacket.isValidVariable(variableName))
-					this.variable = variableName;
-			}
+			//Read string keys by value, including keys restored from a punchtape.
+			settings.forEach((key, value) -> {
+				if(key instanceof DataTypeString name)
+					switch(name.value)
+					{
+						case "mode" ->
+						{
+							if(value instanceof DataTypeString text)
+								mode = IIUtils.enumValue(ConversionMode.class, text.value);
+						}
+						case "color" ->
+						{
+							if(value instanceof DataTypeInteger number)
+								color = EnumDyeColor.byMetadata(number.value);
+						}
+						case "variable" ->
+						{
+							if(value instanceof DataTypeString text&&text.value.length()==1&&DataPacket.isValidVariable(text.value.charAt(0)))
+								variable = text.value.charAt(0);
+						}
+						case "output_style" ->
+						{
+							if(value instanceof DataTypeString text)
+								outputStyle = IIUtils.enumValue(OutputStyle.class, text.value);
+						}
+					}
+			});
 		}
 
 		public DataTypeMap toDataVariable()
@@ -401,6 +433,7 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 			map.put("variable", new DataTypeString(String.valueOf(this.variable)));
 			map.put("color", new DataTypeInteger(this.color.ordinal()));
 			map.put("mode", new DataTypeString(String.valueOf(this.mode)));
+			map.put("output_style", new DataTypeString(outputStyle.getName()));
 			return map;
 		}
 
@@ -438,6 +471,21 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 			return variable;
 		}
 
+		public OutputStyle getOutputStyle()
+		{
+			return outputStyle;
+		}
+
+		public void setOutputStyle(OutputStyle outputStyle)
+		{
+			this.outputStyle = outputStyle;
+		}
+
+		public boolean matchesRule(ConversionSetting other)
+		{
+			return other!=null&&mode==other.mode&&color==other.color&&variable==other.variable&&outputStyle==other.outputStyle;
+		}
+
 		//--- Conversion Methods ---//
 
 		/**
@@ -446,7 +494,7 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 		 * @param value the redstone value to convert
 		 * @return a data variable based on the value
 		 */
-		private DataType getDataFromRedstone(byte value)
+		public DataType getDataFromRedstone(byte value)
 		{
 			switch(mode)
 			{
@@ -482,7 +530,7 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 		 * @param packet the packet to read from
 		 * @return the redstone value to output, based on the value and the data in the packet
 		 */
-		private byte getRedstoneFromData(DataPacket packet)
+		public byte getRedstoneFromData(DataPacket packet)
 		{
 			switch(mode)
 			{
@@ -526,6 +574,7 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 					.withEnum("mode", mode)
 					.withInt("color", color.ordinal())
 					.withChar("variable", variable)
+					.withEnum("output_style", outputStyle)
 					.unwrap();
 		}
 
@@ -535,7 +584,29 @@ public class TileEntityRedstoneDataInterface extends TileEntityMultiblockIIConne
 			EasyNBT enbt = EasyNBT.wrapNBT(nbt);
 			this.mode = enbt.getEnum("mode", ConversionMode.class);
 			this.color = EnumDyeColor.byMetadata(enbt.getInt("color"));
-			this.variable = enbt.getChar("variable");
+			this.variable = DataDeviceUtils.readLetter(nbt, "variable");
+			this.outputStyle = enbt.getEnum("output_style", OutputStyle.class);
+		}
+	}
+
+	public enum OutputStyle implements ILocalizedEnum
+	{
+		CONSTANT(0),
+		SHORT_PULSE(1),
+		LONG_PULSE(10);
+
+		@Getter
+		private final int duration;
+
+		OutputStyle(int duration)
+		{
+			this.duration = duration;
+		}
+
+		@Override
+		public String geLocaleKey()
+		{
+			return IIReference.GUI_LABEL_KEY+"redstone_data_interface.output.";
 		}
 	}
 

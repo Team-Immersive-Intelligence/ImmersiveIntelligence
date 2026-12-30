@@ -32,6 +32,7 @@ import pl.pabilo8.immersiveintelligence.api.data.device.IDataDevice;
 import pl.pabilo8.immersiveintelligence.api.utils.tools.IAdvancedTextOverlay;
 import pl.pabilo8.immersiveintelligence.common.IIUtils;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.SyncNBT;
+import pl.pabilo8.immersiveintelligence.common.util.raytracer.AxisAlignedFacingBB;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingLimitation;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectional.FacingSettings;
 import pl.pabilo8.immersiveintelligence.common.util.tile.TileEntityIIDirectionalConnectable;
@@ -51,6 +52,7 @@ public class TileEntityDataConnector extends TileEntityIIDirectionalConnectable 
 {
 	private static final FacingSettings FACING_SETTINGS = new FacingSettings(FacingLimitation.SIDE_CLICKED)
 			.withMirroringOnPlacement(true);
+	private static final AxisAlignedFacingBB AABB = new AxisAlignedFacingBB(.25, .25, 1-0.75, .75, .75, 1);
 
 	//--- OpenComputers / ComputerCraft compat ---//
 	public DataPacket lastReceived = null;
@@ -183,25 +185,7 @@ public class TileEntityDataConnector extends TileEntityIIDirectionalConnectable 
 	@Override
 	public float[] getBlockBounds()
 	{
-		float length = .75f;
-		float wMin = .25f;
-		float wMax = .75f;
-		switch(facing.getOpposite())
-		{
-			case UP:
-				return new float[]{wMin, 0, wMin, wMax, length, wMax};
-			case DOWN:
-				return new float[]{wMin, 1-length, wMin, wMax, 1, wMax};
-			case SOUTH:
-				return new float[]{wMin, wMin, 0, wMax, wMax, length};
-			case NORTH:
-				return new float[]{wMin, wMin, 1-length, wMax, wMax, 1};
-			case EAST:
-				return new float[]{0, wMin, wMin, length, wMax, wMax};
-			case WEST:
-				return new float[]{1-length, wMin, wMin, 1, wMax, wMax};
-		}
-		return new float[]{0, 0, 0, 1, 1, 1};
+		return AABB.getFacingBounds(facing, false);
 	}
 
 	@SideOnly(Side.CLIENT)
