@@ -402,12 +402,19 @@ public class IIRecipes
 			null, new IngredientStack("dustArsenic"),
 			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.COPPER)), null,
 			IIContent.itemMaterialDye.getStack(MaterialsDye.GREEN), 1600, 100);
+/**
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasSulfurDioxide, 200),
+			null, new IngredientStack("dustSodiumCarbonate"), null, null,
+			IIContent.itemMaterialDye.getStack(MaterialsDye.CYAN), 1600, 100);
+ **/
 
 /**
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 200), null,
 			new IngredientStack("dustArsenic"), null, null,
 			IIContent.itemMaterialDye.getStack(MaterialsDye.MAGENTA), 1600, 100);
 **/
+
+
 		addInkRecipes();
 
 		addSmeltingRecipes();
