@@ -81,6 +81,11 @@ public class IIConfigHandler
 		Config.manual_bool.put("petroleumHere", false);
 		Config.manual_bool.put("baublesHere", false);
 		Config.manual_int.put("radio_station_range", RadioStation.radioRange);
+		Config.manual_int.put("flow_battery_charge_cost", Machines.FlowBattery.chargeCost);
+		Config.manual_int.put("flow_battery_chromium_iron_efficiency", Machines.FlowBattery.chromiumIronEfficiency);
+		Config.manual_int.put("flow_battery_iron_chloride_efficiency", Machines.FlowBattery.ironChlorideEfficiency);
+		Config.manual_int.put("flow_battery_lead_acid_efficiency", Machines.FlowBattery.leadAcidEfficiency);
+		Config.manual_int.put("flow_battery_zinc_chloride_efficiency", Machines.FlowBattery.zincChlorideEfficiency);
 		Config.manual_int.put("rotary_machine_overload_ticks", Machines.rotaryMachineOverloadTicks);
 		Config.manual_int.put("motor_belt_overload_ticks", Machines.motorBeltOverloadTicks);
 		Config.manual_double.put("sawmill_gearbox_efficiency", (double)Sawmill.gearboxUpgradeEfficiency);
@@ -755,6 +760,10 @@ public class IIConfigHandler
 			@Comment("Config for the Electrolyzer, allows for changes to the energy and fluid capacity")
 			public static Electrolyzer electrolyzer;
 			@SubConfig
+			@LangKey("tile.immersiveintelligence.metal_multiblock.flow_battery.name")
+			@Comment("Flow Battery storage and conversion rates.")
+			public static FlowBattery flowBattery;
+			@SubConfig
 			@LangKey("tile.immersiveintelligence.metal_multiblock.small_chemical_reactor.name")
 			@Comment("Config for the Small Chemical Reactor, allows for changes to the energy and fluid capacity")
 			public static SmallChemicalReactor smallChemicalReactor;
@@ -1204,6 +1213,48 @@ public class IIConfigHandler
 				@RequiresWorldRestart
 				@Comment({"Fluid capacity of each tank of the chemical painter."})
 				public static int fluidCapacity = 8000;
+			}
+
+			public static class FlowBattery
+			{
+				@RequiresWorldRestart
+				@RangeInt(min = 1000)
+				@Comment("Energy buffer capacity in IF.")
+				public static int energyCapacity = 32000;
+
+				@RequiresWorldRestart
+				@RangeInt(min = 1)
+				@Comment("Capacity of each electrolyte tank in mB.")
+				public static int fluidCapacity = 16000;
+
+				@RangeInt(min = 1, max = 1000000)
+				@Comment("Maximum electrolyte conversion in mB per tick.")
+				public static int conversionRate = 4;
+
+				@RequiresMcRestart
+				@RangeInt(min = 100)
+				@Comment("Energy in IF to charge 1 mB. The minimum ensures a yield of at least 1 IF at 1 percent efficiency.")
+				public static int chargeCost = 1000;
+
+				@RequiresMcRestart
+				@RangeInt(min = 1, max = 100)
+				@Comment("Percentage of energy recovered from chromium iron electrolyte.")
+				public static int chromiumIronEfficiency = 90;
+
+				@RequiresMcRestart
+				@RangeInt(min = 1, max = 100)
+				@Comment("Percentage of energy recovered from iron chloride electrolyte.")
+				public static int ironChlorideEfficiency = 85;
+
+				@RequiresMcRestart
+				@RangeInt(min = 1, max = 100)
+				@Comment("Percentage of energy recovered from lead acid electrolyte.")
+				public static int leadAcidEfficiency = 75;
+
+				@RequiresMcRestart
+				@RangeInt(min = 1, max = 100)
+				@Comment("Percentage of energy recovered from zinc chloride electrolyte.")
+				public static int zincChlorideEfficiency = 60;
 			}
 
 			public static class Electrolyzer

@@ -28,7 +28,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.Rotation;
 import net.minecraft.util.Tuple;
 import net.minecraft.util.datafix.DataFixesManager;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -51,6 +50,7 @@ import pl.pabilo8.immersiveintelligence.common.util.amt.AMTModelHeader;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomacyHandler;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.IOwnableProperty;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.FacedVec3d;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 import pl.pabilo8.immersiveintelligence.common.util.raytracer.AxisAlignedFacingBB;
 
@@ -67,7 +67,7 @@ import java.util.stream.Collectors;
  * Stores the definition of a multiblock structure.
  *
  * @author Pabilo8 (pabilo@iiteam.net)
- * @updated 15.10.2026
+ * @updated 23.12.2026
  * @since 31.05.2021
  */
 public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<T>> implements IMultiblock
@@ -84,7 +84,7 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 	@Getter
 	private final String uniqueName;
 	/**
-	 * Offset for trigger block
+	 * Template anchor and default trigger
 	 */
 	@Getter
 	protected Vec3i offset = Vec3i.NULL_VECTOR;
@@ -140,7 +140,8 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 	 * Resolved typed POIs with parent and child relations applied.
 	 */
 	private final EnumMap<MultiblockPOI, int[]> resolvedPOIs = new EnumMap<>(MultiblockPOI.class);
-	private final HashMap<String, Rotation> rotations = new HashMap<>();
+	private final Map<String, MultiblockLocalFacing> rotations = new HashMap<>();
+	private final Map<BlockPos, EnumSet<MultiblockLocalFacing>> triggers = new LinkedHashMap<>();
 	private final Map<String, FacedVec3d> localVectors = new HashMap<>();
 	/**
 	 * Whether this structure requires an infinite bounding box in rendering due to its size
@@ -204,6 +205,8 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 	public void updateMultiblockInfo()
 	{
 		localVectors.clear();
+		rotations.clear();
+		triggers.clear();
 		//Collect from file
 		JsonObject file = loadAABBFromJSON();
 		if(file==null)
@@ -216,6 +219,7 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 		updateAABB(file);
 		updatePOI(file);
 		updateRotations(file);
+		updateTriggers(file);
 		updateLocalVectors(file);
 	}
 
@@ -328,7 +332,6 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 	private void updateRotations(@Nonnull JsonObject file)
 	{
 		//Load rotations
-		rotations.clear();
 		if(!file.has("rotations"))
 			return;
 
@@ -339,12 +342,67 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 				String rot = rotation.getValue().getAsString();
 				try
 				{
-					rotations.put(rotation.getKey(), Rotation.valueOf(rot.toUpperCase(Locale.ROOT)));
+					rotations.put(rotation.getKey(), MultiblockLocalFacing.valueOf(rot.toUpperCase(Locale.ROOT)));
 				} catch(IllegalArgumentException e)
 				{
 					IILogger.warn("Invalid rotation value \""+rot+"\" for POI \""+rotation.getKey()+"\" in multiblock "+loc.toString());
 				}
 			}
+	}
+
+	private void updateTriggers(JsonObject file)
+	{
+		if(!file.has("triggers"))
+			return;
+		if(!file.get("triggers").isJsonObject())
+		{
+			IILogger.warn("Expected a trigger map in "+loc);
+			return;
+		}
+
+		for(Entry<String, JsonElement> entry : file.getAsJsonObject("triggers").entrySet())
+		{
+			MultiblockLocalFacing face;
+			try
+			{
+				face = MultiblockLocalFacing.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
+			} catch(IllegalArgumentException e)
+			{
+				IILogger.warn("Invalid trigger face "+entry.getKey()+" in "+loc);
+				continue;
+			}
+
+			JsonElement ids = entry.getValue();
+			if(ids.isJsonArray())
+				for(JsonElement id : ids.getAsJsonArray())
+					addTrigger(face, id);
+			else
+				addTrigger(face, ids);
+		}
+	}
+
+	private void addTrigger(MultiblockLocalFacing face, JsonElement value)
+	{
+		int id = -1;
+		if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isNumber())
+			try
+			{
+				id = value.getAsBigDecimal().intValueExact();
+			} catch(ArithmeticException|NumberFormatException ignored) {}
+
+		if(id < 0||id >= size.getX()*size.getY()*size.getZ())
+		{
+			IILogger.warn("Invalid trigger position "+value+" in "+loc);
+			return;
+		}
+
+		BlockPos pos = new BlockPos(id%size.getX(), id/size.getX()/size.getZ(), id/size.getX()%size.getZ());
+		if(checkStructure[pos.getY()][pos.getZ()][pos.getX()]==null)
+		{
+			IILogger.warn("Empty trigger position "+id+" in "+loc);
+			return;
+		}
+		triggers.computeIfAbsent(pos, key -> EnumSet.noneOf(MultiblockLocalFacing.class)).add(face);
 	}
 
 	private void updateLocalVectors(@Nonnull JsonObject file)
@@ -402,28 +460,75 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 	@Override
 	public boolean isBlockTrigger(IBlockState state)
 	{
-		return checkState(state, checkStructure[offset.getY()][offset.getZ()][offset.getX()], null, null);
+		if(triggers.isEmpty())
+			return matchesTrigger(state, offset);
+		for(BlockPos trigger : triggers.keySet())
+			if(matchesTrigger(state, trigger))
+				return true;
+		return false;
+	}
+
+	private boolean matchesTrigger(IBlockState state, Vec3i pos)
+	{
+		return checkState(state, checkStructure[pos.getY()][pos.getZ()][pos.getX()], null, null);
 	}
 
 	@Override
 	public boolean createStructure(World world, BlockPos startPos, EnumFacing side, EntityPlayer player)
 	{
-		side = side.getOpposite();
-		if(side==EnumFacing.UP||side==EnumFacing.DOWN)
-			side = EnumFacing.fromAngle(player.rotationYaw);
-
-		boolean mirrored = false;
-		boolean b = structureCheck(world, startPos, side, false);
-		if(!b)
+		boolean vertical = side.getAxis()==EnumFacing.Axis.Y;
+		EnumFacing initial = vertical?EnumFacing.fromAngle(player.rotationYaw): side.getOpposite();
+		if(triggers.isEmpty())
 		{
-			mirrored = true;
-			b = structureCheck(world, startPos, side, true);
+			boolean mirrored = !structureCheck(world, startPos, initial, false);
+			if(mirrored&&!structureCheck(world, startPos, initial, true))
+				return false;
+			return formStructure(world, startPos, startPos, initial, mirrored, player);
 		}
-		if(!b)
-			return false;
 
+		IBlockState state = world.getBlockState(startPos);
+		for(Entry<BlockPos, EnumSet<MultiblockLocalFacing>> entry : triggers.entrySet())
+		{
+			BlockPos trigger = entry.getKey();
+			if(!matchesTrigger(state, trigger))
+				continue;
+
+			// A vertical face does not specify the horizontal orientation. Try the player yaw first.
+			EnumFacing facing = initial;
+			for(int turn = 0; turn < 4; turn++, facing = facing.rotateY())
+				for(int reflection = 0; reflection < 2; reflection++)
+				{
+					boolean mirrored = reflection!=0;
+					if(!matchesFace(entry.getValue(), side, facing, mirrored))
+						continue;
+					BlockPos anchor = getAnchor(startPos, trigger, facing, mirrored);
+					if(structureCheck(world, anchor, facing, mirrored))
+						return formStructure(world, startPos, anchor, facing, mirrored, player);
+				}
+		}
+		return false;
+	}
+
+	private static boolean matchesFace(EnumSet<MultiblockLocalFacing> faces, EnumFacing side, EnumFacing facing, boolean mirrored)
+	{
+		for(MultiblockLocalFacing face : faces)
+			if(face.apply(facing, mirrored)==side)
+				return true;
+		return false;
+	}
+
+	BlockPos getAnchor(BlockPos clicked, BlockPos trigger, EnumFacing facing, boolean mirrored)
+	{
+		int width = offset.getX()-trigger.getX();
+		return clicked.offset(facing, offset.getZ()-trigger.getZ())
+				.offset(facing.rotateY(), mirrored?-width: width)
+				.add(0, offset.getY()-trigger.getY(), 0);
+	}
+
+	private boolean formStructure(World world, BlockPos clicked, BlockPos startPos, EnumFacing side, boolean mirrored, EntityPlayer player)
+	{
 		ItemStack hammer = player.getHeldItemMainhand().getItem().getToolClasses(player.getHeldItemMainhand()).contains(Lib.TOOL_HAMMER)?player.getHeldItemMainhand(): player.getHeldItemOffhand();
-		if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, startPos, hammer).isCanceled())
+		if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, clicked, hammer).isCanceled())
 			return false;
 
 		for(int h = -offset.getY(); h < size.getY()-offset.getY(); h++)
@@ -834,8 +939,11 @@ public abstract class MultiblockStuctureBase<T extends TileEntityMultiblockPart<
 		return namedPOIs.getOrDefault(name, new int[0]);
 	}
 
+	/**
+	 * Gets the local face of a named port.
+	 */
 	@Nullable
-	public Rotation getRotation(String name)
+	public MultiblockLocalFacing getRotation(String name)
 	{
 		return rotations.get(name);
 	}

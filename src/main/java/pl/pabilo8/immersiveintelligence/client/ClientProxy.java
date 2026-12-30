@@ -539,6 +539,7 @@ public class ClientProxy extends CommonProxy
 		//Production multiblocks renderers
 		registerTileRenderer(ChemicalBathRenderer.class);
 		registerTileRenderer(ElectrolyzerRenderer.class);
+		registerTileRenderer(FlowBatteryRenderer.class);
 		registerTileRenderer(ChemicalPainterRenderer.class);
 		registerTileRenderer(PrecisionAssemblerRenderer.class);
 		registerTileRenderer(FillerRenderer.class);

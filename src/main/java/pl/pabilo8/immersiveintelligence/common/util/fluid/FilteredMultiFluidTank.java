@@ -15,8 +15,8 @@ import java.util.function.Predicate;
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @ii-approved 0.3.1
- * @since 21.09.2026
  * @updated 07.10.2026
+ * @since 21.09.2026
  */
 public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredTank<FilteredMultiFluidTank>
 {
@@ -24,6 +24,8 @@ public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredT
 	private Predicate<FluidStack> inputFilter;
 	@Setter
 	private Predicate<FluidStack> outputFilter;
+	@Setter
+	private Runnable onContentsChanged;
 
 	//--- Constructors ---//
 
@@ -50,9 +52,12 @@ public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredT
 	@Override
 	public FluidStack drain(FluidStack fluid, boolean doDrain)
 	{
-		if(outputFilter==null||(fluid!=null&&outputFilter.test(fluid)))
-			return super.drain(fluid, doDrain);
-		return null;
+		if(outputFilter!=null&&(fluid==null||!outputFilter.test(fluid)))
+			return null;
+		FluidStack drained = super.drain(fluid, doDrain);
+		if(doDrain&&drained!=null&&drained.amount > 0)
+			onContentsChanged();
+		return drained;
 	}
 
 	@Nullable
@@ -70,7 +75,7 @@ public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredT
 		while(it.hasNext())
 		{
 			FluidStack fluid = it.next();
-			if(outputFilter==null||(fluid!=null&&outputFilter.test(fluid)))
+			if(fluid!=null&&outputFilter.test(fluid))
 			{
 				//Copy the drained stack with a cap on amount
 				int amount = Math.min(maxDrain, fluid.amount);
@@ -82,6 +87,8 @@ public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredT
 					fluid.amount -= amount;
 					if(fluid.amount <= 0)
 						it.remove();
+					if(amount > 0)
+						onContentsChanged();
 				}
 				return resource;
 			}
@@ -94,7 +101,15 @@ public class FilteredMultiFluidTank extends MultiFluidTank implements IFilteredT
 	{
 		if(inputFilter!=null&&(fluid==null||!inputFilter.test(fluid)))
 			return 0;
-		return super.fill(fluid, doFill);
+		int filled = super.fill(fluid, doFill);
+		if(doFill&&filled > 0)
+			onContentsChanged();
+		return filled;
 	}
 
+	public void onContentsChanged()
+	{
+		if(onContentsChanged!=null)
+			onContentsChanged.run();
+	}
 }

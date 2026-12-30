@@ -63,9 +63,17 @@ public interface IFilteredTank<T extends IFilteredTank<T>> extends IFluidTank, I
 		return ((T)this);
 	}
 
+	default T withOnContentsChanged(Runnable onChanged)
+	{
+		setOnContentsChanged(onChanged);
+		return ((T)this);
+	}
+
 	void setInputFilter(Predicate<FluidStack> inputFilter);
 
 	void setOutputFilter(Predicate<FluidStack> outputFilter);
+
+	void setOnContentsChanged(Runnable onChanged);
 
 	//--- Getters ---//
 

@@ -21,6 +21,8 @@ public class FilteredFluidTank extends FluidTank implements IFilteredTank<Filter
 	private Predicate<FluidStack> inputFilter;
 	@Setter
 	private Predicate<FluidStack> outputFilter;
+	@Setter
+	private Runnable onContentsChanged;
 
 	//--- Constructors ---//
 
@@ -49,5 +51,13 @@ public class FilteredFluidTank extends FluidTank implements IFilteredTank<Filter
 	public boolean canFillFluidType(FluidStack fluid)
 	{
 		return super.canFillFluidType(fluid)&&(inputFilter==null||inputFilter.test(fluid));
+	}
+
+	@Override
+	protected void onContentsChanged()
+	{
+		super.onContentsChanged();
+		if(onContentsChanged!=null)
+			onContentsChanged.run();
 	}
 }

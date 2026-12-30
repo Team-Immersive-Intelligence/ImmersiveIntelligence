@@ -76,9 +76,10 @@ public class BlockIIMetalMultiblock0 extends BlockIIMultiblock<MetalMultiblocks0
 		@IIBlockProperties(needsCustomState = true)
 		SCANNING_CONVEYOR,
 
-		@IIBlockProperties(hidden = TernaryValue.TRUE)
-		@Deprecated
-		AMMUNITION_FACTORY,
+		@EnumMultiblockProvider(tile = TileEntityFlowBattery.class, multiblock = MultiblockFlowBattery.class)
+		@IIBlockProperties(needsCustomState = true)
+		FLOW_BATTERY,
+
 		@EnumMultiblockProvider(tile = TileEntitySmallChemicalReactor.class, multiblock = MultiblockSmallChemicalReactor.class)
 		@IIBlockProperties(needsCustomState = true)
 		SMALL_CHEMICAL_REACTOR,

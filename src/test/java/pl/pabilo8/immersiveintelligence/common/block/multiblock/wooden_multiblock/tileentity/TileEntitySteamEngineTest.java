@@ -6,7 +6,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
@@ -29,6 +28,7 @@ import pl.pabilo8.immersiveintelligence.common.block.multiblock.wooden_multibloc
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.TactileManager;
 import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
 
@@ -63,7 +63,7 @@ class TileEntitySteamEngineTest extends GameTestBasic
 		when(structure.getSize()).thenReturn(new int[]{1, 1, 1});
 		when(structure.getPointsOfInterest(any(MultiblockPOI.class))).thenReturn(new int[0]);
 		when(structure.getPointsOfInterest(MultiblockPOI.ROTARY_OUTPUT)).thenReturn(new int[]{0});
-		when(structure.getRotation(MultiblockSteamEngine.ROTARY_OUTPUT)).thenReturn(Rotation.NONE);
+		when(structure.getRotation(MultiblockSteamEngine.ROTARY_OUTPUT)).thenReturn(MultiblockLocalFacing.NONE);
 		MultiblockSteamEngine.INSTANCE = structure;
 		fluid = new Fluid("ii_test_steam_engine", new ResourceLocation("minecraft", "blocks/water_still"),
 				new ResourceLocation("minecraft", "blocks/water_flow")).setTemperature(350);

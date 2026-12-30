@@ -12,7 +12,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Tuple;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
@@ -39,6 +42,7 @@ import pl.pabilo8.immersiveintelligence.common.entity.EntitySkyCrate;
 import pl.pabilo8.immersiveintelligence.common.entity.EntitySkycrateInternal;
 import pl.pabilo8.immersiveintelligence.common.util.RotaryConnections;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.NBTSerialisation;
+import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockLocalFacing;
 import pl.pabilo8.immersiveintelligence.common.util.multiblock.util.MultiblockPOI;
 import pl.pabilo8.immersiveintelligence.test.GameTestBasic;
 
@@ -91,8 +95,8 @@ public class SkycrateTransportTest extends GameTestBasic
 		when(structure.getSize()).thenReturn(new int[]{3, 3, 3});
 		when(structure.getRotation(anyString())).thenAnswer(call -> {
 			String name = call.getArgument(0);
-			return name.equals("rotary")||name.equals("cargo_output")?Rotation.COUNTERCLOCKWISE_90:
-					name.equals("mount")?Rotation.NONE: Rotation.CLOCKWISE_90;
+			return name.equals("rotary")||name.equals("cargo_output")?MultiblockLocalFacing.COUNTERCLOCKWISE_90:
+					name.equals("mount")?MultiblockLocalFacing.NONE: MultiblockLocalFacing.CLOCKWISE_90;
 		});
 		when(structure.getPointOfInterest(anyString())).thenAnswer(call -> {
 			return switch((String)call.getArgument(0))
