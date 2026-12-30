@@ -39,7 +39,9 @@ public class ItemIIMaterialDye extends ItemIISubItemsBase<MaterialsDye>
 		GREEN(EnumDyeColor.GREEN),
 		BLUE(EnumDyeColor.BLUE),
 		YELLOW(EnumDyeColor.YELLOW),
+		//WHITE(EnumDyeColor.WHITE),
 		BLACK(EnumDyeColor.BLACK);
+		//MAGENTA(EnumDyeColor.MAGENTA);
 
 		@Getter
 		private final EnumDyeColor dye;
