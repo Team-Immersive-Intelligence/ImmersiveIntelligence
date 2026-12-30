@@ -398,6 +398,11 @@ public class IIRecipes
 				IIContent.itemMaterialDye.getStack(MaterialsDye.WHITE), 1600, 100);
  **/
 
+		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasCO2, 200),
+			null, new IngredientStack("dustArsenic"),
+			new IngredientStack(IIContent.itemMaterialCatalyst.getStack(MaterialsCatalyst.COPPER)), null,
+			IIContent.itemMaterialDye.getStack(MaterialsDye.GREEN), 1600, 100);
+
 /**
 		new SmallChemicalReactorRecipe(new FluidStack(IIContent.gasOxygen, 200), null,
 			new IngredientStack("dustArsenic"), null, null,
