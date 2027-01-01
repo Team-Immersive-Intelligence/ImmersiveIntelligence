@@ -55,12 +55,8 @@ public class CommandFactionInviteAccept extends CommandFactionBase
 		EntityPlayer player = getPlayer(sender);
 		DiplomacyHandler diplomacy = DiplomacyHandler.getInstance(false);
 		OwnerIdentity identity = findFaction(args, 0, diplomacy.getPendingInvitationIdentitiesForPlayer(player.getUniqueID()));
-		OwnerIdentity current = getFaction(sender);
-		if(!current.equals(identity)&&current.isOwner(player.getUniqueID())&&current.getMembers().size() > 1
-				&&current.getMembers().stream().noneMatch(member -> !member.equals(player.getUniqueID())&&current.isOwner(member)))
-			throw new CommandException("You are the only owner of your current faction. Assign another owner before accepting.");
 		if(!diplomacy.acceptInvitation(identity, player.getUniqueID()))
-			throw new CommandException("The invitation could not be accepted. Check your current faction ownership and member roles.");
-		sender.sendMessage(new TextComponentString("Invitation accepted from "+identity.getDisplayName()));
+			throw new CommandException("The invitation could not be accepted. Check the faction's starting role.");
+		sender.sendMessage(new TextComponentString("Invitation accepted from ").appendSibling(identity.getNameComponent(diplomacy)));
 	}
 }

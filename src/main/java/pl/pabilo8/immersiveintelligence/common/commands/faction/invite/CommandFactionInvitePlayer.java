@@ -65,10 +65,7 @@ public class CommandFactionInvitePlayer extends CommandFactionBase
 			throw new CommandException("That player already belongs to your faction.");
 		if(faction.isInvited(target.getUniqueID()))
 			throw new CommandException("That player already has a pending invitation.");
-		faction.invitePlayer(target.getUniqueID());
-		DiplomacyHandler.getInstance(false).saveAndSyncIdentity(faction);
+		DiplomacyHandler.getInstance(false).invitePlayer(faction, target.getUniqueID());
 		sender.sendMessage(new TextComponentString("Invitation sent to "+target.getName()));
-		target.sendMessage(new TextComponentString("You were invited to "+faction.getDisplayName()
-				+". Use /factions_ii accept "+faction.getDisplayName()+" or /factions_ii reject "+faction.getDisplayName()+"."));
 	}
 }

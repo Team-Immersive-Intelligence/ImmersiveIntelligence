@@ -1442,8 +1442,9 @@ public class IIConfigHandler
 				@Comment({"Time for the multiblock to open/close the lid (in ticks)."})
 				public static int lidTime = 240;
 
-				@Comment({"Radius for chunks to be claimed (not loaded) around this multiblock"})
-				public static int chunkClaimRadius = 1;
+				@Comment({"Claim radius in chunks. Zero claims only the emplacement chunk."})
+				@RangeInt(min = 0)
+				public static int chunkClaimRadius = 0;
 
 				@Comment({"Energy required to perform a single repair action (in IF)."})
 				public static int repairCost = 256;
@@ -3221,6 +3222,15 @@ public class IIConfigHandler
 			public static boolean enableFactions = true;
 
 			@RequiresMcRestart
+			@Comment({"Assign faction members to vanilla scoreboard teams on load, on join and when membership changes.",
+					"This replaces existing team assignments for faction members."})
+			public static boolean syncScoreboardTeams = false;
+
+			@RequiresMcRestart
+			@Comment({"Use the closest vanilla text color for each faction's scoreboard team. Requires syncScoreboardTeams."})
+			public static boolean syncScoreboardTeamColors = true;
+
+			@RequiresMcRestart
 			@Comment({"When enabled, players not belonging to a faction cannot access containers on chunks belonging to other factions."})
 			public static boolean preventContainerAccess = true;
 
@@ -3231,6 +3241,16 @@ public class IIConfigHandler
 			@RequiresMcRestart
 			@Comment({"Determines how often properties try to claim surrounding chunks. (in ticks)"})
 			public static int claimTickDelay = 200;
+
+			@RequiresMcRestart
+			@RangeInt(min = 1)
+			@Comment({"Maximum distance in blocks from a property at which capturers add to the progress (in blocks)."})
+			public static int claimRadius = 8;
+
+			@RequiresMcRestart
+			@RangeInt(min = 1)
+			@Comment({"Time in ticks for one faction member to capture a property. Each additional member contributes at the same rate."})
+			public static int claimDuration = 5*60*20;
 
 			@Comment({"The position of the faction invites button in player's inventory screen (x,y)", "Set to -1,-1 to disable the button."})
 			public static int[] inventoryButtonPosition = new int[]{61, 64};

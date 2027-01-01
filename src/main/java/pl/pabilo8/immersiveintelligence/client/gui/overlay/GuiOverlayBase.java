@@ -31,6 +31,7 @@ public abstract class GuiOverlayBase extends Gui
 	public enum GuiOverlayLayer
 	{
 		ITEM,
-		VEHICLE
+		VEHICLE,
+		FACTION
 	}
 }

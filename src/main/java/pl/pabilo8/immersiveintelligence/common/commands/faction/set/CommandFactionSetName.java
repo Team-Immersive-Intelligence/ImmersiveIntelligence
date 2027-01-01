@@ -44,11 +44,12 @@ public class CommandFactionSetName extends CommandFactionBase
 		String name = String.join(" ", args).trim();
 		if(name.isEmpty())
 			throw new CommandException("The faction name cannot be empty.");
-		for(OwnerIdentity other : DiplomacyHandler.getInstance(false).getActivePlayerIdentities())
+		DiplomacyHandler diplomacy = DiplomacyHandler.getInstance(false);
+		for(OwnerIdentity other : diplomacy.getActivePlayerIdentities())
 			if(!other.equals(faction)&&other.getDisplayName().equalsIgnoreCase(name))
 				throw new CommandException("That faction name is already in use.");
 		faction.withDisplayName(name);
-		DiplomacyHandler.getInstance(false).saveAndSyncIdentity(faction);
-		sender.sendMessage(new TextComponentString("Faction renamed to "+name));
+		diplomacy.saveAndSyncIdentity(faction);
+		sender.sendMessage(new TextComponentString("Faction renamed to ").appendSibling(faction.getNameComponent(diplomacy)));
 	}
 }

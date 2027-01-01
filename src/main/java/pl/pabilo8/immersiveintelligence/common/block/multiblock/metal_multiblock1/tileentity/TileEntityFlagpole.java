@@ -491,6 +491,18 @@ public class TileEntityFlagpole extends TileEntityMultiblockIIConnectable<TileEn
 	//--- IOwnableProperty ---//
 
 	@Override
+	public int getMinimumCapturers()
+	{
+		return isUpgradeInstalled(IIContent.UPGRADE_FLAGPOLE_CAPTURE_DEFIANCE)?3: 1;
+	}
+
+	@Override
+	public boolean canBeCaptured()
+	{
+		return formed;
+	}
+
+	@Override
 	public OwnerIdentity getOwnerIdentity()
 	{
 		return ownerIdentity;

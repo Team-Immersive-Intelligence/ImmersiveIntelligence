@@ -57,6 +57,6 @@ public class CommandFactionInviteReject extends CommandFactionBase
 		OwnerIdentity identity = findFaction(args, 0, diplomacy.getPendingInvitationIdentitiesForPlayer(player.getUniqueID()));
 		if(!diplomacy.denyInvitation(identity, player.getUniqueID()))
 			throw new CommandException("The invitation is no longer valid.");
-		sender.sendMessage(new TextComponentString("Invitation rejected from "+identity.getDisplayName()));
+		sender.sendMessage(new TextComponentString("Invitation rejected from ").appendSibling(identity.getNameComponent(diplomacy)));
 	}
 }

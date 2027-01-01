@@ -2,8 +2,10 @@ package pl.pabilo8.immersiveintelligence.common.util.diplomacy.property;
 
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IEntityProof;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
 import pl.pabilo8.immersiveintelligence.common.util.IWorldPosProvider;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.OwnerIdentity;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.PermissionCategory;
@@ -28,6 +30,28 @@ public interface IOwnableProperty extends IEntityProof, IWorldPosProvider
 	void setOwnerIdentity(OwnerIdentity ownerIdentity);
 
 	long getTicksExisted();
+
+	/**
+	 * Return zero if the Battle Standard does not apply to this property.
+	 */
+	default int getMinimumCapturers()
+	{
+		return 0;
+	}
+
+	/**
+	 * Check the master when capture starts and on each subsequent tick.
+	 */
+	default boolean canBeCaptured()
+	{
+		return getMinimumCapturers() > 0;
+	}
+
+	default String getPropertyNameKey()
+	{
+		IBlockState state = getIIWorld().getBlockState(getIIPos());
+		return new ItemStack(state.getBlock(), 1, state.getBlock().getMetaFromState(state)).getUnlocalizedName()+".name";
+	}
 
 	default int getChunkOwnershipRadius()
 	{

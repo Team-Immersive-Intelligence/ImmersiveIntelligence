@@ -1,0 +1,70 @@
+{
+  "origins": {
+    "banner": [
+      8,
+      40,
+      8
+    ]
+  },
+  "hierarchy": {},
+  "types": {
+    "banner": "banner"
+  },
+  "properties": {
+    "banner": {
+      "banner": {
+        "id": "minecraft:banner",
+        "Count": 1,
+        "Damage": 15
+      },
+      "texture": "immersiveintelligence:textures/models/banner.png",
+      "color": 3816519,
+      "isFlag": true,
+      "flag": true,
+      "progress": 0
+    }
+  },
+  "transforms": {
+    "gui": {
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ],
+      "rotate": [
+        80.18,
+        64.23,
+        -81.92
+      ],
+      "translate": [
+        -0.375,
+        -0.28125,
+        0
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.3125,
+        0.3125,
+        0.3125
+      ],
+      "rotate": [
+        62.78,
+        -65.3,
+        64.99
+      ],
+      "translate": [
+        0.40625,
+        -0.25,
+        0
+      ]
+    }
+  }
+}

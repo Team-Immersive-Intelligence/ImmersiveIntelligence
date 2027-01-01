@@ -8,6 +8,7 @@ import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Factions;
 import pl.pabilo8.immersiveintelligence.common.network.IIMessage;
 import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomacyHandler;
@@ -61,7 +62,10 @@ public class MessageDiplomacySync extends IIMessage
 	public static MessageDiplomacySync[] updateAllMessage()
 	{
 		DiplomacyHandler handler = DiplomacyHandler.getInstance(false);
-		return chunkNBT(handler.saveAllToNBT().unwrap()).stream()
+		EasyNBT data = handler.saveAllToNBT()
+				.withInt("claimRadius", Factions.claimRadius)
+				.withInt("claimDuration", Factions.claimDuration);
+		return chunkNBT(data.unwrap()).stream()
 				.map(MessageDiplomacySync::new)
 				.toArray(MessageDiplomacySync[]::new);
 	}
@@ -99,21 +103,19 @@ public class MessageDiplomacySync extends IIMessage
 	@Override
 	protected void onClientReceive(WorldClient world, NetHandlerPlayClient handler)
 	{
+		DiplomacyHandler diplomacy = DiplomacyHandler.getInstance(true);
 		if(playerInfo!=null)
+			diplomacy.updatePlayerInfo(playerInfo);
+		else if(updateAll)
 		{
-			DiplomacyHandler.getInstance(false).updatePlayerInfo(playerInfo);
-			return;
+			//The full update is available only after the last packet arrives.
+			if(tagCompound!=null)
+				diplomacy.loadAllFromNBT(tagCompound);
 		}
-		if(updateAll)
-		{
-			DiplomacyHandler.getInstance(true).loadAllFromNBT(tagCompound);
-			return;
-		}
-
-		if(shouldRemove)
-			DiplomacyHandler.getInstance(true).removeIdentity(identity);
+		else if(shouldRemove)
+			diplomacy.removeIdentity(identity);
 		else
-			DiplomacyHandler.getInstance(true).updateIdentity(identity, tagCompound);
+			diplomacy.updateIdentity(identity, tagCompound);
 	}
 
 	@Override

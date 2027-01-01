@@ -61,6 +61,7 @@ import net.minecraftforge.client.resource.VanillaResourceType;
 import net.minecraftforge.event.GameRuleChangeEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.world.WorldEvent.Load;
+import net.minecraftforge.event.world.WorldEvent.Unload;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -87,11 +88,8 @@ import pl.pabilo8.immersiveintelligence.client.gui.inworld_overlay.InWorldOverla
 import pl.pabilo8.immersiveintelligence.client.gui.inworld_overlay.OwnershipOverlay;
 import pl.pabilo8.immersiveintelligence.client.gui.inworld_overlay.VehicleDebugOverlay;
 import pl.pabilo8.immersiveintelligence.client.gui.inworld_overlay.WrenchOverlay;
-import pl.pabilo8.immersiveintelligence.client.gui.overlay.GuiOverlayBase;
+import pl.pabilo8.immersiveintelligence.client.gui.overlay.*;
 import pl.pabilo8.immersiveintelligence.client.gui.overlay.GuiOverlayBase.GuiOverlayLayer;
-import pl.pabilo8.immersiveintelligence.client.gui.overlay.GuiOverlayMotorbike;
-import pl.pabilo8.immersiveintelligence.client.gui.overlay.GuiOverlayTripodPeriscope;
-import pl.pabilo8.immersiveintelligence.client.gui.overlay.GuiOverlayZoom;
 import pl.pabilo8.immersiveintelligence.client.gui.overlay.gun.*;
 import pl.pabilo8.immersiveintelligence.client.gui.tooltip.*;
 import pl.pabilo8.immersiveintelligence.client.manual.pages.IIManualPageBase;
@@ -152,6 +150,7 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 	private static final ArrayList<GuiOverlayBase> HUD_BACKGROUNDS = new ArrayList<>();
 	private static final ArrayList<TextOverlayBase> TEXT_OVERLAYS = new ArrayList<>();
 	private static final ArrayList<InWorldOverlayBase> IN_WORLD_OVERLAYS = new ArrayList<>();
+	private static final OwnershipOverlay OWNERSHIP_OVERLAY = new OwnershipOverlay();
 	private static final ArrayList<ScreenShake> SCREEN_SHAKE_EFFECTS = new ArrayList<>();
 	private static IIManualPageBase lastManualPage = null;
 	private static float cameraFov = 70f, terrainFov = 70f;
@@ -159,6 +158,7 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 	public static GuiScreen lastGui = null;
 	//Whether the Light Engineer Armor is worn
 	public static boolean gotTheDrip = false, nightVisionActive = false;
+	public static boolean showFactionOverlay = true;
 
 	static
 	{
@@ -174,6 +174,7 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 		//Entities
 		HUDs.put(GuiOverlayLayer.VEHICLE, new GuiOverlayTripodPeriscope());
 		HUDs.put(GuiOverlayLayer.VEHICLE, new GuiOverlayMotorbike());
+		HUDs.put(GuiOverlayLayer.FACTION, new GuiOverlayClaimProgress());
 	}
 
 	static
@@ -188,7 +189,7 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 
 		IN_WORLD_OVERLAYS.add(new WrenchOverlay());
 		IN_WORLD_OVERLAYS.add(new VehicleDebugOverlay());
-		IN_WORLD_OVERLAYS.add(new OwnershipOverlay());
+		IN_WORLD_OVERLAYS.add(OWNERSHIP_OVERLAY);
 	}
 
 	@SuppressWarnings("unused")
@@ -1061,6 +1062,13 @@ public class ClientEventHandler implements ISelectiveResourceReloadListener
 			IIPacketHandler.sendToAllClients(MessageDiplomacySync.requestUpdateMessage());
 			mc.player.openGui(ImmersiveIntelligence.INSTANCE, IIGUI.FACTION_INVITATIONS.ordinal(), mc.world, 0, 0, 0);
 		}
+	}
+
+	@SubscribeEvent
+	public void onWorldUnload(Unload event)
+	{
+		if(event.getWorld().isRemote)
+			OWNERSHIP_OVERLAY.clear();
 	}
 
 	@SubscribeEvent

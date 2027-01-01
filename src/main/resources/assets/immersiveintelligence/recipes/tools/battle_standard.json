@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "cww",
+    "sww",
+    "s  "
+  ],
+  "key": {
+    "c": {
+      "item": "immersiveengineering:material",
+      "data": 8
+    },
+    "w": {
+      "type": "forge:ore_dict",
+      "ore": "wool"
+    },
+    "s": {
+      "type": "forge:ore_dict",
+      "ore": "stickTreatedWood"
+    }
+  },
+  "result": {
+    "item": "immersiveintelligence:battle_standard"
+  }
+}

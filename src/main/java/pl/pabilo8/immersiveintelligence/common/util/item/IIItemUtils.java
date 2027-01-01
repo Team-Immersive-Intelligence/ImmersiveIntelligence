@@ -1,6 +1,7 @@
 package pl.pabilo8.immersiveintelligence.common.util.item;
 
 import blusunrize.immersiveengineering.common.IEContent;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,8 +13,28 @@ import pl.pabilo8.immersiveintelligence.common.IIConfigHandler.IIConfig.Tools;
 import pl.pabilo8.immersiveintelligence.common.IIContent;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 
+import javax.annotation.Nonnull;
+import java.util.function.Predicate;
+
+/**
+ * Provides utility methods related to II and IE items
+ *
+ * @author Pabilo8 (pabilo@iiteam.net)
+ * @ii-approved 0.3.2
+ * @since 01.01.2027
+ */
 public class IIItemUtils
 {
+	public static boolean isItemInAnyHand(@Nonnull EntityLivingBase livingBase, Predicate<ItemStack> predicate)
+	{
+		return predicate.test(livingBase.getHeldItemMainhand())||predicate.test(livingBase.getHeldItemOffhand());
+	}
+
+	public static boolean isBattleStandard(ItemStack stack)
+	{
+		return !stack.isEmpty()&&stack.getItem()==IIContent.itemBattleStandard;
+	}
+
 	public static boolean isEngineersManual(ItemStack stack)
 	{
 		if(stack.isEmpty())

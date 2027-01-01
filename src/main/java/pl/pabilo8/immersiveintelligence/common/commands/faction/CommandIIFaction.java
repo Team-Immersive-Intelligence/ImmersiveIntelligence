@@ -30,6 +30,7 @@ public class CommandIIFaction extends CommandTreeBase
 		addSubcommand(new CommandFactionInviteReject(this));
 		addSubcommand(new CommandFactionInviteList(this));
 		addSubcommand(new CommandFactionRelation(this));
+		addSubcommand(new CommandFactionAgreement(this));
 		addSubcommand(new CommandFactionHelp(this));
 	}
 

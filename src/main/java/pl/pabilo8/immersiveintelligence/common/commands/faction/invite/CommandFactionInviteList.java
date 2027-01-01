@@ -39,12 +39,13 @@ public class CommandFactionInviteList extends CommandFactionBase
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
 	{
 		requireArgumentCount(sender, args, 0);
-		List<OwnerIdentity> invitations = DiplomacyHandler.getInstance(false)
-				.getPendingInvitationIdentitiesForPlayer(getPlayer(sender).getUniqueID());
+		DiplomacyHandler diplomacy = DiplomacyHandler.getInstance(false);
+		List<OwnerIdentity> invitations = diplomacy.getPendingInvitationIdentitiesForPlayer(getPlayer(sender).getUniqueID());
 		if(invitations.isEmpty())
 			sender.sendMessage(new TextComponentString("No pending invitations."));
 		else
 			for(OwnerIdentity identity : invitations)
-				sender.sendMessage(new TextComponentString("Invitation: "+identity.getDisplayName()+" ("+identity.getStringUUID()+")"));
+				sender.sendMessage(new TextComponentString("Invitation: ").appendSibling(identity.getNameComponent(diplomacy))
+						.appendText(" ("+identity.getStringUUID()+")"));
 	}
 }

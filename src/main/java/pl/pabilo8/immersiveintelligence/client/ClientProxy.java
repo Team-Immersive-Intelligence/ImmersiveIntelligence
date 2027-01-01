@@ -41,6 +41,7 @@ import net.minecraftforge.client.event.TextureStitchEvent.Pre;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.client.model.obj.OBJLoader;
+import net.minecraftforge.client.settings.IKeyConflictContext;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.Fluid;
@@ -156,10 +157,7 @@ import pl.pabilo8.immersiveintelligence.common.util.block.IIIStateMappings;
 import pl.pabilo8.immersiveintelligence.common.util.block.IIIStateMappings.DummyEnum;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomacyHandler;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
-import pl.pabilo8.immersiveintelligence.common.util.item.IIIItemTextureOverride;
-import pl.pabilo8.immersiveintelligence.common.util.item.IIItemEnum;
-import pl.pabilo8.immersiveintelligence.common.util.item.ItemIIBase;
-import pl.pabilo8.immersiveintelligence.common.util.item.ItemIISubItemsBase;
+import pl.pabilo8.immersiveintelligence.common.util.item.*;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -178,11 +176,38 @@ import java.util.List;
 public class ClientProxy extends CommonProxy
 {
 	public static KeyBinding keybindManualReload, keybindArmorHelmet, keybindArmorExosuit, keybindZoom;
-	public static KeyBinding keybindBackpackAction;
+	public static KeyBinding keybindBackpackAction, keybindFactionOverlay;
 	public static KeyBinding keybindVehicleEngine, keybindVehicleClutch, keybindVehicleTowing;
 	public static KeyBinding keybindVehicleGearUp, keybindVehicleGearDown, keybindVehicleReductionSwitch;
 	public static KeyBinding keybindVehicleGunUp, keybindVehicleGunDown, keybindVehicleGunLeft, keybindVehicleGunRight;
 	private EasyNBT storedGuiData = EasyNBT.newNBT();
+
+	/**
+	 * Give the held standard priority when the helmet shares its key.
+	 */
+	private enum EquipmentKeyContext implements IKeyConflictContext
+	{
+		STANDARD, HELMET;
+
+		@Override
+		public boolean isActive()
+		{
+			EntityPlayer player = ClientUtils.mc().player;
+			if(player==null||!KeyConflictContext.IN_GAME.isActive())
+				return false;
+			boolean held = Factions.enableFactions&&IIItemUtils.isItemInAnyHand(player, IIItemUtils::isBattleStandard);
+			if(this==STANDARD)
+				return held;
+			return !held||keybindArmorHelmet.getKeyCode()!=keybindFactionOverlay.getKeyCode()
+					||keybindArmorHelmet.getKeyModifier()!=keybindFactionOverlay.getKeyModifier();
+		}
+
+		@Override
+		public boolean conflicts(IKeyConflictContext other)
+		{
+			return other==this||other==KeyConflictContext.IN_GAME;
+		}
+	}
 
 	private HashMap<Class<? extends TileEntityItemStackRenderer>, Block> teisrQueue = new HashMap<>();
 
@@ -435,6 +460,7 @@ public class ClientProxy extends CommonProxy
 		new ElectricWirecutterRenderer();
 		new MineDetectorRenderer();
 		new ClipboardRenderer();
+		new BattleStandardRenderer();
 
 		//Armor
 		new AdvancedPowerPackRenderer();
@@ -691,7 +717,9 @@ public class ClientProxy extends CommonProxy
 
 		//Register Keybindings
 		keybindManualReload = new IIKeybind("manualReload", Keyboard.KEY_R, IIKeybind.CATEGORY_GAMEPLAY)
-				.withContext(KeyConflictContext.IN_GAME).register();
+				.withContext(EquipmentKeyContext.HELMET).register();
+		keybindFactionOverlay = new IIKeybind("factionOverlay", Keyboard.KEY_V, IIKeybind.CATEGORY_GAMEPLAY)
+				.withContext(EquipmentKeyContext.STANDARD).register();
 
 		keybindArmorHelmet = new IIKeybind("armorHelmet", Keyboard.KEY_V, IIKeybind.CATEGORY_GAMEPLAY)
 				.withContext(KeyConflictContext.IN_GAME).register();

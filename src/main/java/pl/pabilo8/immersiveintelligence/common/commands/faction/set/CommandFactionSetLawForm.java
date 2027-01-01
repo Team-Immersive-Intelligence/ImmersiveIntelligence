@@ -61,8 +61,7 @@ public class CommandFactionSetLawForm extends CommandFactionBase
 		{
 			throw new CommandException("Invalid law form: %s", args[0]);
 		}
-		faction.withLawForm(lawForm);
-		DiplomacyHandler.getInstance(false).saveAndSyncIdentity(faction);
+		DiplomacyHandler.getInstance(false).changeLawForm(faction, lawForm);
 		sender.sendMessage(new TextComponentString("Faction law form set to "+lawForm.getName()));
 	}
 }

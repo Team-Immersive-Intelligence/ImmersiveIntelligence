@@ -32,6 +32,12 @@ public class PermissionRole implements ILocalizedString
 		this.isOwner = isOwner;
 	}
 
+	public PermissionRole(PermissionRole template)
+	{
+		this(template.id, template.displayName, template.isOwner);
+		permissions.putAll(template.permissions);
+	}
+
 	/**
 	 * Convenience constructor – most roles are not owners.
 	 */

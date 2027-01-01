@@ -14,6 +14,7 @@ import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomacyHandler;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomaticStatus;
+import pl.pabilo8.immersiveintelligence.common.util.diplomacy.LawForm;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.OwnerIdentity;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.IOwnableProperty;
 
@@ -50,9 +51,17 @@ public class DecoOwnershipWidget extends DecoComponentWidgetBase<DecoOwnershipWi
 				//"Abandoned" Label
 				addLabel(I18n.format("desc.immersiveintelligence.diplomacy.noowner"), 2, 8);
 				//Long description
-				DecoLabel label = addLabel(TextFormatting.ITALIC+I18n.format("desc.immersiveintelligence.diplomacy.noowner_long."+playerIdentity.getLawForm().getName()), 2, 8+10)
+				DecoLabel label = addLabel(TextFormatting.ITALIC+I18n.format("desc.immersiveintelligence.diplomacy.noowner_long"+
+						(playerIdentity.getLawForm()==LawForm.DEFAULT?"": "."+playerIdentity.getLawForm().getName())), 2, 8+10)
 						.withSize(128-4, 24)
 						.withWrapping(true);
+
+				if(property.getMinimumCapturers() > 0)
+				{
+					addLabel(I18n.format("desc.immersiveintelligence.diplomacy.ownership.standard"), 2, 8+10+label.getTotalHeight()+6)
+							.withSize(128-4, 36).withWrapping(true);
+					return true;
+				}
 
 				addComponent(new DecoButton(3, 8+10+label.getTotalHeight()+24+2)
 						.withWidth(width-6)

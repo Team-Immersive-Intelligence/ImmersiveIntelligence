@@ -68,8 +68,9 @@ public class CommandFactionRelation extends CommandFactionBase
 		OwnerIdentity other = findFaction(args, 1);
 		if(faction.equals(other))
 			throw new CommandException("You cannot change your faction relation towards itself.");
-		faction.setRelation(other, status);
-		DiplomacyHandler.getInstance(false).saveAndSyncIdentity(faction);
-		sender.sendMessage(new TextComponentString("Relation towards "+other.getDisplayName()+" set to "+status.getName()));
+		DiplomacyHandler diplomacy = DiplomacyHandler.getInstance(false);
+		if(!diplomacy.changeRelation(faction, other, status, false))
+			sender.sendMessage(new TextComponentString("Relation towards ").appendSibling(other.getNameComponent(diplomacy))
+					.appendText(" is already "+status.getName()));
 	}
 }

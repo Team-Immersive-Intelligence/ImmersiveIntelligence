@@ -761,6 +761,8 @@ item.immersiveintelligence.ammo_casing.naval_mine.name=Naval Mine Casing
 
 item.immersiveintelligence.placeholder_icon.name=Placeholder
 
+item.immersiveintelligence.battle_standard.name=Battle Standard
+
 tile.immersiveintelligence.stone_decoration.sandbags.name=Sandbags
 
 tile.immersiveintelligence.metal_device.metal_crate.name=Metal Crate
@@ -1680,6 +1682,138 @@ desc.immersiveintelligence.diplomacy.ownership.comparison.weaker=This faction fa
 desc.immersiveintelligence.diplomacy.ownership.comparison.far_weaker=This faction is vastly outclassed by yours.
 
 info.immersiveintelligence.diplomacy.ownership.container_cannot_open=You cannot access a structure on foreign territory.
+info.immersiveintelligence.diplomacy.faction_owner=Faction owned by %s.
+info.immersiveintelligence.diplomacy.owner_unknown=Faction owner unknown.
+info.immersiveintelligence.diplomacy.invited=You have been invited to %1$s.
+info.immersiveintelligence.diplomacy.removed=You have been removed from %s.
+info.immersiveintelligence.diplomacy.role_changed=Your role in %1$s has changed to %2$s.
+info.immersiveintelligence.diplomacy.claim_denied=You cannot claim this property.
+info.immersiveintelligence.diplomacy.claim_busy=Another faction is already claiming this property.
+desc.immersiveintelligence.diplomacy.ownership.standard=Use a Battle Standard on the structure to begin a claim.
+ii.gui.faction_claiming=%1$s is claiming the %2$s (%3$s%%)
+ii.gui.property=property
+
+# Faction announcements
+info.immersiveintelligence.diplomacy.proposal_sent=Proposal sent to %s.
+info.immersiveintelligence.diplomacy.no_proposal=No matching pending relation proposal was found.
+info.immersiveintelligence.diplomacy.offer.allied=%1$s offers you an alliance.
+info.immersiveintelligence.diplomacy.offer.neutral=%1$s offers you neutrality.
+info.immersiveintelligence.diplomacy.ultimatum.allied=%1$s issued an ultimatum demanding an alliance. Refusal means war.
+info.immersiveintelligence.diplomacy.ultimatum.neutral=%1$s issued an ultimatum demanding neutrality. Refusal means war.
+
+info.immersiveintelligence.diplomacy.claimed=%1$s has claimed the abandoned %2$s.
+info.immersiveintelligence.diplomacy.claimed.company=%1$s has added the vacant %2$s to its holdings.
+info.immersiveintelligence.diplomacy.claimed.republic=The citizens of %1$s have taken charge of the abandoned %2$s.
+info.immersiveintelligence.diplomacy.claimed.commune=The workers of %1$s have brought the idle %2$s into common use.
+info.immersiveintelligence.diplomacy.claimed.commisariat=The %2$s now operates under the authority of %1$s.
+info.immersiveintelligence.diplomacy.claimed.free_city=The guilds of %1$s have placed the vacant %2$s under city charter.
+info.immersiveintelligence.diplomacy.claimed.dynasty=The banner of %1$s now flies over the abandoned %2$s.
+
+info.immersiveintelligence.diplomacy.lost=%1$s has lost its %3$s to %2$s.
+info.immersiveintelligence.diplomacy.lost.company=%1$s has written off its %3$s after a hostile takeover by %2$s.
+info.immersiveintelligence.diplomacy.lost.republic=The assembly of %1$s reports the loss of its %3$s to %2$s.
+info.immersiveintelligence.diplomacy.lost.commune=%2$s has seized the %3$s from the workers of %1$s.
+info.immersiveintelligence.diplomacy.lost.commisariat=The commandant of %1$s reports that the %3$s has fallen to %2$s.
+info.immersiveintelligence.diplomacy.lost.free_city=The watch of %1$s has surrendered the %3$s to %2$s.
+info.immersiveintelligence.diplomacy.lost.dynasty=The colours of %1$s have fallen. %2$s now holds the %3$s.
+info.immersiveintelligence.diplomacy.lost.commune.commisariat=Imperialist %2$s has seized the %3$s from the workers and peasants of %1$s.
+info.immersiveintelligence.diplomacy.lost.commisariat.commune=Insurgents of %2$s have seized the %3$s of %1$s. The commissar demands an inquiry.
+info.immersiveintelligence.diplomacy.lost.republic.dynasty=The crown of %2$s has taken the %3$s from the citizens of %1$s.
+info.immersiveintelligence.diplomacy.lost.dynasty.republic=The commoners of %2$s have torn down the colours of %1$s at the %3$s.
+info.immersiveintelligence.diplomacy.lost.company.free_city=The guilds of %2$s have seized the %3$s of %1$s in defiance of our charter.
+info.immersiveintelligence.diplomacy.lost.free_city.company=The directors of %2$s have seized the %3$s from the guilds of %1$s.
+
+info.immersiveintelligence.diplomacy.conquered=%1$s has conquered the %3$s of %2$s.
+info.immersiveintelligence.diplomacy.conquered.company=%1$s has completed a hostile takeover of the %3$s held by %2$s.
+info.immersiveintelligence.diplomacy.conquered.republic=The citizen guard of %1$s has captured the %3$s of %2$s.
+info.immersiveintelligence.diplomacy.conquered.commune=The workers of %1$s have wrested the %3$s from %2$s.
+info.immersiveintelligence.diplomacy.conquered.commisariat=Forces of %1$s have secured the %3$s of %2$s by order of the commissar.
+info.immersiveintelligence.diplomacy.conquered.free_city=The city watch of %1$s has taken the %3$s from %2$s.
+info.immersiveintelligence.diplomacy.conquered.dynasty=The standard of %1$s flies victorious over the %3$s of %2$s.
+info.immersiveintelligence.diplomacy.conquered.commune.commisariat=The workers of %1$s have liberated the %3$s from the commissars of %2$s.
+info.immersiveintelligence.diplomacy.conquered.commisariat.commune=Order restored. %1$s has taken the %3$s from the collectives of %2$s.
+info.immersiveintelligence.diplomacy.conquered.republic.dynasty=The citizens of %1$s have wrested the %3$s from the crown of %2$s.
+info.immersiveintelligence.diplomacy.conquered.dynasty.republic=The crown of %1$s has seized the %3$s from the assembly of %2$s.
+info.immersiveintelligence.diplomacy.conquered.company.free_city=%1$s has broken the guild monopoly of %2$s by seizing the %3$s.
+info.immersiveintelligence.diplomacy.conquered.free_city.company=The guilds of %1$s have taken the %3$s out of the hands of the directors of %2$s.
+
+info.immersiveintelligence.diplomacy.enemy=%1$s is now at war with %2$s.
+info.immersiveintelligence.diplomacy.enemy.company=The board has convened an emergency session. %1$s and %2$s are at war.
+info.immersiveintelligence.diplomacy.enemy.republic=Citizens, to arms! %1$s is now at war with %2$s.
+info.immersiveintelligence.diplomacy.enemy.commune=Workers, rally to the colours! War has broken out between %1$s and %2$s.
+info.immersiveintelligence.diplomacy.enemy.commisariat=General mobilisation is in force. %1$s and %2$s are at war.
+info.immersiveintelligence.diplomacy.enemy.free_city=Sound the watch bells! %1$s and %2$s are at war.
+info.immersiveintelligence.diplomacy.enemy.dynasty=The war horns sound. %1$s and %2$s have drawn their swords.
+info.immersiveintelligence.diplomacy.enemy.commune.commisariat=Workers of %1$s, resist the oppression from %2$s! We are at war.
+info.immersiveintelligence.diplomacy.enemy.commisariat.commune=The commissar of %1$s orders mobilisation for war with the rebellious bands of %2$s.
+info.immersiveintelligence.diplomacy.enemy.republic.dynasty=Citizens of %1$s, defend the republic! We are at war with the crown of %2$s.
+info.immersiveintelligence.diplomacy.enemy.dynasty.republic=To the banners of %1$s! We are at war with the upstart assembly of %2$s.
+info.immersiveintelligence.diplomacy.enemy.company.free_city=The board of %1$s reports open war with the guilds of %2$s.
+info.immersiveintelligence.diplomacy.enemy.free_city.company=Merchants of %1$s, guard your liberties! We are at war with the directors of %2$s.
+
+info.immersiveintelligence.diplomacy.allied=%1$s is now an ally of %2$s.
+info.immersiveintelligence.diplomacy.allied.company=%1$s has entered a joint venture with %2$s.
+info.immersiveintelligence.diplomacy.allied.republic=The assembly records a new alliance between %1$s and %2$s.
+info.immersiveintelligence.diplomacy.allied.commune=The workers celebrate a pact of solidarity between %1$s and %2$s.
+info.immersiveintelligence.diplomacy.allied.commisariat=High command confirms that %1$s now stands allied with %2$s.
+info.immersiveintelligence.diplomacy.allied.free_city=The guilds raise a toast to the alliance of %1$s and %2$s.
+info.immersiveintelligence.diplomacy.allied.dynasty=Heralds proclaim an alliance between %1$s and %2$s.
+
+info.immersiveintelligence.diplomacy.neutral=%1$s has adopted a neutral stance towards %2$s.
+info.immersiveintelligence.diplomacy.neutral.company=%1$s now treats %2$s as a neutral party in its dealings.
+info.immersiveintelligence.diplomacy.neutral.republic=The assembly recognises the neutrality of %1$s towards %2$s.
+info.immersiveintelligence.diplomacy.neutral.commune=The councils report that %1$s now stands neutral towards %2$s.
+info.immersiveintelligence.diplomacy.neutral.commisariat=By official decree, %1$s now regards %2$s as neutral.
+info.immersiveintelligence.diplomacy.neutral.free_city=The watch has orders to observe the neutrality of %1$s towards %2$s.
+info.immersiveintelligence.diplomacy.neutral.dynasty=The court announces that %1$s now stands neutral towards %2$s.
+
+info.immersiveintelligence.diplomacy.dispute=%1$s has started an armed conflict over a territorial dispute with %2$s.
+info.immersiveintelligence.diplomacy.dispute.company=A dispute over land with %2$s has led %1$s to take up arms.
+info.immersiveintelligence.diplomacy.dispute.republic=%1$s has taken up arms against %2$s over a disputed border.
+info.immersiveintelligence.diplomacy.dispute.commune=%1$s has opened hostilities over land held by %2$s.
+info.immersiveintelligence.diplomacy.dispute.commisariat=Frontier report. %1$s has launched an offensive to seize territory from %2$s.
+info.immersiveintelligence.diplomacy.dispute.free_city=The watch reports that %1$s has taken up arms over a boundary dispute with %2$s.
+info.immersiveintelligence.diplomacy.dispute.dynasty=%1$s has marched against %2$s to press a claim to disputed lands.
+
+info.immersiveintelligence.diplomacy.accepted=%1$s has reached an agreement with %2$s.
+info.immersiveintelligence.diplomacy.accepted.company=%1$s has closed a deal with %2$s.
+info.immersiveintelligence.diplomacy.accepted.republic=Delegates of %1$s and %2$s have ratified an accord.
+info.immersiveintelligence.diplomacy.accepted.commune=The councils welcome the agreement reached by %1$s and %2$s.
+info.immersiveintelligence.diplomacy.accepted.commisariat=The accord between %1$s and %2$s has entered into force.
+info.immersiveintelligence.diplomacy.accepted.free_city=The guildhall records a compact between %1$s and %2$s.
+info.immersiveintelligence.diplomacy.accepted.dynasty=%1$s and %2$s have set their seals to a treaty.
+
+info.immersiveintelligence.diplomacy.rejected=%1$s has rejected the offer from %2$s.
+info.immersiveintelligence.diplomacy.rejected.company=%1$s has declined the terms put forward by %2$s.
+info.immersiveintelligence.diplomacy.rejected.republic=The assembly reports that %1$s voted down the proposal from %2$s.
+info.immersiveintelligence.diplomacy.rejected.commune=%1$s has refused the terms brought to the table by %2$s.
+info.immersiveintelligence.diplomacy.rejected.commisariat=Official notice. %1$s has dismissed the proposal from %2$s.
+info.immersiveintelligence.diplomacy.rejected.free_city=The offer from %2$s has found no takers in %1$s.
+info.immersiveintelligence.diplomacy.rejected.dynasty=%1$s has returned the treaty of %2$s unsigned.
+
+info.immersiveintelligence.diplomacy.conceded=%1$s has conceded to the demands of %2$s.
+info.immersiveintelligence.diplomacy.conceded.company=%1$s has accepted the terms imposed by %2$s under duress.
+info.immersiveintelligence.diplomacy.conceded.republic=The assembly records that %1$s has yielded to the demands of %2$s.
+info.immersiveintelligence.diplomacy.conceded.commune=%1$s has yielded under the pressure of the ultimatum from %2$s.
+info.immersiveintelligence.diplomacy.conceded.commisariat=%1$s has complied with the ultimatum issued by %2$s.
+info.immersiveintelligence.diplomacy.conceded.free_city=%1$s has yielded to the demands of %2$s to avert bloodshed.
+info.immersiveintelligence.diplomacy.conceded.dynasty=%1$s has bowed to the will of %2$s.
+
+info.immersiveintelligence.diplomacy.defied=%1$s has rejected the ultimatum from %2$s. The war continues.
+info.immersiveintelligence.diplomacy.defied.company=%1$s has refused the final terms of %2$s. Hostilities continue.
+info.immersiveintelligence.diplomacy.defied.republic=%1$s has voted to resist the ultimatum of %2$s. The war goes on.
+info.immersiveintelligence.diplomacy.defied.commune=%1$s stands firm against the demands of %2$s. The struggle continues.
+info.immersiveintelligence.diplomacy.defied.commisariat=%1$s has defied the ultimatum of %2$s. Combat orders remain in force.
+info.immersiveintelligence.diplomacy.defied.free_city=%1$s has turned away the envoys of %2$s. The watch remains at arms.
+info.immersiveintelligence.diplomacy.defied.dynasty=%1$s has spurned the demands of %2$s. The banners remain raised.
+
+info.immersiveintelligence.diplomacy.ultimatum_war=%1$s is now at war with %2$s after rejecting an ultimatum.
+info.immersiveintelligence.diplomacy.ultimatum_war.company=%1$s has refused the final terms of %2$s. The two parties are now at war.
+info.immersiveintelligence.diplomacy.ultimatum_war.republic=%1$s has rejected the ultimatum of %2$s. Citizens, prepare for war!
+info.immersiveintelligence.diplomacy.ultimatum_war.commune=%1$s has refused to yield to %2$s. The ultimatum has ended in war.
+info.immersiveintelligence.diplomacy.ultimatum_war.commisariat=Mobilise all units! %1$s has rejected the ultimatum of %2$s and war has begun.
+info.immersiveintelligence.diplomacy.ultimatum_war.free_city=Ring the alarm! %1$s has refused the demands of %2$s and war has broken out.
+info.immersiveintelligence.diplomacy.ultimatum_war.dynasty=%1$s has answered the ultimatum of %2$s with drawn steel. War is upon us.
 
 # Company
 desc.immersiveintelligence.diplomacy.law_form.company=Company
@@ -3074,6 +3208,7 @@ desc.immersiveengineering.info.blueprint.bullet_magazines=Bullet Magazines
 #Keybindings
 key.immersiveintelligence.manualReload=Manual Reload
 key.immersiveintelligence.armorHelmet=Toggle Light Engineer Armor Headgear
+key.immersiveintelligence.factionOverlay=Toggle Battle Standard Borders
 key.immersiveintelligence.armorExosuit=Toggle Light Engineer Armor Exoskeleton
 key.immersiveintelligence.backpackAction=Use Backpack
 

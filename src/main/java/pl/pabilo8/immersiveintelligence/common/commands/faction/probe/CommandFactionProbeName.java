@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraftforge.server.command.CommandTreeBase;
 import pl.pabilo8.immersiveintelligence.common.commands.faction.CommandFactionBase;
+import pl.pabilo8.immersiveintelligence.common.util.diplomacy.DiplomacyHandler;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.OwnerIdentity;
 
 /**
@@ -38,6 +39,6 @@ public class CommandFactionProbeName extends CommandFactionBase
 	{
 		requireArgumentCount(sender, args, 0);
 		OwnerIdentity owner = getChunkOwner(sender);
-		sender.sendMessage(new TextComponentString("Chunk owned by: "+owner.getDisplayName()));
+		sender.sendMessage(new TextComponentString("Chunk owned by: ").appendSibling(owner.getNameComponent(DiplomacyHandler.getInstance(false))));
 	}
 }

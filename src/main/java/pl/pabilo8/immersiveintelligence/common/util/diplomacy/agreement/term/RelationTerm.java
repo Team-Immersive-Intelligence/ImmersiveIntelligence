@@ -12,9 +12,14 @@ public class RelationTerm implements DiplomaticAgreement.ITerm
 {
 	private final DiplomaticStatus relation;
 
-	RelationTerm(DiplomaticStatus relation)
+	public RelationTerm(DiplomaticStatus relation)
 	{
 		this.relation = relation;
+	}
+
+	public DiplomaticStatus getRelation()
+	{
+		return relation;
 	}
 
 	@Override

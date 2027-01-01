@@ -244,7 +244,7 @@ public class MessageDiplomacyAction extends IIMessage
 			case CLAIM:
 			{
 				IOwnableProperty prop = diplomacy.getPropertyByUUID(propertyUUID);
-				if(prop!=null&&prop.getOwnerIdentity()==DiplomacyHandler.NEUTRAL)
+				if(prop!=null&&prop.getIIWorld()==world&&prop.getMinimumCapturers()==0&&prop.getOwnerIdentity()==DiplomacyHandler.NEUTRAL)
 					diplomacy.claimProperty(identity, prop);
 				break;
 			}
@@ -255,8 +255,7 @@ public class MessageDiplomacyAction extends IIMessage
 				if(targetPlayer!=null&&!identity.isMember(targetPlayer)&&!identity.isInvited(targetPlayer))
 				{
 					IILogger.info("Invited player "+targetPlayer+" to faction "+identity.getDisplayName());
-					identity.invitePlayer(targetPlayer);
-					diplomacy.saveAndSyncIdentity(identity);
+					diplomacy.invitePlayer(identity, targetPlayer);
 				}
 				break;
 			}
@@ -277,7 +276,7 @@ public class MessageDiplomacyAction extends IIMessage
 					if(target!=null&&!target.isOwner()&&!targetPlayer.equals(sender.getUniqueID()))
 					{
 						identity.removeMember(targetPlayer);
-						//sync = true
+						diplomacy.notifyMember(targetPlayer, "removed", identity.getNameComponent(diplomacy));
 						diplomacy.saveAndSyncIdentity(identity);
 					}
 				}
@@ -289,9 +288,10 @@ public class MessageDiplomacyAction extends IIMessage
 				PermissionRole currentRole = targetPlayer==null?null: identity.getRoleOf(targetPlayer);
 				PermissionRole changedRole = identity.getAvailableRoles().get(targetRole);
 				if(actingRole!=null&&actingRole.isOwner()&&currentRole!=null&&!currentRole.isOwner()
-						&&changedRole!=null&&!changedRole.isOwner())
+						&&changedRole!=null&&!changedRole.isOwner()&&changedRole!=currentRole)
 				{
 					identity.withMember(targetPlayer, changedRole.getId());
+					diplomacy.notifyRoleChange(identity, targetPlayer);
 					diplomacy.saveAndSyncIdentity(identity);
 				}
 				break;
@@ -314,8 +314,7 @@ public class MessageDiplomacyAction extends IIMessage
 			}
 			case CHANGE_LAW_FORM:
 			{
-				identity.withLawForm(newLawForm);
-				diplomacy.saveAndSyncIdentity(identity);
+				diplomacy.changeLawForm(identity, newLawForm);
 				break;
 			}
 			case CHANGE_COLOR:
@@ -333,17 +332,28 @@ public class MessageDiplomacyAction extends IIMessage
 			case SEND_OFFER:
 			case SEND_ULTIMATUM:
 			{
-				DiplomaticAgreement proposal = new DiplomaticAgreement(agreementData);
-				if(!Objects.equals(proposal.getSourceFaction(), identity.getUUID()))
+				DiplomaticAgreement request;
+				try
 				{
-					IILogger.warn("Fake proposal source in message from "+sender.getName());
+					request = new DiplomaticAgreement(agreementData);
+				} catch(IllegalArgumentException exception)
+				{
+					IILogger.warn("Invalid diplomatic proposal from "+sender.getName());
 					return;
 				}
-
+				if(!request.isPending()||request.getType()!=action||!Objects.equals(request.getSourceFaction(), identity.getUUID())
+						||!Objects.equals(request.getTargetFaction(), targetFaction))
+					return;
 				OwnerIdentity targetIdentity = diplomacy.getIdentityByUUID(targetFaction);
-				if(targetIdentity.getUUID()!=DiplomacyHandler.NEUTRAL_UUID&&targetIdentity.getUUID()!=DiplomacyHandler.GLOBAL_ENEMY_UUID
-						&&!targetIdentity.isInvalid())
-					diplomacy.proposeAgreement(identity, targetIdentity, proposal);
+				if(DiplomacyHandler.NEUTRAL_UUID.equals(targetIdentity.getUUID())||DiplomacyHandler.GLOBAL_ENEMY_UUID.equals(targetIdentity.getUUID()))
+					return;
+				//Only the server assigns the ID used to accept or reject a proposal.
+				long now = world.getMinecraftServer().getEntityWorld().getTotalWorldTime();
+				if(request.isExpired(now))
+					return;
+				DiplomaticAgreement proposal = new DiplomaticAgreement(identity.getUUID(), targetFaction, action, now, request.getExpirationTime());
+				request.getTerms().forEach(proposal::addTerm);
+				diplomacy.proposeAgreement(identity, targetIdentity, proposal);
 				break;
 			}
 			case CHANGE_PERMISSION:

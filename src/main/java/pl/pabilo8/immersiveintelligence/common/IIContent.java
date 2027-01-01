@@ -297,6 +297,7 @@ public class IIContent
 	public static final ItemIIWrench itemWrench = new ItemIIWrench();
 	public static final ItemIITrenchShovel itemTrenchShovel = new ItemIITrenchShovel();
 	public static final ItemIITripodPeriscope itemTripodPeriscope = new ItemIITripodPeriscope();
+	public static final ItemIIBattleStandard itemBattleStandard = new ItemIIBattleStandard();
 	public static final ItemIIMineDetector itemMineDetector = new ItemIIMineDetector();
 	public static final ItemIIDrillHead itemDrillhead = new ItemIIDrillHead();
 	public static final ItemIITachometer itemTachometer = new ItemIITachometer();

@@ -63,6 +63,7 @@ public class IIPacketHandler
 		registerMessage(MessageIIRequestChunkClaimData.class, false, true);
 		registerMessage(MessageTactileSync.class, true, false);
 		registerMessage(MessageBiomeSync.class, true, false);
+		registerMessage(MessageFactionClaim.class, true, false);
 	}
 
 	private static <T extends IIMessage> void registerMessage(Class<T> message, boolean clientSide, boolean serverSide)

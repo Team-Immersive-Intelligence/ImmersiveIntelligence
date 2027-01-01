@@ -726,6 +726,18 @@ public class TileEntityEmplacement extends TileEntityMultiblockIIGeneric<TileEnt
 	//--- IOwnableProperty ---//
 
 	@Override
+	public int getMinimumCapturers()
+	{
+		return 3;
+	}
+
+	@Override
+	public boolean canBeCaptured()
+	{
+		return formed&&currentWeapon==null;
+	}
+
+	@Override
 	public OwnerIdentity getOwnerIdentity()
 	{
 		return ownerIdentity;

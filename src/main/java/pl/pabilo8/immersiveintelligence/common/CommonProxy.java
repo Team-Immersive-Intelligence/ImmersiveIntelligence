@@ -357,6 +357,10 @@ public class CommonProxy implements IGuiHandler
 				stack -> stack.getItem()==IIContent.itemLightEngineerHelmet
 						&&IIContent.itemLightEngineerHelmet.hasUpgrade(stack, "engineer_gear")));
 
+		//Register II dev team banner pattern
+		EnumHelper.addEnum(BannerPattern.class, "IMMERSIVEINTELLIGENCE_DEVTEAM",
+				new Class<?>[]{String.class, String.class, ItemStack.class}, "immersiveintelligence_devteam", "ii_devteam", ItemStack.EMPTY);
+
 		String sulfur = OreDictionary.doesOreNameExist("oreSulfur")?"oreSulfur": "dustSulfur";
 
 		MineralMix mineralFluorite = ExcavatorHandler.addMineral("Fluorite", 25, .65f, new String[]{"oreFluorite", "oreQuartz"}, new float[]{.5f, .25f});

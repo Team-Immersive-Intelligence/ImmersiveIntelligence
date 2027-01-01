@@ -8,11 +8,17 @@ import net.minecraft.item.ItemBanner;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagString;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.Style;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.event.HoverEvent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.INBTSerializable;
 import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
 import pl.pabilo8.immersiveintelligence.common.network.messages.MessageDiplomacySync;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
+import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.agreement.term.DiplomaticAgreement;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.PermissionCategory;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.PermissionRole;
@@ -21,6 +27,8 @@ import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Represents the identity of an owner (single or group of owners) of a tile entity or entity.
@@ -31,7 +39,7 @@ import java.util.*;
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @ii-approved 0.3.1
- * @updated 04.10.2026
+ * @updated 30.12.2026
  * @since 03.09.2025
  */
 public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
@@ -64,6 +72,33 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 	protected OwnerIdentity(@Nonnull UUID uuid)
 	{
 		this(uuid, "placeholder", 0);
+	}
+
+	@Nullable
+	public DiplomaticAgreement getIncomingProposal(UUID source)
+	{
+		return pendingIncomingProposals.get(source);
+	}
+
+	@Nullable
+	public DiplomaticAgreement getProposalById(String id)
+	{
+		for(DiplomaticAgreement proposal : pendingIncomingProposals.values())
+			if(proposal.getId().toString().equalsIgnoreCase(id))
+				return proposal;
+		return null;
+	}
+
+	boolean hasOutgoingProposal(DiplomaticAgreement proposal)
+	{
+		DiplomaticAgreement pending = pendingOutgoingProposals.get(proposal.getTargetFaction());
+		return pending!=null&&pending.getId().equals(proposal.getId());
+	}
+
+	void clearProposal(DiplomaticAgreement proposal)
+	{
+		pendingOutgoingProposals.remove(proposal.getTargetFaction());
+		pendingIncomingProposals.remove(proposal.getSourceFaction());
 	}
 
 	protected OwnerIdentity(@Nonnull UUID uuid, @Nonnull String displayName)
@@ -133,7 +168,7 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 	{
 		this.availableRoles.clear();
 		for(PermissionRole role : lawForm.getDefaultRoles())
-			this.availableRoles.put(role.getId(), role);
+			this.availableRoles.put(role.getId(), new PermissionRole(role));
 		this.startingMemberRole = lawForm.getStartingRole();
 	}
 
@@ -169,19 +204,36 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 
 	public OwnerIdentity removeMember(UUID uuid)
 	{
-		memberRoles.remove(uuid);
-		//Remove
+		return removeMember(uuid, member -> {
+		});
+	}
+
+	OwnerIdentity removeMember(UUID uuid, Consumer<UUID> onPromotion)
+	{
+		boolean wasOwner = isOwner(uuid);
+		if(memberRoles.remove(uuid)==null)
+			return this;
 		if(memberRoles.isEmpty())
-			this.disband();
+		{
+			disband();
+			IIPacketHandler.sendToAllClients(MessageDiplomacySync.removeIdentityMessage(this));
+		}
+		else if(wasOwner&&memberRoles.keySet().stream().noneMatch(this::isOwner))
+		{
+			//The law form lists senior roles first. Use the UUID to resolve equal ranks.
+			Map<String, Integer> ranks = new HashMap<>();
+			for(String role : availableRoles.keySet())
+				ranks.put(role, ranks.size());
+			UUID successor = Collections.min(memberRoles.keySet(), Comparator
+					.<UUID>comparingInt(member -> ranks.getOrDefault(memberRoles.get(member), Integer.MAX_VALUE))
+					.thenComparing(Comparator.naturalOrder()));
+			withMember(successor, lawForm.getOwnerRole());
+			onPromotion.accept(successor);
+		}
 		return this;
 	}
 
-	private void disband()
-	{
-		disband(true);
-	}
-
-	private void disband(boolean sync)
+	void disband()
 	{
 		this.invalid = true;
 		this.displayName = "invalid";
@@ -194,19 +246,11 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 		this.pendingOutgoingProposals.clear();
 		this.pendingIncomingProposals.clear();
 		this.invitedPlayers.clear();
-
-		if(sync)
-			IIPacketHandler.sendToAllClients(MessageDiplomacySync.removeIdentityMessage(this));
 	}
 
 	boolean removeMemberForIntegrityCheck(UUID uuid)
 	{
 		return memberRoles.remove(uuid)!=null;
-	}
-
-	void invalidateForIntegrityCheck()
-	{
-		disband(false);
 	}
 
 	/**
@@ -254,6 +298,30 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 	public String getDisplayName()
 	{
 		return displayName;
+	}
+
+	/**
+	 * Formats the faction name for chat. Resolve owners on the side that sends the message.
+	 */
+	public ITextComponent getNameComponent(DiplomacyHandler diplomacy)
+	{
+		String owners = memberRoles.keySet().stream()
+				.filter(this::isOwner)
+				.map(diplomacy::getPlayerInfo)
+				.filter(info -> info!=DiplomacyHandler.DEFAULT_PLAYER_INFO)
+				.map(DiplomacyHandler.PlayerInfo::getName)
+				.sorted(String.CASE_INSENSITIVE_ORDER)
+				.collect(Collectors.joining(", "));
+		ITextComponent tooltip = owners.isEmpty()?
+				new TextComponentTranslation(IIReference.INFO_KEY+"diplomacy.owner_unknown"):
+				new TextComponentTranslation(IIReference.INFO_KEY+"diplomacy.faction_owner", owners);
+		if(lawForm!=LawForm.DEFAULT)
+			tooltip.appendText("\n").appendSibling(new TextComponentTranslation(
+					IIReference.DESCRIPTION_KEY+"diplomacy.law_form."+lawForm.getName()));
+
+		return new TextComponentString("["+displayName+"]").setStyle(new Style()
+				.setColor(color.getTextFormatting())
+				.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip)));
 	}
 
 	public long getFoundingDate()
@@ -343,19 +411,18 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 	 */
 	public boolean isPermitted(@Nonnull EntityLivingBase entity, @Nullable PermissionCategory category)
 	{
-		if(category==null||this.uuid==DiplomacyHandler.NEUTRAL_UUID)
+		if(category==null||DiplomacyHandler.NEUTRAL_UUID.equals(uuid))
 			return true;
 
-		UUID uuid = entity.getUniqueID();
+		PermissionRole role = getRoleOf(entity.getUniqueID());
+		if(role!=null)
+			return role.isOwner()||role.isAllowed(category);
+		if(activeAgreementsAsGrantor.isEmpty())
+			return false;
+
 		OwnerIdentity otherIdentity = DiplomacyHandler.getInstance(entity.world.isRemote).getOwnerIdentityForEntity(entity);
-
-		if(isOwner(uuid))
-			return true;
-
-		PermissionRole role = getRoleOf(uuid);
-		if(role!=null&&role.isAllowed(category))
-			return true;
-
+		if(otherIdentity==null)
+			return false;
 		DiplomaticAgreement grantorAgreement = activeAgreementsAsGrantor.get(otherIdentity.getUUID());
 		return grantorAgreement!=null&&grantorAgreement.getGrantedPermissions().getOrDefault(category, false);
 	}
@@ -579,7 +646,7 @@ public class OwnerIdentity implements INBTSerializable<NBTTagCompound>
 		{
 			NBTTagCompound comp = (NBTTagCompound)obj;
 			DiplomaticAgreement ag = new DiplomaticAgreement(EasyNBT.wrapNBT(comp));
-			// Use the agreement's source/target UUID to key
+			//Use the agreement's source/target UUID to key
 			if(ag.getSourceFaction().equals(this.uuid))
 				target.put(ag.getTargetFaction(), ag);
 			else

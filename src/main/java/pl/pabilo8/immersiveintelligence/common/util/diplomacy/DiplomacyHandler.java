@@ -2,6 +2,7 @@ package pl.pabilo8.immersiveintelligence.common.util.diplomacy;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IGuiTile;
+import lombok.Getter;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -11,10 +12,14 @@ import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemBanner;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.scoreboard.ScorePlayerTeam;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
@@ -22,6 +27,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.ForgeChunkManager;
 import net.minecraftforge.common.ForgeChunkManager.Ticket;
 import net.minecraftforge.common.util.INBTSerializable;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 import net.minecraftforge.event.world.WorldEvent.Load;
@@ -32,6 +38,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -43,16 +50,21 @@ import pl.pabilo8.immersiveintelligence.common.IISaveData;
 import pl.pabilo8.immersiveintelligence.common.entity.tactile.EntityTactileLivingBase;
 import pl.pabilo8.immersiveintelligence.common.network.IIPacketHandler;
 import pl.pabilo8.immersiveintelligence.common.network.messages.MessageDiplomacySync;
+import pl.pabilo8.immersiveintelligence.common.network.messages.MessageFactionClaim;
 import pl.pabilo8.immersiveintelligence.common.network.messages.MessageIIChunkClaimData;
 import pl.pabilo8.immersiveintelligence.common.util.IIColor;
 import pl.pabilo8.immersiveintelligence.common.util.IIReference;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.agreement.term.DiplomaticAgreement;
+import pl.pabilo8.immersiveintelligence.common.util.diplomacy.agreement.term.RelationTerm;
+import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.DiplomaticAction;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.PermissionCategory;
+import pl.pabilo8.immersiveintelligence.common.util.diplomacy.permission.PermissionRole;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.IOwnableProperty;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.chunk.chunk.CapabilityChunkOwnership;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.chunk.chunk.ChunkClaimData;
 import pl.pabilo8.immersiveintelligence.common.util.diplomacy.property.chunk.chunk.IChunkOwnership;
 import pl.pabilo8.immersiveintelligence.common.util.easynbt.EasyNBT;
+import pl.pabilo8.immersiveintelligence.common.util.item.IIItemUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -64,7 +76,7 @@ import java.util.stream.Collectors;
  *
  * @author Pabilo8 (pabilo@iiteam.net)
  * @ii-approved 0.3.1
- * @updated 04.10.2026
+ * @updated 30.12.2026
  * @since 03.09.2025
  */
 public class DiplomacyHandler
@@ -87,6 +99,18 @@ public class DiplomacyHandler
 	private final HashMap<UUID, PlayerInfo> playerInfos = new HashMap<>();
 	private final Map<UUID, Ticket> propertyTickets = new HashMap<>();
 	private final Map<UUID, Ticket> pendingTickets = new HashMap<>();
+	private final Map<IOwnableProperty, PropertyClaim> propertyClaims = new HashMap<>();
+
+	//Track membership and color separately so that changes to the color do not reassign members.
+	private Scoreboard scoreboard;
+	private final Map<UUID, Set<UUID>> teamRosters = new HashMap<>();
+	private final Map<UUID, IIColor> teamColors = new HashMap<>();
+	private final Map<UUID, OwnerIdentity> entityFactions = new HashMap<>();
+
+	@Getter
+	private int clientClaimRadius = Factions.claimRadius;
+	@Getter
+	private int clientClaimDuration = Factions.claimDuration;
 
 	private int pendingTicketCheckTimer = 0;
 	public boolean diplomacyInitialized = false;
@@ -139,6 +163,11 @@ public class DiplomacyHandler
 	public void loadAllFromNBT(EasyNBT nbt)
 	{
 		diplomacyInitialized = true;
+		if(isRemote)
+		{
+			clientClaimRadius = nbt.hasKey("claimRadius")?Math.max(1, nbt.getInt("claimRadius")): Factions.claimRadius;
+			clientClaimDuration = nbt.hasKey("claimDuration")?Math.max(1, nbt.getInt("claimDuration")): Factions.claimDuration;
+		}
 		//Load factions from NBT
 		nbt.streamList(NBTTagCompound.class, KEY_IDENTITIES)
 				.map(EasyNBT::wrapNBT)
@@ -183,6 +212,7 @@ public class DiplomacyHandler
 
 		if(!isRemote)
 		{
+			syncAllScoreboardTeams();
 			for(MessageDiplomacySync message : MessageDiplomacySync.updateAllMessage())
 				IIPacketHandler.sendToAllClients(message);
 			if(repaired)
@@ -216,7 +246,7 @@ public class DiplomacyHandler
 		for(OwnerIdentity identity : identities)
 			if(!identity.hasAnyPlayers())
 			{
-				identity.invalidateForIntegrityCheck();
+				identity.disband();
 				repaired = true;
 				IILogger.warn("Invalidated empty owner identity "+identity.getUUID()+".");
 			}
@@ -239,7 +269,15 @@ public class DiplomacyHandler
 		IILogger.info("Unloading Diplomacy Handler on side: "+(isRemote?"Client": "Server"));
 		diplomacyInitialized = false;
 		ownerIdentities.clear();
+		playerInfos.clear();
+		scoreboard = null;
+		teamRosters.clear();
+		teamColors.clear();
+		entityFactions.clear();
 		properties.clear();
+		propertyClaims.clear();
+		clientClaimRadius = Factions.claimRadius;
+		clientClaimDuration = Factions.claimDuration;
 		propertyTickets.clear();
 		pendingTickets.clear();
 		pendingTicketCheckTimer = 0;
@@ -302,6 +340,68 @@ public class DiplomacyHandler
 
 	//--- Properties ---//
 
+	public void startPropertyClaim(EntityPlayer player, IOwnableProperty part)
+	{
+		if(isRemote||!Factions.enableFactions||player.isSpectator()||part.getIIWorld()!=player.world)
+			return;
+		IOwnableProperty property = part.master();
+		if(property==null||!property.isValid()||property.getOwnerIdentity()==null)
+			return;
+		OwnerIdentity faction = getOwnerIdentityForEntity(player);
+		PropertyClaim claim = new PropertyClaim(faction, property.getOwnerIdentity());
+		if(!property.canBeCaptured()||!claim.hasValidFactions()||!claim.contributes(player, property.getIIPos())
+				||(!claim.isEligible()&&!faction.isPermitted(player, PermissionCategory.FOREIGN_AFFAIRS)))
+		{
+			player.sendStatusMessage(new TextComponentTranslation(IIReference.INFO_KEY+"diplomacy.claim_denied"), true);
+			return;
+		}
+		PropertyClaim existing = propertyClaims.putIfAbsent(property, claim);
+		if(existing!=null)
+		{
+			if(!existing.attackers.equals(faction))
+				player.sendStatusMessage(new TextComponentTranslation(IIReference.INFO_KEY+"diplomacy.claim_busy"), true);
+			return;
+		}
+		if(!claim.isEligible())
+		{
+			changeRelation(faction, claim.defenders, DiplomaticStatus.ENEMY, true);
+			announceBoth(FactionAnnouncement.DISPUTE, faction, claim.defenders);
+		}
+	}
+
+	private void updatePropertyClaims(World world)
+	{
+		if(propertyClaims.isEmpty())
+			return;
+		Iterator<Map.Entry<IOwnableProperty, PropertyClaim>> iterator = propertyClaims.entrySet().iterator();
+		while(iterator.hasNext())
+		{
+			Map.Entry<IOwnableProperty, PropertyClaim> entry = iterator.next();
+			IOwnableProperty property = entry.getKey();
+			if(property.getIIWorld()!=world)
+				continue;
+			PropertyClaim claim = entry.getValue();
+			BlockPos pos = property.getIIPos();
+			int members = 0;
+			if(Factions.enableFactions&&property.isValid()&&world.isBlockLoaded(pos)&&world.getTileEntity(pos)==property
+					&&property.canBeCaptured()&&claim.defenders.equals(property.getOwnerIdentity())&&claim.isEligible())
+				members = world.getEntitiesWithinAABB(EntityLivingBase.class, new AxisAlignedBB(pos).grow(Factions.claimRadius),
+						entity -> claim.contributes(entity, pos)).size();
+
+			int progress = claim.advance(members, members==0?0: property.getMinimumCapturers());
+			boolean finished = members==0||progress==Factions.claimDuration;
+			if(finished)
+			{
+				iterator.remove();
+				if(progress==Factions.claimDuration)
+					claimProperty(claim.attackers, property);
+			}
+			if(finished||world.getTotalWorldTime()%5==0)
+				IIPacketHandler.sendToClient(pos, world, new MessageFactionClaim(world.provider.getDimension(), pos,
+						claim.attackers.getUUID(), finished?-1: progress));
+		}
+	}
+
 	public void validateProperty(IOwnableProperty property)
 	{
 		UUID uuid = property.getUUID();
@@ -313,55 +413,49 @@ public class DiplomacyHandler
 
 	private void claimChunks(IOwnableProperty property)
 	{
-		if(!diplomacyInitialized||property==null||property.getOwnerIdentity()==null)
+		if(!diplomacyInitialized||property==null||!property.isValid()||property.getOwnerIdentity()==null)
 			return;
-		IILogger.debug("Claiming chunks for property: "+property.getUUID());
 		World world = property.getIIWorld();
 		BlockPos pos = property.getIIPos();
-		int ownedChunksRadius = property.getChunkOwnershipRadius();
-
-		//center chunk coordinates
-		int centerChunkX = pos.getX()>>4;
-		int centerChunkZ = pos.getZ()>>4;
-
-		//iterate over a square of chunks around the property
-		for(int cx = centerChunkX-ownedChunksRadius; cx <= centerChunkX+ownedChunksRadius; cx++)
-			for(int cz = centerChunkZ-ownedChunksRadius; cz <= centerChunkZ+ownedChunksRadius; cz++)
+		int radius = property.getChunkOwnershipRadius();
+		int centreX = pos.getX()>>4, centreZ = pos.getZ()>>4;
+		for(int cx = centreX-radius; cx <= centreX+radius; cx++)
+			for(int cz = centreZ-radius; cz <= centreZ+radius; cz++)
 			{
-				Chunk chunk = world.getChunkFromChunkCoords(cx, cz);
+				Chunk chunk = world.getChunkProvider().getLoadedChunk(cx, cz);
+				if(chunk==null)
+					continue;
 				IChunkOwnership ownership = getChunkOwnership(chunk);
-				if(ownership==null)
+				if(ownership!=null&&updateChunkClaim(property, ownership)&&!world.isRemote)
 				{
-					IILogger.error("Could not claim chunk at "+cx+", "+cz+" for property "+property.getUUID()+", missing IChunkOwnership capability!");
-					break;
-				}
-
-				ChunkClaimData claimData = ownership.getClaimData();
-				if((diplomacyInitialized^ownership.getOwner().isInvalid())&&claimData!=null&&ownership.getOwner()!=NEUTRAL)
-				{
-					//Already claimed chunk
-					long existingClaimTime = claimData.getClaimTime();
-					//Preferm older claims
-					if(existingClaimTime > property.getTicksExisted())
-					{
-						ChunkClaimData chunkClaimData = new ChunkClaimData(property);
-						ownership.setOwner(property.getOwnerIdentity());
-						ownership.setClaimData(chunkClaimData);
-						if(!world.isRemote)
-							IIPacketHandler.INSTANCE.sendToDimension(new MessageIIChunkClaimData(world, pos, property.getOwnerIdentity(), chunkClaimData),
-									world.provider.getDimension());
-					}
-				}
-				else
-				{
-					ChunkClaimData chunkClaimData = new ChunkClaimData(property);
-					ownership.setOwner(property.getOwnerIdentity());
-					ownership.setClaimData(chunkClaimData);
-					if(!world.isRemote)
-						IIPacketHandler.INSTANCE.sendToDimension(new MessageIIChunkClaimData(world, pos, property.getOwnerIdentity(), chunkClaimData),
-								world.provider.getDimension());
+					BlockPos chunkPos = chunk.getPos().getBlock(8, pos.getY(), 8);
+					IIPacketHandler.sendToClient(chunkPos, world, new MessageIIChunkClaimData(world, chunkPos,
+							ownership.getOwner(), ownership.getClaimData()));
 				}
 			}
+	}
+
+	static boolean updateChunkClaim(IOwnableProperty property, IChunkOwnership ownership)
+	{
+		OwnerIdentity owner = property.getOwnerIdentity();
+		if(owner==null||owner.isInvalid())
+			return false;
+		ChunkClaimData existing = ownership.getClaimData();
+		OwnerIdentity previous = ownership.getOwner();
+		if(existing!=null&&previous!=null&&!previous.isInvalid())
+		{
+			//Only the property that claimed this chunk can transfer it to a new owner.
+			if(existing.getClaimBlockPos().equals(property.getIIPos()))
+			{
+				if(owner.equals(previous))
+					return false;
+			}
+			else if(!NEUTRAL_UUID.equals(previous.getUUID()))
+				return false;
+		}
+		ownership.setOwner(owner);
+		ownership.setClaimData(new ChunkClaimData(property));
+		return true;
 	}
 
 	//--- Chunkloading ---//
@@ -520,6 +614,16 @@ public class DiplomacyHandler
 		return null;
 	}
 
+	@Nullable
+	private OwnerIdentity findPlayerIdentity(UUID playerUUID)
+	{
+		//Use the same order as the integrity check when duplicate memberships exist.
+		return ownerIdentities.values().stream()
+				.filter(identity -> !identity.isInvalid()&&identity.isMember(playerUUID))
+				.filter(identity -> !NEUTRAL_UUID.equals(identity.getUUID())&&!GLOBAL_ENEMY_UUID.equals(identity.getUUID()))
+				.min(IDENTITY_AGE_COMPARATOR).orElse(null);
+	}
+
 	@Nonnull
 	public OwnerIdentity getOwnerIdentityForEntity(EntityLivingBase player)
 	{
@@ -529,16 +633,9 @@ public class DiplomacyHandler
 		if(!isRemote&&player instanceof EntityPlayer&&!playerInfos.containsKey(player.getUniqueID()))
 			updatePlayerInfo(new PlayerInfo(player));
 
-		//Try to get an existing identity. The age ordering keeps this deterministic even
-		//if invalid runtime state is introduced before the next save/load integrity pass.
-		Optional<OwnerIdentity> existing = ownerIdentities.values().stream()
-				.filter(oi -> oi.getUUID()!=NEUTRAL_UUID)
-				.filter(oi -> oi.getUUID()!=GLOBAL_ENEMY_UUID)
-				.filter(identity -> !identity.isInvalid())
-				.filter(identity -> identity.isMember(player))
-				.min(IDENTITY_AGE_COMPARATOR);
-		if(existing.isPresent())
-			return existing.get();
+		OwnerIdentity existing = findPlayerIdentity(player.getUniqueID());
+		if(existing!=null)
+			return existing;
 
 		//Only players should be able to create a new ideentity
 		if(!player.world.isRemote&&player instanceof EntityPlayer)
@@ -592,47 +689,160 @@ public class DiplomacyHandler
 
 	public void claimProperty(OwnerIdentity identity, IOwnableProperty property)
 	{
-		property.master().setOwnerIdentity(identity);
-		saveAndSyncIdentity(identity);
+		IOwnableProperty master = property.master();
+		if(isRemote||master==null||!master.isValid()||identity.isInvalid())
+			return;
+		OwnerIdentity previous = master.getOwnerIdentity();
+		if(previous==null||identity.equals(previous))
+			return;
+		TextComponentTranslation name = new TextComponentTranslation(master.getPropertyNameKey());
+		transferProperty(master, identity);
+		ITextComponent newOwner = identity.getNameComponent(this);
+		if(NEUTRAL_UUID.equals(previous.getUUID()))
+			announce(FactionAnnouncement.CLAIMED, identity, previous, newOwner, name);
+		else
+		{
+			ITextComponent oldOwner = previous.getNameComponent(this);
+			announce(FactionAnnouncement.LOST, previous, identity, oldOwner, newOwner, name);
+			announce(FactionAnnouncement.CONQUERED, identity, previous, newOwner, oldOwner, name);
+		}
+	}
+
+	private void transferProperty(IOwnableProperty property, OwnerIdentity identity)
+	{
+		property.setOwnerIdentity(identity);
+		if(property instanceof TileEntity)
+			((TileEntity)property).markDirty();
+		claimChunks(property);
+	}
+
+	private void announce(FactionAnnouncement event, OwnerIdentity audience, OwnerIdentity other, Object... args)
+	{
+		String key = event.key(audience.getLawForm(), other.getLawForm());
+		for(UUID member : audience.getMembers())
+			notifyMember(member, key, args);
+	}
+
+	private void announceBoth(FactionAnnouncement event, OwnerIdentity actor, OwnerIdentity other)
+	{
+		ITextComponent actorName = actor.getNameComponent(this);
+		ITextComponent otherName = other.getNameComponent(this);
+		announce(event, actor, other, actorName, otherName);
+		if(event==FactionAnnouncement.ENEMY)
+			announce(event, other, actor, otherName, actorName);
+		else
+			announce(event, other, actor, actorName, otherName);
+	}
+
+	/**
+	 * Commands set a directed relation. Treaties and territorial wars affect both parties.
+	 */
+	public boolean changeRelation(OwnerIdentity actor, OwnerIdentity other, DiplomaticStatus status, boolean mutual)
+	{
+		if(isRemote||!setRelation(actor, other, status, mutual))
+			return false;
+		saveAndSyncIdentity(actor);
+		if(mutual)
+			saveAndSyncIdentity(other);
+		announceBoth(FactionAnnouncement.valueOf(status.name()), actor, other);
+		return true;
+	}
+
+	private boolean setRelation(OwnerIdentity actor, OwnerIdentity other, DiplomaticStatus status, boolean mutual)
+	{
+		if(status==null||status==DiplomaticStatus.MEMBER||actor.isInvalid()||other.isInvalid()||actor.equals(other)
+				||(actor.getRelationTowards(other)==status&&(!mutual||other.getRelationTowards(actor)==status)))
+			return false;
+		actor.setRelation(other, status);
+		if(mutual)
+			other.setRelation(actor, status);
+		return true;
 	}
 
 	public void proposeAgreement(OwnerIdentity from, OwnerIdentity to, DiplomaticAgreement proposal)
 	{
-		//Save proposal to both factions' pending lists
+		if(isRemote||from.isInvalid()||to.isInvalid()||from.equals(to)||!proposal.isPending()
+				||!from.getUUID().equals(proposal.getSourceFaction())||!to.getUUID().equals(proposal.getTargetFaction())
+				||(proposal.getType()!=DiplomaticAction.SEND_OFFER&&proposal.getType()!=DiplomaticAction.SEND_ULTIMATUM))
+			return;
+		for(DiplomaticAgreement.ITerm term : proposal.getTerms())
+			if(term instanceof RelationTerm)
+			{
+				DiplomaticStatus relation = ((RelationTerm)term).getRelation();
+				if(relation!=DiplomaticStatus.ALLIED&&relation!=DiplomaticStatus.NEUTRAL)
+					return;
+			}
 		from.addGrantorAgreement(proposal);
 		to.addTargetAgreement(proposal);
-		IIPacketHandler.sendToAllClients(MessageDiplomacySync.updateIdentityMessage(from));
-		IIPacketHandler.sendToAllClients(MessageDiplomacySync.updateIdentityMessage(to));
 		saveAndSyncIdentity(from);
 		saveAndSyncIdentity(to);
+		if(proposal.getTerms().size()==1&&proposal.getTerms().get(0) instanceof RelationTerm)
+		{
+			DiplomaticStatus relation = ((RelationTerm)proposal.getTerms().get(0)).getRelation();
+			String key = proposal.getType()==DiplomaticAction.SEND_ULTIMATUM?"ultimatum": "offer";
+			ITextComponent sender = from.getNameComponent(this);
+			for(UUID member : to.getMembers())
+				notifyMember(member, key+"."+relation.getName(), sender, proposal.getId().toString());
+		}
 	}
 
-	//In accept/deny of an agreement (when the target faction accepts/denies a proposal):
-	public void acceptAgreement(OwnerIdentity acceptingFaction, DiplomaticAgreement proposal)
+	public void acceptAgreement(OwnerIdentity target, DiplomaticAgreement proposal)
 	{
-		if(!proposal.isPending())
+		decideAgreement(target, proposal, true);
+	}
+
+	public void rejectAgreement(OwnerIdentity target, DiplomaticAgreement proposal)
+	{
+		decideAgreement(target, proposal, false);
+	}
+
+	private void decideAgreement(OwnerIdentity target, DiplomaticAgreement proposal, boolean accept)
+	{
+		if(isRemote||target.isInvalid()||!proposal.isPending()||!target.getUUID().equals(proposal.getTargetFaction())
+				||target.getIncomingProposal(proposal.getSourceFaction())!=proposal)
 			return;
-		proposal.accept();
-		//Remove from pending lists
-		acceptingFaction.removeAgreement(proposal);
-		OwnerIdentity sourceFaction = getIdentityByUUID(proposal.getSourceFaction());
-		if(sourceFaction!=NEUTRAL)
+		OwnerIdentity source = ownerIdentities.get(proposal.getSourceFaction());
+		if(source==null||source.isInvalid()||!source.hasOutgoingProposal(proposal))
+			return;
+		if(proposal.getExpirationTime()!=-1)
 		{
-			sourceFaction.removeAgreement(proposal);
-			//Apply terms
-			sourceFaction.addGrantorAgreement(proposal);
-			acceptingFaction.addTargetAgreement(proposal);
-			//Execute chunk transfers
+			MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+			if(server==null||proposal.isExpired(server.getEntityWorld().getTotalWorldTime()))
+				return;
+		}
+
+		source.clearProposal(proposal);
+		target.clearProposal(proposal);
+		boolean ultimatum = proposal.getType()==DiplomaticAction.SEND_ULTIMATUM;
+		if(accept)
+		{
+			proposal.accept();
+			source.addGrantorAgreement(proposal);
+			target.addTargetAgreement(proposal);
 			for(UUID propId : proposal.getTransferredProperties())
 			{
-				IOwnableProperty prop = getPropertyByUUID(propId);
-				if(prop!=null)
-					prop.master().setOwnerIdentity(sourceFaction); //whichever direction
+				IOwnableProperty property = getPropertyByUUID(propId);
+				IOwnableProperty master = property==null?null: property.master();
+				if(master!=null&&master.isValid()&&target.equals(master.getOwnerIdentity()))
+					transferProperty(master, source);
 			}
+			announceBoth(ultimatum?FactionAnnouncement.CONCEDED: FactionAnnouncement.ACCEPTED, target, source);
+			DiplomaticStatus relation = proposal.getActiveRelationChange();
+			if(setRelation(target, source, relation, true))
+				announceBoth(FactionAnnouncement.valueOf(relation.name()), target, source);
 		}
-		IISaveData.setDirty();
-		IIPacketHandler.sendToAllClients(MessageDiplomacySync.updateIdentityMessage(sourceFaction));
-		IIPacketHandler.sendToAllClients(MessageDiplomacySync.updateIdentityMessage(acceptingFaction));
+		else
+		{
+			proposal.reject();
+			if(!ultimatum)
+				announceBoth(FactionAnnouncement.REJECTED, target, source);
+			else if(setRelation(target, source, DiplomaticStatus.ENEMY, true))
+				announceBoth(FactionAnnouncement.ULTIMATUM_WAR, target, source);
+			else
+				announceBoth(FactionAnnouncement.DEFIED, target, source);
+		}
+		saveAndSyncIdentity(source);
+		saveAndSyncIdentity(target);
 	}
 
 	public OwnerIdentity merge(OwnerIdentity a, OwnerIdentity b)
@@ -644,6 +854,9 @@ public class DiplomacyHandler
 		ownerIdentities.remove(a.getUUID());
 		ownerIdentities.remove(b.getUUID());
 		ownerIdentities.put(merged.getUUID(), merged);
+		removeScoreboardTeam(a);
+		removeScoreboardTeam(b);
+		syncScoreboardTeam(merged);
 
 		//Save and update clients
 		IISaveData.setDirty();
@@ -661,6 +874,45 @@ public class DiplomacyHandler
 	}
 
 	//--- Player Invitation ---//
+
+	public void notifyMember(UUID member, String message, Object... args)
+	{
+		MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+		if(isRemote||server==null)
+			return;
+		EntityPlayer player = server.getPlayerList().getPlayerByUUID(member);
+		if(player!=null)
+			player.sendMessage(new TextComponentTranslation(IIReference.INFO_KEY+"diplomacy."+message, args));
+	}
+
+	public void notifyRoleChange(OwnerIdentity faction, UUID member)
+	{
+		PermissionRole role = faction.getRoleOf(member);
+		if(role!=null)
+			notifyMember(member, "role_changed", faction.getNameComponent(this), new TextComponentTranslation(role.getFullLocaleKey()));
+	}
+
+	public void changeLawForm(OwnerIdentity faction, LawForm form)
+	{
+		if(isRemote||form==faction.getLawForm())
+			return;
+		Map<UUID, String> previous = new HashMap<>(faction.getMemberRolesMap());
+		faction.withLawForm(form);
+		faction.getMemberRolesMap().forEach((member, role) -> {
+			if(!role.equals(previous.get(member)))
+				notifyRoleChange(faction, member);
+		});
+		saveAndSyncIdentity(faction);
+	}
+
+	public void invitePlayer(OwnerIdentity faction, UUID member)
+	{
+		if(isRemote||faction.isMember(member)||faction.isInvited(member))
+			return;
+		faction.invitePlayer(member);
+		saveAndSyncIdentity(faction);
+		notifyMember(member, "invited", faction.getNameComponent(this), faction.getStringUUID());
+	}
 
 	public List<OwnerIdentity> getPendingInvitationIdentitiesForPlayer(UUID playerUUID)
 	{
@@ -693,39 +945,32 @@ public class DiplomacyHandler
 		if(!identity.getAvailableRoles().containsKey(identity.getStartingMemberRole()))
 			return false;
 
-		OwnerIdentity previous = getActivePlayerIdentities().stream()
-				.filter(other -> other.isMember(playerUUID))
-				.findFirst().orElse(null);
-		if(previous!=null&&previous.isOwner(playerUUID)&&previous.getMembers().size() > 1
-				&&previous.getMembers().stream().noneMatch(member -> !member.equals(playerUUID)&&previous.isOwner(member)))
-			return false;
+		OwnerIdentity previous = findPlayerIdentity(playerUUID);
 
 		//Add the new membership before removing the old membership.
 		identity.withMember(playerUUID, identity.getStartingMemberRole());
 		if(!identity.isMember(playerUUID))
 			return false;
-		if(previous!=null)
+		if(previous!=null&&previous.getMembers().size()==1)
 		{
 			Set<IOwnableProperty> transferred = new HashSet<>();
-			if(previous.getMembers().size()==1)
+			for(IOwnableProperty property : new ArrayList<>(properties.values()))
 			{
-				for(IOwnableProperty property : new ArrayList<>(properties.values()))
-				{
-					IOwnableProperty master = property.master();
-					if(master!=null&&previous.equals(master.getOwnerIdentity()))
-						transferred.add(master);
-				}
-				for(IOwnableProperty master : transferred)
-					try
-					{
-						master.setOwnerIdentity(identity);
-					} catch(RuntimeException exception)
-					{
-						IILogger.error("Failed to transfer property %s from faction %s to faction %s.",
-								master.getUUID(), previous.getUUID(), identity.getUUID());
-					}
+				IOwnableProperty master = property.master();
+				if(master!=null&&previous.equals(master.getOwnerIdentity()))
+					transferred.add(master);
 			}
-			previous.removeMember(playerUUID);
+			for(IOwnableProperty master : transferred)
+				try
+				{
+					master.setOwnerIdentity(identity);
+				} catch(RuntimeException exception)
+				{
+					IILogger.error("Failed to transfer property %s from faction %s to faction %s.",
+							master.getUUID(), previous.getUUID(), identity.getUUID());
+				}
+			previous.disband();
+			removeIdentity(previous.getUUID());
 			//Refresh claims after the empty identity is invalidated.
 			for(IOwnableProperty master : transferred)
 				if(identity.equals(master.getOwnerIdentity()))
@@ -736,8 +981,11 @@ public class DiplomacyHandler
 					{
 						IILogger.error("Failed to refresh claims for transferred property %s.", master.getUUID());
 					}
-			if(!previous.isInvalid())
-				saveAndSyncIdentity(previous);
+		}
+		else if(previous!=null)
+		{
+			previous.removeMember(playerUUID, successor -> notifyRoleChange(previous, successor));
+			saveAndSyncIdentity(previous);
 		}
 
 		identity.removeInvitation(playerUUID);
@@ -755,12 +1003,138 @@ public class DiplomacyHandler
 		return true;
 	}
 
+	//--- Vanilla Scoreboard ---//
+
+	private static String scoreboardTeamId(UUID id)
+	{
+		//A base 36 unsigned long needs at most 13 of the 16 characters available.
+		long value = 31*id.getMostSignificantBits()+id.getLeastSignificantBits();
+		return "ii_"+Long.toUnsignedString(value, 36);
+	}
+
+	private ScorePlayerTeam getScoreboardTeam(OwnerIdentity faction)
+	{
+		String key = scoreboardTeamId(faction.getUUID());
+		ScorePlayerTeam team = scoreboard.getTeamNames().contains(key)?scoreboard.getTeam(key): scoreboard.createTeam(key);
+		String name = faction.getDisplayName();
+		if(name.length() > 32)
+			name = name.substring(0, 32);
+		if(!name.equals(team.getDisplayName()))
+			team.setDisplayName(name);
+		if(Factions.syncScoreboardTeamColors)
+		{
+			IIColor color = faction.getColor();
+			teamColors.put(faction.getUUID(), color);
+			TextFormatting formatting = color.getTextFormatting();
+			TextFormatting previous = team.getColor();
+			if(previous!=formatting)
+			{
+				team.setColor(formatting);
+				//Vanilla uses the prefix for name colors. Preserve custom team text.
+				if(team.getPrefix().isEmpty()||team.getPrefix().equals(previous.toString()))
+				{
+					team.setPrefix(formatting.toString());
+					if(team.getSuffix().isEmpty())
+						team.setSuffix(TextFormatting.RESET.toString());
+				}
+				else
+					//setColor alone does not publish the change or mark the scoreboard dirty.
+					scoreboard.broadcastTeamInfoUpdate(team);
+			}
+		}
+		return team;
+	}
+
+	private void syncAllScoreboardTeams()
+	{
+		if(scoreboard==null)
+			return;
+		teamRosters.clear();
+		teamColors.clear();
+		entityFactions.clear();
+		for(OwnerIdentity faction : ownerIdentities.values())
+			syncScoreboardTeam(faction);
+	}
+
+	void syncScoreboardTeam(OwnerIdentity faction)
+	{
+		UUID id = faction.getUUID();
+		if(scoreboard==null||NEUTRAL_UUID.equals(id)||GLOBAL_ENEMY_UUID.equals(id))
+			return;
+		if(faction.isInvalid()||!faction.hasAnyPlayers())
+		{
+			removeScoreboardTeam(faction);
+			return;
+		}
+
+		Set<UUID> members = faction.getMembers();
+		Set<UUID> previous = teamRosters.get(id);
+		boolean rosterChanged = !members.equals(previous);
+		if(!rosterChanged&&(!Factions.syncScoreboardTeamColors||faction.getColor().equals(teamColors.get(id))))
+			return;
+
+		ScorePlayerTeam team = getScoreboardTeam(faction);
+		if(!rosterChanged)
+			return;
+		Set<String> stale = new HashSet<>();
+		if(previous==null)
+			stale.addAll(team.getMembershipCollection());
+		else
+			for(UUID member : previous)
+				if(!members.contains(member))
+				{
+					entityFactions.remove(member, faction);
+					PlayerInfo info = playerInfos.get(member);
+					stale.add(info==null?member.toString(): info.name);
+				}
+
+		for(UUID member : members)
+		{
+			PlayerInfo info = playerInfos.get(member);
+			if(info==null)
+				entityFactions.put(member, faction);
+			String entry = info==null?member.toString(): info.name;
+			stale.remove(entry);
+			if(scoreboard.getPlayersTeam(entry)!=team)
+				scoreboard.addPlayerToTeam(entry, team.getName());
+		}
+		for(String entry : stale)
+			if(scoreboard.getPlayersTeam(entry)==team)
+				scoreboard.removePlayerFromTeam(entry, team);
+		teamRosters.put(id, new HashSet<>(members));
+	}
+
+	private void removeScoreboardTeam(OwnerIdentity faction)
+	{
+		Set<UUID> members = teamRosters.remove(faction.getUUID());
+		teamColors.remove(faction.getUUID());
+		if(members==null)
+			return;
+		for(UUID member : members)
+			entityFactions.remove(member, faction);
+		String key = scoreboardTeamId(faction.getUUID());
+		if(scoreboard.getTeamNames().contains(key))
+			scoreboard.removeTeam(scoreboard.getTeam(key));
+	}
+
+	void syncScoreboardMember(OwnerIdentity faction, String entry, @Nullable String previous)
+	{
+		if(scoreboard==null||!teamRosters.containsKey(faction.getUUID()))
+			return;
+		ScorePlayerTeam team = getScoreboardTeam(faction);
+		if(previous!=null&&!previous.equals(entry)&&scoreboard.getPlayersTeam(previous)==team)
+			scoreboard.removePlayerFromTeam(previous, team);
+		if(scoreboard.getPlayersTeam(entry)!=team)
+			scoreboard.addPlayerToTeam(entry, team.getName());
+	}
+
 	//--- Server Sync Methods ---//
 
 	public void saveAndSyncIdentity(OwnerIdentity identity)
 	{
 		if(isRemote)
 			return;
+		syncScoreboardTeam(identity);
 		IISaveData.setDirty();
 		IIPacketHandler.sendToAllClients(MessageDiplomacySync.updateIdentityMessage(identity));
 	}
@@ -774,9 +1148,10 @@ public class DiplomacyHandler
 		OwnerIdentity removed = ownerIdentities.remove(uuid);
 		if(removed!=null)
 		{
+			removeScoreboardTeam(removed);
 			//Release all tickets of properties owned by this identity
 			for(IOwnableProperty prop : properties.values())
-				if(prop.getOwnerIdentity().equals(removed))
+				if(removed.equals(prop.getOwnerIdentity()))
 					releaseChunkLoading(prop);
 			//Also release any pending ticket linked to this identity? Not needed, pending will be cleaned later.
 			if(!isRemote)
@@ -883,30 +1258,49 @@ public class DiplomacyHandler
 
 	//--- Event Subscriber ---//
 
-	private boolean isSideMatched(World other)
-	{
-		return other.isRemote==this.isRemote;
-	}
-
 	@SubscribeEvent
 	public void onWorldLoad(Load event)
 	{
-		if(isRemote&&isSideMatched(event.getWorld()))
+		if(isRemote&&event.getWorld().isRemote)
 			init();
+		else if(!isRemote&&!event.getWorld().isRemote&&event.getWorld().provider.getDimension()==0
+				&&Factions.enableFactions&&Factions.syncScoreboardTeams)
+		{
+			scoreboard = event.getWorld().getScoreboard();
+			if(diplomacyInitialized)
+				syncAllScoreboardTeams();
+		}
+	}
+
+	@SubscribeEvent
+	public void onEntityJoinWorld(EntityJoinWorldEvent event)
+	{
+		if(scoreboard==null||event.getWorld().isRemote||!(event.getEntity() instanceof EntityLivingBase entity)
+				||entity instanceof EntityPlayer)
+			return;
+		OwnerIdentity faction = entity instanceof EntityTactileLivingBase tactile?
+				tactile.getOwnerIdentity(): entityFactions.get(entity.getUniqueID());
+		if(faction!=null)
+			syncScoreboardMember(faction, entity.getCachedUniqueIdString(), null);
 	}
 
 	@SubscribeEvent
 	public void onWorldUnload(Unload event)
 	{
-		if(isRemote&&isSideMatched(event.getWorld()))
+		if(!isRemote)
+			propertyClaims.keySet().removeIf(property -> property.getIIWorld()==event.getWorld());
+		if(isRemote&&event.getWorld().isRemote)
 			cleanup();
 	}
 
 	@SubscribeEvent
 	public void onWorldTick(WorldTickEvent event)
 	{
-		if(!isRemote&&isSideMatched(event.world))
+		if(!isRemote&&!event.world.isRemote&&event.phase==Phase.END)
+		{
+			updatePropertyClaims(event.world);
 			update(event.world);
+		}
 	}
 
 	@SubscribeEvent
@@ -924,20 +1318,25 @@ public class DiplomacyHandler
 		if(isRemote)
 			return;
 
-		//Sync player info
 		PlayerInfo playerInfo = new PlayerInfo(event.player);
-		updatePlayerInfo(new PlayerInfo(event.player));
+		PlayerInfo previous = playerInfos.put(playerInfo.uuid, playerInfo);
 		IIPacketHandler.sendToAllClients(MessageDiplomacySync.syncPlayerInfo(playerInfo));
 
-		//If player has no identity created yet, generate and sync it
-		getOwnerIdentityForEntity(event.player);
+		OwnerIdentity faction = getOwnerIdentityForEntity(event.player);
+		if(scoreboard!=null)
+		{
+			if(previous==null||!previous.name.equals(playerInfo.name))
+				IISaveData.setDirty();
+			entityFactions.remove(playerInfo.uuid);
+			syncScoreboardMember(faction, playerInfo.name, previous==null?playerInfo.uuid.toString(): previous.name);
+		}
 	}
 
 	@SubscribeEvent
 	public void onLivingUpdate(LivingUpdateEvent event)
 	{
 		EntityLivingBase living = event.getEntityLiving();
-		if(isRemote||!isSideMatched(living.world)||!diplomacyInitialized)
+		if(isRemote||living.world.isRemote||!diplomacyInitialized)
 			return;
 		if(!(living instanceof EntityPlayer))
 			return;
@@ -967,9 +1366,14 @@ public class DiplomacyHandler
 	@SubscribeEvent(priority = EventPriority.HIGH)
 	public void onItemUse(RightClickBlock event)
 	{
-		if(!isSideMatched(event.getWorld()))
+		if(event.getWorld().isRemote!=isRemote)
 			return;
 		TileEntity tile = event.getWorld().getTileEntity(event.getPos());
+		if(tile instanceof IOwnableProperty&&IIItemUtils.isBattleStandard(event.getItemStack())&&Factions.enableFactions)
+		{
+			event.setUseBlock(Result.DENY);
+			return;
+		}
 		EntityLivingBase living = event.getEntityLiving();
 		//Prevent accessing GUI
 		if(Factions.preventContainerAccess&&tile instanceof IGuiTile)
